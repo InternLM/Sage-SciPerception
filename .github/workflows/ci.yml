@@ -31,7 +31,7 @@ jobs:
           python-version: "3.12"
       - name: Install CPU test dependencies
         run: |
-          uv venv --python 3.12
+          uv venv --clear --python 3.12
           uv pip install --index-url https://download.pytorch.org/whl/cpu torch
           uv pip install safetensors huggingface_hub numpy pytest
       - name: Run root CPU tests
