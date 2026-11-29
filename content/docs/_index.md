@@ -3,10 +3,6 @@ title: Docs
 description: Load a projector, look up each released task, and find the guides and technical references.
 type: docs
 icon: fa-solid fa-book
-menus:
-  main:
-    identifier: docs
-    weight: 10
 cascade:
   type: docs
   footer_style: slim

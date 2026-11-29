@@ -3,10 +3,6 @@ title: 文档
 description: 加载 projector、查阅每个已发布任务，并找到推理、训练、评测指南与参考手册。
 type: docs
 icon: fa-solid fa-book
-menus:
-  main:
-    identifier: docs
-    weight: 10
 cascade:
   type: docs
   footer_style: slim

@@ -44,14 +44,26 @@ cards:
   title: 快速导航
   columns: 3
   items:
-    - title: 快速开始
-      desc: 下载任务专用投影模块，在 CPU 上完成加载校验。
-      icon: fa-solid fa-rocket
-      url: docs/start/
+    - title: 文档
+      desc: 查阅安装步骤、任务指南和 API 参考。
+      icon: fa-solid fa-book-open
+      url: docs/
     - title: 任务与得分
       desc: 九个已发布投影模块的编码器、指标、得分与权重入口。
       icon: fa-solid fa-table
       url: docs/tasks/
+    - title: 教程
+      desc: 逐步完成投影模块的加载、推理、评测与训练。
+      icon: fa-solid fa-book
+      url: book/
+    - title: 博客
+      desc: 了解推理、评测和训练工具的设计。
+      icon: fa-solid fa-blog
+      url: blog/
+    - title: 发布
+      desc: 查阅版本标签、固定权重快照和 main 分支更新。
+      icon: fa-solid fa-tag
+      url: release/
     - title: 通过 vLLM 推理
       desc: 启动语言模型服务，经 prompt_embeds 注入科学向量。
       icon: fa-solid fa-server
