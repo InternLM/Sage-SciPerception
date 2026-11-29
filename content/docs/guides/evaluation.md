@@ -68,7 +68,7 @@ Both runs cover all 1,024 items. They are separate runs, and per-item prediction
 | `datasets/__init__.py` | The `DATASETS` registry |
 | `contract.py`, `score.py`, `cli.py` | Prediction file reading, score dispatch, result writing, and `scip-eval score` |
 | `generation.py` | The generation loop: concurrency, OpenAI-compatible `/completions` requests, run-bound appends and resume |
-| `glm_prompt_embeds.py` | The vLLM `prompt_embeds` adapter for GLM plus a projector payload; needs torch, transformers and safetensors at run time |
+| `glm_prompt_embeds.py` | The vLLM `prompt_embeds` adapter for GLM plus a projector payload across the nine `atom` projector modalities, with multi-object support, `atom_numbering`/`payload_labels` and optional `discrete`/`side`/`counts` passthrough; needs torch, transformers and safetensors at run time |
 
 **A new dataset or task**: implement an `EvalDataset` subclass in a suite module, register it in `datasets/__init__.py`, and add fixtures under `tests/`. Dispatch and the CLI need no change.
 

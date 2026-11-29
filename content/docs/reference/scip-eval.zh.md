@@ -54,4 +54,4 @@ write_outputs(result, Path("/path/to/run/score"))
 `evalkit.contract.read_predictions` 会校验运行一致性：如果单个 JSONL 文件混有多个 `run_id`，或同时包含带 `run_id` 与不带 `run_id` 的记录，读取阶段会直接报错拒绝聚合。
 
 > [!TIP] 训练预检命令行
-> TrainKit 还提供 `scip-train neu06-preflight`，用于在 CPU 上统计 token 长度、XTuner 打包与 collator 对齐情况。详见[训练指南](/docs/guides/training/#preflight)。
+> TrainKit 还提供 `scip-train preflight`，用于在 CPU 上统计 token 长度、XTuner 打包与 collator 对齐情况（`scip-train neu06-preflight` 作为别名保留）。详见[训练指南](/docs/guides/training/#preflight)。

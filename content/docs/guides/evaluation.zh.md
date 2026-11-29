@@ -68,7 +68,7 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
 | `datasets/__init__.py` | 注册表 `DATASETS` |
 | `contract.py`、`score.py`、`cli.py` | 预测文件读取、评分调度、结果写出和 `scip-eval score` |
 | `generation.py` | 生成循环：并发、OpenAI 兼容 `/completions` 请求、运行绑定的追加与续跑 |
-| `glm_prompt_embeds.py` | GLM 加 projector 载荷的 vLLM `prompt_embeds` 适配，运行时需要 torch、transformers、safetensors |
+| `glm_prompt_embeds.py` | GLM 加 projector 载荷的 vLLM `prompt_embeds` 适配，覆盖九个 `atom` 投影模块模态（支持多对象、`atom_numbering`/`payload_labels` 及可选的 `discrete`/`side`/`counts` 透传），运行时需要 torch、transformers、safetensors |
 
 **新增数据集或任务**：在套件模块中实现一个 `EvalDataset` 子类，在 `datasets/__init__.py` 登记，并在 `tests/` 加固定样例。调度和 CLI 不需要改动。
 

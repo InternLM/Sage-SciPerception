@@ -8,7 +8,9 @@ icon: fa-solid fa-graduation-cap
 
 [TrainKit](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/README.md) 基于 [XTuner](https://github.com/InternLM/xtuner) 训练科学投影模块。XTuner 负责训练器、FSDP、打包、调度器、损失与优化器；TrainKit 增加投影模块、提示词与监督掩码、打包序列中的载荷注入，以及推理示例和 [EvalKit](/docs/guides/evaluation/) 可直接读取的导出格式。
 
-首个配方是 [SciTS NEU06 睡眠分期](/docs/tasks/eeg-neu06/)。训练样例发布在 [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)。
+TrainKit 通过 `scip-train preflight`（`neu06-preflight` 作为向后兼容别名保留）与 [`recipes/projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/projector_sft.py) 支持全部九个已发布的 `atom` 投影模块模态，涵盖可选的 `discrete`、`side`、`readout`、`task_head`、`output_scale`、`depth` 组件以及多对象与 `atom_numbering` 提示词。[`recipes/neu06_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/neu06_projector.py) 仍然保留，用于 NEU06 的严格校验。
+
+下文的完整示例是 [SciTS NEU06 睡眠分期](/docs/tasks/eeg-neu06/)，也是首个公开配方。训练样例发布在 [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)。
 
 > [!NOTE] 数据准备不在本仓库范围内
 > 训练读取已准备好的 `sage-training-data-v1` 导出：清单、某个切分的数据行，以及行内 `array_index` 指向的冻结编码器状态。数据准备、信号处理与特征编码不属于本仓库。
@@ -66,14 +68,14 @@ SCIP_PACK_MAX_LENGTH=${SCIP_PACK_MAX_LENGTH:-2048}
 SCIP_GLOBAL_BATCH_SIZE=${SCIP_GLOBAL_BATCH_SIZE:-2}
 SCIP_PACK_CHUNK_SIZE=${SCIP_PACK_CHUNK_SIZE:-1}
 SCIP_TOTAL_EPOCH=${SCIP_TOTAL_EPOCH:-1}
-PYTHONPATH="$XTUNER" scip-train neu06-preflight \
+PYTHONPATH="$XTUNER" scip-train preflight \
   --manifest "$DATA/dataset.json" --model "$GLM" \
   --projector-config "$PROJECTOR/config.json" --work-dir "$RUN/preflight" \
   --pack-max-length "$SCIP_PACK_MAX_LENGTH" --global-batch-size "$SCIP_GLOBAL_BATCH_SIZE" \
   --total-epoch "$SCIP_TOTAL_EPOCH" --sp-size 8 --pack-chunk-size "$SCIP_PACK_CHUNK_SIZE"
 ```
 
-`sizing` 报告打包数、每轮步数、总步数、warmup 步数和被丢弃的尾包；完整报告写入 `$RUN/preflight/preflight.json`。
+`sizing` 报告打包数、每轮步数、总步数、warmup 步数和被丢弃的尾包；完整报告写入 `$RUN/preflight/preflight.json`。`scip-train neu06-preflight` 作为 `scip-train preflight` 的别名保留，参数完全相同。
 
 > [!IMPORTANT] 尺寸约束
 > `global_batch_size` 必须能被数据并行规模整除，后者为 `world_size / sp_size` —— 16 卡在 SP8 下得到 DP2，因此全局 batch 必须为偶数，最小为 2。`pack_max_length` 必须能被 `sp_size` 整除。`round_up=False` 会丢弃尾包而不是补齐，因此每轮消耗 `packs // global_batch_size` 个包：如果某个切分打包后的数量少于全局 batch，步数会降为零。
@@ -108,8 +110,10 @@ python -m torch.distributed.run \
   --master_addr "${MASTER_ADDR:?set to the rank-0 host}" \
   --master_port "${MASTER_PORT:?pick one free port, the same on both replicas}" \
   "$XTUNER/xtuner/v1/train/cli/sft.py" \
-  --config "$REPO/trainkit/recipes/neu06_projector.py"
+  --config "$REPO/trainkit/recipes/projector_sft.py"
 ```
+
+`recipes/projector_sft.py` 是通用配方，适用于全部已发布模态；若需要 NEU06 的严格校验，改用 `recipes/neu06_projector.py`。
 
 在完整数据上训练时，在训练 shell 中设置以下值，然后重新运行上面的预检与训练命令：
 
