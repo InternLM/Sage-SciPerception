@@ -17,7 +17,7 @@ Both runs cover all 1,024 items. They are separate runs, and per-item prediction
 | REVE-base | [`brain-bzh/reve-base`](https://huggingface.co/brain-bzh/reve-base) | `33841986f6cc1438d9dcdbca5a2137d60f6007d9` | REVE Responsible Use License v1.0 |
 | `positions.json` | [`brain-bzh/reve-positions`](https://huggingface.co/brain-bzh/reve-positions) | `befa5b57a455b77cf302daf610c2e9ed8140bace` | Not stated upstream |
 | GLM-5.3-Flash-BF16 | [`zai-org/GLM-5.3-Flash-BF16`](https://huggingface.co/zai-org/GLM-5.3-Flash-BF16) | `f9fed3bbc82291073373d67452e9f25317ef7577` | See upstream |
-| NEU06 projector | [`internlm/Sage-SciPerception`](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/eeg/neu06) | `7c228fc03394027fed19bda1ff26388394b0031a` | Not yet specified |
+| NEU06 projector | [`internlm/Sage-SciPerception`](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/eeg/neu06) | `7c228fc03394027fed19bda1ff26388394b0031a` | Apache-2.0 |
 
 Download these files from their sources; this repository does not redistribute them.
 
@@ -35,7 +35,7 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
   --references "$SCITS/meta_data.jsonl" --responses "$RUN/responses.jsonl" --out-dir "$RUN/score"
 ```
 
-Each line of `responses.jsonl` has `eval_id` (`NEU06:` plus the SciTS `id`) and the answer `content`. The [EvalKit README](../../evalkit/README.md) (in Chinese) defines the format and the scoring protocol.
+Each line of `responses.jsonl` has `eval_id` (`NEU06:` plus the SciTS `id`) and the answer `content`. The [EvalKit README](../../evalkit/README.md) defines the format and the scoring protocol.
 
 ## Reproduce from raw EEG
 
