@@ -53,6 +53,7 @@ params:
     dark_mode: true
     section_index: cards
     sidebar_menu_foldable: true
+    sidebar_root_menu: false
     sidebar_icon_policy: groups
 
 module:

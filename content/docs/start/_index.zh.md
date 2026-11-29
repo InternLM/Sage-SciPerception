@@ -52,7 +52,7 @@ cif/jarvis
 ## 下一步 {#next}
 
 - [任务](/docs/tasks/) — 已发布 projector 的指标、得分与 checkpoint 文件。
-- [通过 vLLM 推理](https://github.com/InternLM/Sage-SciPerception/blob/main/README_zh.md#通过-vllm-推理) — 将投影后的科学向量发送给语言模型服务。
+- [通过 vLLM 推理](/zh/docs/guides/inference/) — 将投影后的科学向量发送给语言模型服务。
 {.cards}
 
 > [!NOTE]

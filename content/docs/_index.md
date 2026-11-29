@@ -3,7 +3,6 @@ title: Docs
 description: Load a projector, look up each released task, and find the guides for inference, training, and evaluation.
 type: docs
 icon: fa-solid fa-book
-sidebar_root_for: self
 menus:
   main:
     identifier: docs
@@ -19,7 +18,8 @@ Sage Sci Perception maps scientific encoder states, spectral patches, and scient
 |---|---|
 | Check that a projector loads on my machine | [Get started](/docs/start/) |
 | See which tasks are released and how they score | [Tasks](/docs/tasks/) |
-| Generate answers through vLLM | [Inference with vLLM](https://github.com/InternLM/Sage-SciPerception#inference-with-vllm) in the repository README |
-| Train a projector | [TrainKit](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/README.md) |
-| Score saved predictions | [EvalKit](https://github.com/InternLM/Sage-SciPerception/tree/main/evalkit) |
+| Generate answers through vLLM | [Inference with vLLM](/docs/guides/inference/) |
+| Train a projector | [Training a projector](/docs/guides/training/) |
+| Score saved predictions | [Evaluation](/docs/guides/evaluation/) |
+| Understand how the pieces fit | [Framework](/docs/framework/) |
 | Download weights and configurations | [Hugging Face](https://huggingface.co/internlm/Sage-SciPerception) |

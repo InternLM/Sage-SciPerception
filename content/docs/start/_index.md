@@ -52,7 +52,7 @@ cif/jarvis
 ## Next steps {#next}
 
 - [Tasks](/docs/tasks/) — Released projectors with metrics, scores, and checkpoint files.
-- [Inference with vLLM](https://github.com/InternLM/Sage-SciPerception#inference-with-vllm) — Send projected scientific vectors to a language-model service.
+- [Inference with vLLM](/docs/guides/inference/) — Send projected scientific vectors to a language-model service.
 {.cards}
 
 > [!NOTE]

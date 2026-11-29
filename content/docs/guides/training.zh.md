@@ -1,0 +1,142 @@
+---
+title: 训练投影模块
+linkTitle: 训练
+description: 用 XTuner 训练任务专用投影模块，科学编码器与语言模型全程冻结。
+weight: 20
+icon: fa-solid fa-graduation-cap
+---
+
+[TrainKit](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/README.md) 基于 [XTuner](https://github.com/InternLM/xtuner) 训练科学投影模块。XTuner 负责训练器、FSDP、打包、调度器、损失与优化器；TrainKit 增加投影模块、提示词与监督掩码、打包序列中的载荷注入，以及推理示例和 [EvalKit](/zh/docs/guides/evaluation/) 可直接读取的导出格式。
+
+首个配方是 [SciTS NEU06 睡眠分期](/zh/docs/tasks/eeg-neu06/)。训练样例发布在 [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)。
+
+> [!NOTE] 数据准备不在本仓库范围内
+> 训练读取已准备好的 `sage-training-data-v1` 导出：清单、某个切分的数据行，以及行内 `array_index` 指向的冻结编码器状态。数据准备、信号处理与特征编码不属于本仓库。
+
+## 安装 {#install}
+
+Python 3.12。XTuner 锁定到固定 commit 并从源码检出加载，因此配方不依赖环境中已安装的 XTuner 版本：
+
+```bash
+WORK=/path/to/work
+XTUNER=$WORK/xtuner
+git clone https://github.com/InternLM/xtuner.git "$XTUNER"
+git -C "$XTUNER" checkout 79b9615c53e1b23e11d4dc37fd7eb66bbcefb3df
+```
+
+按同一 commit 的[安装指南](https://github.com/InternLM/xtuner/blob/79b9615c53e1b23e11d4dc37fd7eb66bbcefb3df/docs/en/get_started/installation.md)安装 XTuner 自身的训练依赖。配方以 tilewise FP8 训练冻结的 MoE 底座，因此该指南中的 *Install GroupedGEMM* 与 *Install AdaptiveGEMM* 两步都适用，其 flash-attn 建议同样适用。然后安装本仓库的包：
+
+```bash
+python -m pip install ./evalkit ./trainkit
+```
+
+纯 CPU 测试既不需要 XTuner 也不需要 GPU：
+
+```bash
+uv run --no-project --with pytest --with ./evalkit --with ./trainkit --python 3.12 pytest trainkit/tests -q
+```
+
+## 输入 {#inputs}
+
+默认运行**不读取投影模块权重**，只读取组件的 `config.json`，用于确定架构、输出宽度与提示词布局。
+
+```bash
+WORK=/path/to/work
+GLM=$WORK/GLM-5.3-Flash-BF16
+PROJECTOR=$WORK/component/projectors/glm-5.3-flash/eeg/neu06
+DATA=$WORK/training-samples/samples/eeg/neu06
+
+hf download zai-org/GLM-5.3-Flash-BF16 \
+  --revision f9fed3bbc82291073373d67452e9f25317ef7577 --local-dir "$GLM"
+hf download internlm/Sage-SciPerception projectors/glm-5.3-flash/eeg/neu06/config.json \
+  --revision 7c228fc03394027fed19bda1ff26388394b0031a --local-dir "$WORK/component"
+hf download internlm/Sage-SciPerception-Training --repo-type dataset \
+  --include "samples/eeg/neu06/*" --local-dir "$WORK/training-samples"
+```
+
+在自有数据上训练时，把 `$DATA` 换成你自己的导出。
+
+## 预检 {#preflight}
+
+预检使用配方自身的 `DataloaderConfig`，向 XTuner 索取数据集、采样器与整理器，因此给出的数字就是实际运行时的配置。预检不需要 GPU：
+
+```bash
+RUN=${RUN:-$WORK/runs/trial}
+SCIP_PACK_MAX_LENGTH=${SCIP_PACK_MAX_LENGTH:-2048}
+SCIP_GLOBAL_BATCH_SIZE=${SCIP_GLOBAL_BATCH_SIZE:-2}
+SCIP_PACK_CHUNK_SIZE=${SCIP_PACK_CHUNK_SIZE:-1}
+SCIP_TOTAL_EPOCH=${SCIP_TOTAL_EPOCH:-1}
+PYTHONPATH="$XTUNER" scip-train neu06-preflight \
+  --manifest "$DATA/dataset.json" --model "$GLM" \
+  --projector-config "$PROJECTOR/config.json" --work-dir "$RUN/preflight" \
+  --pack-max-length "$SCIP_PACK_MAX_LENGTH" --global-batch-size "$SCIP_GLOBAL_BATCH_SIZE" \
+  --total-epoch "$SCIP_TOTAL_EPOCH" --sp-size 8 --pack-chunk-size "$SCIP_PACK_CHUNK_SIZE"
+```
+
+`sizing` 报告打包数、每轮步数、总步数、warmup 步数和被丢弃的尾包；完整报告写入 `$RUN/preflight/preflight.json`。
+
+> [!IMPORTANT] 尺寸约束
+> `global_batch_size` 必须能被数据并行规模整除，后者为 `world_size / sp_size` —— 16 卡在 SP8 下得到 DP2，因此全局 batch 必须为偶数，最小为 2。`pack_max_length` 必须能被 `sp_size` 整除。`round_up=False` 会丢弃尾包而不是补齐，因此每轮消耗 `packs // global_batch_size` 个包：如果某个切分打包后的数量少于全局 batch，步数会降为零。
+
+打包按行的分块独立进行。示例设置 `--pack-chunk-size 1`，使其两行形成两个包，正好填满一个全局 batch。完整配方使用的分块大小为 100000。
+
+## 训练 {#train}
+
+完整配方在两台八卡节点上运行。公开样例用 XTuner 的 CPU 预检做过检查。每个节点各运行一次命令，两端使用相同的输入路径，且两端 `$RUN` 下都要有预检报告。
+
+```bash
+REPO=/path/to/Sage-SciPerception
+RUN=${RUN:-$WORK/runs/trial}
+export PYTHONPATH="$XTUNER"
+
+export SCIP_MODEL_PATH="$GLM"
+export SCIP_MANIFEST="$DATA/dataset.json"
+export SCIP_PROJECTOR="$PROJECTOR"
+export SCIP_PROJECTOR_SEED=20261129
+read -r SCIP_PACK_MAX_LENGTH SCIP_GLOBAL_BATCH_SIZE SCIP_PACK_CHUNK_SIZE \
+  SCIP_TOTAL_EPOCH SCIP_SP_SIZE SCIP_HF_INTERVAL < <(
+  python -c 'import json,sys; s=json.load(open(sys.argv[1]))["sizing"]; print(*(s[k] for k in sys.argv[2:]))' \
+    "$RUN/preflight/preflight.json" pack_max_length global_batch_size pack_chunk_size total_epoch sp_size steps_per_epoch
+)
+export SCIP_PACK_MAX_LENGTH SCIP_GLOBAL_BATCH_SIZE SCIP_PACK_CHUNK_SIZE SCIP_TOTAL_EPOCH SCIP_SP_SIZE SCIP_HF_INTERVAL
+export SCIP_EXPERIMENT=${SCIP_EXPERIMENT:-neu06-projector-trial}
+export XTUNER_WORK_DIR="$RUN/work_dir"
+
+python -m torch.distributed.run \
+  --nnodes 2 --nproc_per_node 8 \
+  --node_rank "${NODE_RANK:?set by your launcher}" \
+  --master_addr "${MASTER_ADDR:?set to the rank-0 host}" \
+  --master_port "${MASTER_PORT:?pick one free port, the same on both replicas}" \
+  "$XTUNER/xtuner/v1/train/cli/sft.py" \
+  --config "$REPO/trainkit/recipes/neu06_projector.py"
+```
+
+在完整数据上训练时，在训练 shell 中设置以下值，然后重新运行上面的预检与训练命令：
+
+```bash
+DATA=/path/to/training-export
+RUN=$WORK/runs/full
+SCIP_PACK_MAX_LENGTH=16384
+SCIP_GLOBAL_BATCH_SIZE=2
+SCIP_PACK_CHUNK_SIZE=100000
+SCIP_EXPERIMENT=neu06-projector-muon-8e-6
+```
+
+配方由 GLM 多模态 SFT 配置缩放而来：SP8/EP8 配 deepep dispatcher、tilewise FP8 GEMM、`torch.compile`、NoPE-MLA 后端、分块主 CE（1024，按 token 归约）、七个共享 MTP 深度（0.1）、Muon（lr 8e-6、`weight_decay` 0.1、`swap_optimizer`）、10% warmup 后恒定学习率、训练一轮。打包长度与全局 batch 来自预检。`SCIP_LR` 是唯一预期的调参开关，并会写入每次导出。
+
+## 导出与热启动 {#export}
+
+每个保存的步骤会写出 `projector.safetensors` 和一个 `config.json`，其 `training` 字段记录学习率、尺寸、初始化方式及其随机种子、清单版本、运行读取的 `dataset.json` 与 `features.json`，以及这些文件携带的编码器版本。按[评测指南](/zh/docs/guides/evaluation/)为导出评分。
+
+若要从已发布的投影模块继续训练而不是重新初始化，把其权重下载到上述 `config.json` 旁边，并指定模式：
+
+```bash
+hf download internlm/Sage-SciPerception projectors/glm-5.3-flash/eeg/neu06/projector.safetensors \
+  --revision 7c228fc03394027fed19bda1ff26388394b0031a --local-dir "$WORK/component"
+
+export SCIP_PROJECTOR_INIT=warm-start
+export SCIP_PROJECTOR_SHA256=3abbf3868cc6977b4a062bdd8938c045b65182a1b094e9cb3a2029394cf00f7e
+unset SCIP_PROJECTOR_SEED
+```
+
+`SCIP_PROJECTOR_SHA256` 为可选项，会与即将加载的文件做校验；上面的值是该组件在 Hugging Face 上列出的值。
