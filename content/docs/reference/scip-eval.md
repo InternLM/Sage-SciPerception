@@ -54,4 +54,4 @@ write_outputs(result, Path("/path/to/run/score"))
 `evalkit.contract.read_predictions` enforces run consistency: if a JSONL file mixes records from multiple `run_id` values, or mixes bound and unbound records, scoring fails instead of aggregating across runs.
 
 > [!TIP] Training preflight CLI
-> TrainKit also exposes `scip-train neu06-preflight` for measuring token counts, XTuner packing, and collator alignment on CPU before training. See the [Training guide](/docs/guides/training/#preflight).
+> TrainKit also exposes `scip-train preflight` for measuring token counts, XTuner packing, and collator alignment on CPU before training (`scip-train neu06-preflight` remains available as an alias). See the [Training guide](/docs/guides/training/#preflight).

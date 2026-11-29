@@ -8,7 +8,9 @@ icon: fa-solid fa-graduation-cap
 
 [TrainKit](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/README.md) trains a scientific projector with [XTuner](https://github.com/InternLM/xtuner). XTuner owns the trainer, FSDP, packing, the scheduler, the losses and the optimizer; TrainKit adds the projector, the prompt and supervision mask, payload injection into the packed sequence, and an export that the inference example and [EvalKit](/docs/guides/evaluation/) read unchanged.
 
-The first recipe is [SciTS NEU06 sleep staging](/docs/tasks/eeg-neu06/). Training samples are published at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training).
+TrainKit covers all nine published `atom` projector modalities through `scip-train preflight` (`neu06-preflight` remains available as a backward-compatible alias) and [`recipes/projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/projector_sft.py), which support optional `discrete`, `side`, `readout`, `task_head`, `output_scale` and `depth` components as well as multi-object and `atom_numbering` prompts. [`recipes/neu06_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/neu06_projector.py) remains available for strict NEU06 validation.
+
+The worked example below is [SciTS NEU06 sleep staging](/docs/tasks/eeg-neu06/), the first published recipe. Training samples are published at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training).
 
 > [!NOTE] Data preparation is out of scope
 > Training reads a prepared `sage-training-data-v1` export — a manifest, the rows of a split, and the frozen encoder states a row's `array_index` names. Data preparation, signal processing and feature encoding are not part of the repository.
@@ -66,14 +68,14 @@ SCIP_PACK_MAX_LENGTH=${SCIP_PACK_MAX_LENGTH:-2048}
 SCIP_GLOBAL_BATCH_SIZE=${SCIP_GLOBAL_BATCH_SIZE:-2}
 SCIP_PACK_CHUNK_SIZE=${SCIP_PACK_CHUNK_SIZE:-1}
 SCIP_TOTAL_EPOCH=${SCIP_TOTAL_EPOCH:-1}
-PYTHONPATH="$XTUNER" scip-train neu06-preflight \
+PYTHONPATH="$XTUNER" scip-train preflight \
   --manifest "$DATA/dataset.json" --model "$GLM" \
   --projector-config "$PROJECTOR/config.json" --work-dir "$RUN/preflight" \
   --pack-max-length "$SCIP_PACK_MAX_LENGTH" --global-batch-size "$SCIP_GLOBAL_BATCH_SIZE" \
   --total-epoch "$SCIP_TOTAL_EPOCH" --sp-size 8 --pack-chunk-size "$SCIP_PACK_CHUNK_SIZE"
 ```
 
-`sizing` reports the pack count, the steps per epoch, the total steps, the warmup steps and the dropped tail packs; the full report is written to `$RUN/preflight/preflight.json`.
+`sizing` reports the pack count, the steps per epoch, the total steps, the warmup steps and the dropped tail packs; the full report is written to `$RUN/preflight/preflight.json`. `scip-train neu06-preflight` is kept as an alias of `scip-train preflight` and takes the same arguments.
 
 > [!IMPORTANT] Sizing constraints
 > `global_batch_size` must be divisible by the data-parallel size, which is `world_size / sp_size` — sixteen GPUs at SP8 give DP2, so the global batch must be even and 2 is its minimum. `pack_max_length` must be divisible by `sp_size`. `round_up=False` drops the tail pack instead of padding, so each epoch consumes `packs // global_batch_size` packs: a split that packs into fewer packs than the global batch reaches zero steps.
@@ -108,8 +110,10 @@ python -m torch.distributed.run \
   --master_addr "${MASTER_ADDR:?set to the rank-0 host}" \
   --master_port "${MASTER_PORT:?pick one free port, the same on both replicas}" \
   "$XTUNER/xtuner/v1/train/cli/sft.py" \
-  --config "$REPO/trainkit/recipes/neu06_projector.py"
+  --config "$REPO/trainkit/recipes/projector_sft.py"
 ```
+
+`recipes/projector_sft.py` is the general recipe and serves every published modality; use `recipes/neu06_projector.py` instead when you want the strict NEU06 checks.
 
 For the full data, set these values in your training shell, then rerun the preflight and train commands above:
 

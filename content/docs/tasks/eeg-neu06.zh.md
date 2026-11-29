@@ -17,7 +17,7 @@ weight: 60
 | 训练步数 | 4688 |
 | 权重 | [Hugging Face 文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/eeg/neu06) · [配置](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/eeg/neu06/config.json) |
 
-这是首个提供端到端指南的任务：见[评测](/docs/guides/evaluation/)与 [NEU06 示例](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/neu06/README.md)，后者还覆盖从原始脑电提取特征。它也是首个 [TrainKit](/docs/guides/training/) 配方。
+这是首个提供端到端指南的任务：见[评测](/docs/guides/evaluation/)与 [NEU06 示例](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/neu06/README.md)，后者还覆盖从原始脑电提取特征。它也是首个 [TrainKit](/docs/guides/training/) 配方；TrainKit 现已支持训练全部已发布的投影模块模态。
 
 > [!NOTE]
 > 该 checkpoint 的 `config.json` 声明了架构、输出维度、科学输入、提示词、底座版本与训练步数。
