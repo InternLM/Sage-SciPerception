@@ -12,8 +12,8 @@ from pathlib import Path
 import sys
 import urllib.request
 
-import torch
 from safetensors import safe_open
+import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from load_projector import load_projector
