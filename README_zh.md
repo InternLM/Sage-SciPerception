@@ -84,17 +84,17 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 
 得分来自各任务选定 checkpoint 的生成答案。每个任务页列出对应的科学编码器、`scientific_inputs` 与训练步数。
 
-| 榜单 / 任务 | 指标 ↑ | 得分 | 权重 | 评测指南 |
+| 榜单 / 任务 | 指标 ↑ | 得分 | 权重 | 评测 |
 |---|---|---:|---|---|
-| [JARVIS-DFT](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/cif-jarvis/)<br>形成能预测 | MAD/MAE | **15.03** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/cif/jarvis) | — |
-| [MPBind](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/protein-seq-mpbind/)<br>PPI 界面位点 | 逐蛋白 F1（%） | **61.12** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/protein-seq/mpbind) | — |
-| [QM9S](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/spectra-qm9s/)<br>分子结构识别 | Acc@1（%） | **49.75** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/spectra/qm9s) | — |
-| [SciTS PHU01](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/ecg-phu01/)<br>心电分类 | 宏平均 F1（%） | **71.53** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/ecg/phu01) | — |
-| [GUE splice](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/dna-splice/)<br>剪接位点分类 | MCC（%） | **87.87** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/dna/splice) | — |
-| [SciTS NEU06](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/eeg-neu06/)<br>睡眠分期 | 宏平均 F1（%） | **72.01** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/eeg/neu06) | [NEU06 指南](examples/neu06/README.md) |
-| [BEACON ncRNA](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/rna-ncrna/)<br>RNA 家族分类 | 准确率（%） | **97.35** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/rna/ncrna) | — |
-| [SimXRD OL](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/xrd-simxrd/)<br>晶系分类 | 准确率（%） | **63.60** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/xrd/simxrd) | — |
-| [ATOM3D PSR](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/protein-struct-psr/)<br>蛋白质结构排序 | Spearman（%） | **35.36** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/protein-struct/psr) | — |
+| [JARVIS-DFT](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/cif-jarvis/)<br>形成能预测 | MAD/MAE | **15.03** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/cif/jarvis) | [`llm4mat-jarvis`](evalkit/README.md#registered-datasets) |
+| [MPBind](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/protein-seq-mpbind/)<br>PPI 界面位点 | 逐蛋白 F1（%） | **61.12** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/protein-seq/mpbind) | [`mpbind-ba1`](evalkit/README.md#registered-datasets) |
+| [QM9S](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/spectra-qm9s/)<br>分子结构识别 | Acc@1（%） | **49.75** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/spectra/qm9s) | [`qm9s-allspectra`](evalkit/README.md#registered-datasets) |
+| [SciTS PHU01](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/ecg-phu01/)<br>心电分类 | 宏平均 F1（%） | **71.53** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/ecg/phu01) | [`scits-phu01`](evalkit/README.md#registered-datasets) |
+| [GUE splice](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/dna-splice/)<br>剪接位点分类 | MCC（%） | **87.87** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/dna/splice) | [`gue-splice`](evalkit/README.md#registered-datasets) |
+| [SciTS NEU06](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/eeg-neu06/)<br>睡眠分期 | 宏平均 F1（%） | **72.01** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/eeg/neu06) | [`scits-neu06`](evalkit/README.md#registered-datasets) · [NEU06 指南](examples/neu06/README.md) |
+| [BEACON ncRNA](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/rna-ncrna/)<br>RNA 家族分类 | 准确率（%） | **97.35** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/rna/ncrna) | [`beacon-ncrna`](evalkit/README.md#registered-datasets) |
+| [SimXRD OL](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/xrd-simxrd/)<br>晶系分类 | 准确率（%） | **63.60** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/xrd/simxrd) | [`simxrd-ol`](evalkit/README.md#registered-datasets) |
+| [ATOM3D PSR](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/protein-struct-psr/)<br>蛋白质结构排序 | Spearman（%） | **35.36** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/protein-struct/psr) | [`atom3d-psr`](evalkit/README.md#registered-datasets) |
 
 不同任务的指标不能直接比较：**MAD/MAE 是越高越好的比值。** MPBind 使用 assembly-1 重建评测集及逐蛋白平均 F1；PSR 使用平均 Spearman。表中成绩来自分别训练的任务模块。
 
