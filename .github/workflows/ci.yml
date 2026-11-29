@@ -34,5 +34,16 @@ jobs:
           uv venv --clear --python 3.12
           uv pip install --index-url https://download.pytorch.org/whl/cpu torch
           uv pip install safetensors huggingface_hub numpy pytest
-      - name: Run root CPU tests
-        run: .venv/bin/pytest tests -rs
+          uv pip install --no-deps ./evalkit ./trainkit
+      - name: Verify torch import
+        run: .venv/bin/python -c "import torch; print(torch.__version__)"
+      - name: Run CPU tests (no skips allowed)
+        shell: bash
+        run: |
+          export PATH="$PWD/.venv/bin:$PATH"  # tests invoke the scip-eval and scip-train console scripts
+          log="$RUNNER_TEMP/pytest.log"
+          .venv/bin/pytest tests evalkit/tests trainkit/tests -rs | tee "$log"
+          if grep -qE '[0-9]+ skipped' "$log"; then
+            echo "::error::Tests were skipped; every test must run in this job."
+            exit 1
+          fi
