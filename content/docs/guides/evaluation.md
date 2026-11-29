@@ -7,7 +7,21 @@ icon: fa-solid fa-ruler
 
 [EvalKit](https://github.com/InternLM/Sage-SciPerception/tree/main/evalkit) maintains versioned evaluation protocols, scoring, and the prediction generation loop. Scoring runs on CPU and needs neither torch, transformers, nor network access — only Python 3.12 and [uv](https://docs.astral.sh/uv/).
 
-[SciTS NEU06](/docs/tasks/eeg-neu06/) sleep staging is the first supported task.
+EvalKit registers all nine published task protocols, with [SciTS NEU06](/docs/tasks/eeg-neu06/) as the worked end-to-end example below.
+
+## Registered datasets {#datasets}
+
+| Dataset ID | Task | Protocol | Optional runtime extras |
+|---|---|---|---|
+| `scits-neu06` | [SciTS NEU06](/docs/tasks/eeg-neu06/) | `scits-neu06-v1` | none (stdlib) |
+| `scits-phu01` | [SciTS PHU01](/docs/tasks/ecg-phu01/) | `scits-classification-text-3dp-ecg100hz-v1` | none (stdlib) |
+| `llm4mat-jarvis` | [JARVIS-DFT](/docs/tasks/cif-jarvis/) | `llm4mat-jarvis-formation-energy-cif-v1` | none (stdlib) |
+| `qm9s-allspectra` | [QM9S](/docs/tasks/spectra-qm9s/) | `diffspectra-compute-metrics-v1` | `rdkit`, `myopic-mces`, `pulp` (for molecular scoring) |
+| `atom3d-psr` | [ATOM3D PSR](/docs/tasks/protein-struct-psr/) | `atom3d-psr-year-backbone-text-gdt-ts-v2` | `scipy` (`lmdb` only for raw LMDB input extraction) |
+| `gue-splice` | [GUE splice](/docs/tasks/dna-splice/) | `gue-splice-reconstructed-mcc-v1` | none (stdlib) |
+| `beacon-ncrna` | [BEACON ncRNA](/docs/tasks/rna-ncrna/) | `beacon-rna-bioinstructions-v1` | none (stdlib) |
+| `mpbind-ba1` | [MPBind](/docs/tasks/protein-seq-mpbind/) | `mpbind-ppi-reconstructed-ba1-sequence-sites-v1` | none (stdlib) |
+| `simxrd-ol` | [SimXRD OL](/docs/tasks/xrd-simxrd/) | `simxrd-ol-crystal7-text-maxbin0.1deg-v1` | none (stdlib) |
 
 ## Score saved predictions {#score}
 
@@ -23,7 +37,7 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
   --references "$SCITS/meta_data.jsonl" --responses "$RUN/responses.jsonl" --out-dir "$RUN/score"
 ```
 
-The command prints a summary and writes `summary.json` and per-item `scores.jsonl` to `--out-dir`. The library entry point is `evalkit.score.score_files(task, references, responses)`.
+`--dataset` is accepted as an alias for `--task`, and `--workers` sets worker processes for datasets with parallel metrics such as `qm9s-allspectra`. The command prints a summary and writes `summary.json` and per-item `scores.jsonl` to `--out-dir`. The library entry point is `evalkit.score.score_files(task, references, responses, *, only_responded=False, workers=1)`.
 
 By default every frozen ID is scored, and an ID with no prediction counts as an empty answer. `--only-responded` scores only the IDs that have a prediction record, and marks the result as a subset.
 
@@ -63,12 +77,12 @@ Both runs cover all 1,024 items. They are separate runs, and per-item prediction
 
 | Module | Responsibility |
 |---|---|
-| `datasets/base.py` | The small base class `EvalDataset`: `name`, `protocol`, `load`, `metadata`, `score_items`, and `score` aligned by `eval_id` |
-| `datasets/<suite>.py` | One module per upstream dataset or benchmark suite, holding references, questions, parsing and metrics; tasks within a suite register by task ID |
+| `datasets/base.py` | The small base class `EvalDataset`: `name`, `protocol`, `load`, `metadata`, `score_items`, `score` aligned by `eval_id`, and shared `answer_span` |
+| `datasets/<suite>.py` | One module (or package such as `datasets/qm9s/`) per upstream dataset or benchmark suite, holding references, questions, parsing and metrics; tasks within a suite register by task ID |
 | `datasets/__init__.py` | The `DATASETS` registry |
 | `contract.py`, `score.py`, `cli.py` | Prediction file reading, score dispatch, result writing, and `scip-eval score` |
-| `generation.py` | The generation loop: concurrency, OpenAI-compatible `/completions` requests, run-bound appends and resume |
-| `glm_prompt_embeds.py` | The vLLM `prompt_embeds` adapter for GLM plus a projector payload across the nine `atom` projector modalities, with multi-object support, `atom_numbering`/`payload_labels` and optional `discrete`/`side`/`counts` passthrough; needs torch, transformers and safetensors at run time |
+| `generation.py` | The generation loop: concurrency, OpenAI-compatible `/completions` requests recording `http_status`, run-bound appends and resume |
+| `glm_prompt_embeds.py` | The vLLM `prompt_embeds` adapters (`GlmProjectorPrompt` and reusable variable-length `GlmProjectorSession`) for GLM plus a projector payload across the nine `atom` projector modalities, with multi-object support, `atom_numbering`/`payload_labels` and optional `discrete`/`side`/`counts` passthrough; needs torch, transformers and safetensors at run time |
 
 **A new dataset or task**: implement an `EvalDataset` subclass in a suite module, register it in `datasets/__init__.py`, and add fixtures under `tests/`. Dispatch and the CLI need no change.
 

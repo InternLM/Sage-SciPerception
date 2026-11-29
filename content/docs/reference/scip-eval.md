@@ -12,26 +12,27 @@ icon: fa-solid fa-terminal
 
 ```bash
 uv run --project evalkit scip-eval --version
-uv run --project evalkit scip-eval score --task <TASK> --references <PATH> --responses <PATH> [--out-dir <PATH>] [--only-responded]
+uv run --project evalkit scip-eval score --task <TASK> --references <PATH> --responses <PATH> [--out-dir <PATH>] [--only-responded] [--workers <N>]
 ```
 
-The current package version is `0.1.0`.
+`--dataset` is accepted as an alias for `--task`. The current package version is `0.1.0`.
 
 ## `scip-eval score` options {#score}
 
 | Option | Required | Description |
 |---|---|---|
-| `--task` | Yes | Registered dataset task ID from `evalkit.datasets.DATASETS` (currently `scits-neu06`). |
-| `--references` | Yes | Path to the frozen dataset reference file (e.g., SciTS `meta_data.jsonl`). |
+| `--task`, `--dataset` | Yes | Registered dataset task ID from `evalkit.datasets.DATASETS`: `atom3d-psr`, `beacon-ncrna`, `gue-splice`, `llm4mat-jarvis`, `mpbind-ba1`, `qm9s-allspectra`, `scits-neu06`, `scits-phu01`, `simxrd-ol`. See [Registered datasets](/docs/guides/evaluation/#datasets). |
+| `--references` | Yes | Path to the frozen dataset reference file or directory (e.g., SciTS `meta_data.jsonl`). |
 | `--responses` | Yes | Path to predictions JSONL containing `eval_id`, `content`, and optional `status` / `run_id`. |
 | `--out-dir` | No | Directory where `summary.json` and `scores.jsonl` are written. |
 | `--only-responded` | No | Score only frozen IDs that appear in `--responses`, marking `scope` as a subset. By default all frozen IDs are scored, with absent IDs treated as empty content. |
+| `--workers` | No | Worker processes for datasets with parallel metrics such as `qm9s-allspectra` (default: `1`). |
 
-The command prints `summary.json` to stdout.
+Most datasets require only the Python 3.12 standard library on CPU; optional runtime extras apply to `atom3d-psr` (`scipy`, with `lmdb` only for raw LMDB input extraction) and `qm9s-allspectra` (`rdkit`, `myopic-mces`, `pulp`). The command prints `summary.json` to stdout.
 
 ## Output files {#outputs}
 
-When `--out-dir` is given, `evalkit.score.write_outputs` writes two files:
+When `--out-dir` is given, `evalkit.score.write_outputs` writes two files. Envelope fields (`task`, `dataset`, `protocol`, `source`, `references_sha256`, `scope`, `responses`, `run`) are shared, while metric keys and per-item fields follow the selected dataset protocol (for `scits-neu06`, shown below):
 
 - **`summary.json`**: contains `task`, `dataset`, `protocol`, `source`, `classes`, `references_sha256`, `rules`, `scope`, `responses` (`path`, `unique_ids`, `superseded_records`, `unexpected_ids`), `run` (`bound`, `run_id`, `unbound_records`), `rows`, `macro_f1`, `accuracy`, `correct`, `invalid`, `missing`, `statuses`, and `per_class`.
 - **`scores.jsonl`**: one JSON object per scored item with `eval_id`, `reference`, `prediction`, `valid`, `correct`, and `status`.
@@ -47,6 +48,7 @@ result = score_files(
     Path("/path/to/SciTS/meta_data.jsonl"),
     Path("/path/to/run/responses.jsonl"),
     only_responded=False,
+    workers=1,
 )
 write_outputs(result, Path("/path/to/run/score"))
 ```
