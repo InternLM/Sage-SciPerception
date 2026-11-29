@@ -54,3 +54,15 @@ def test_tokens_per_step_follows_the_global_batch() -> None:
     assert plan["tokens_per_step"] == PACK * 4
     assert plan["steps_per_epoch"] == 2
     assert plan["dropped_tail_packs"] == 2
+
+
+def test_warmup_ratio_and_custom_pack_length() -> None:
+    from trainkit import prompt
+
+    plan = prompt.step_plan(packs=15, sampled_packs=12, global_batch_size=3, total_epoch=2,
+                            pack_max_length=8192, sp_size=4, warmup_ratio=0.25)
+    assert plan["steps_per_epoch"] == 4
+    assert plan["total_step"] == 8
+    assert plan["warmup_steps"] == 2
+    assert plan["tokens_per_rank_per_micro_batch"] == 2048
+    assert plan["dropped_tail_packs"] == 3

@@ -47,7 +47,7 @@ from xtuner.v1.train.trainer import HooksConfig, LoadCheckpointConfig
 
 from trainkit import dataset as scip_dataset
 from trainkit.xtuner_ext import packing
-from trainkit.xtuner_ext.model import SciGlm53Config, projector_settings
+from trainkit.xtuner_ext.model import SciGlm53Config, released_settings
 
 
 def required(name: str) -> str:
@@ -88,10 +88,13 @@ if projector_init not in ("random", "warm-start"):
 random_init = projector_init == "random"
 projector_seed = int(required("SCIP_PROJECTOR_SEED")) if random_init else None
 
-settings = projector_settings(
-    projector_dir, random_init=random_init, seed=projector_seed,
+settings = released_settings(
+    projector_dir,
     weights_sha256=os.environ.get("SCIP_PROJECTOR_SHA256") or None,
-    source={"repo_id": "internlm/Sage-SciPerception", "path": str(projector_dir)})
+    source={"repo_id": "internlm/Sage-SciPerception", "path": str(projector_dir)},
+    random_init=random_init,
+    seed=projector_seed,
+)
 
 model_cfg = SciGlm53Config.from_hf(model_path, sci_projector=settings)
 text_config = model_cfg.text_config
