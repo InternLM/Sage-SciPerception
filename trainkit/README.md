@@ -4,6 +4,8 @@ TrainKit trains a scientific projector with [XTuner](https://github.com/InternLM
 
 Training reads a prepared `sage-training-data-v1` export — a manifest, the rows of a split, and the frozen encoder states a row's `array_index` names — through [`dataset.py`](src/trainkit/dataset.py). Data preparation, signal processing and feature encoding are not part of this repository.
 
+For all nine published `atom` projector modalities, use `scip-train preflight` (`neu06-preflight` remains available as an alias) and [`recipes/projector_sft.py`](recipes/projector_sft.py), which support optional `discrete`, `side`, `readout`, `task_head`, `output_scale`, `depth`, and multi-object / `atom_numbering` prompts.
+
 ## Install
 
 Python 3.12. XTuner is pinned to a commit and loaded from a source checkout, so the recipe does not depend on which XTuner is installed:

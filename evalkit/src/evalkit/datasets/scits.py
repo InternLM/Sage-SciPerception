@@ -69,6 +69,14 @@ def load_neu06(path: Path, *, verify: bool = True) -> list[Reference]:
     return references
 
 
+def neu06_holdout_subjects(path: Path) -> list[str]:
+    """Sleep-EDF subject codes (e.g. `SC408`) of the verified frozen NEU06 test inputs; training data excludes them."""
+    load_neu06(path)
+    with Path(path).open(encoding="utf-8") as stream:
+        rows = (json.loads(line) for line in stream)
+        return sorted({Path(row["input_ts"]["path"]).name[:5] for row in rows if "NEU06" in row["task_id"]})
+
+
 def answer_span(content: str) -> str:
     body = content.rsplit("</think>", 1)[-1].strip()
     tagged = re.findall(r"<answer>(.*?)</answer>", body, re.S | re.I)

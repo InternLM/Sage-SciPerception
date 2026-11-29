@@ -24,7 +24,7 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
 | `datasets/__init__.py` | 注册表 `DATASETS` |
 | `contract.py`、`score.py`、`cli.py` | 预测文件读取、评分调度、结果写出和 `scip-eval score` |
 | `generation.py` | 生成循环：并发、OpenAI 兼容 `/completions` 请求、运行绑定的追加与续跑 |
-| `glm_prompt_embeds.py` | GLM 加 projector 载荷的 vLLM `prompt_embeds` 适配，运行时需要 torch、transformers、safetensors |
+| `glm_prompt_embeds.py` | GLM 加 projector 载荷的 vLLM `prompt_embeds` 适配（支持多对象、`atom_numbering`/`payload_labels` 及可选 `discrete`/`side`/`counts` 透传），运行时需要 torch、transformers、safetensors |
 
 **新增数据集或任务**：在套件模块中实现一个 `EvalDataset` 子类，在 `datasets/__init__.py` 登记，并在 `tests/` 加固定样例。`tests/test_dataset_contract.py` 用一个非 SciTS 的回归数据集演示，调度和 CLI 不需要改动。
 
@@ -42,6 +42,7 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
 | --- | --- |
 | 测试集 | SciTS `meta_data.jsonl` 中 `task_id` 含 `NEU06` 的 1,024 行，`eval_id = "NEU06:" + id`；载入时核对行数和 `[eval_id, 标签]` 的 SHA-256 `1469911c…7cc` |
 | 类别 | Wake、N1、N2、N3、REM，支持数 324、101、365、94、140 |
+| 保留集受试者 | `neu06_holdout_subjects(meta)` 核对冻结测试集后返回输入文件名前缀对应的 8 名 Sleep-EDF 受试者，供数据准备排除 |
 | 答案解析 | 取最后一个 `</think>` 之后的正文，若有 `<answer>…</answer>` 取最后一个，去掉外层代码块；某行等于类别名即预测该类 |
 | 有效性 | 至少一行且每行都是类别名才算有效。有效性单独报告，不清空预测：`N2` 加一行 `unsure` 为无效但仍预测 N2 |
 | 缺失与状态 | 缺失 ID 按空答案计分；状态只报告，不影响解析 |
