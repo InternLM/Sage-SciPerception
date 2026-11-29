@@ -121,6 +121,10 @@ python examples/vllm_cif.py \
 
 科学特征提取与任务适配科学模型是独立依赖，部分配套科学权重尚未在此发布；准备预测时需匹配各任务的 `scientific_inputs`。晶体示例从已准备好的特征开始，其他任务需要各自的输入准备与提示词组装。
 
+## 训练投影器
+
+[TrainKit](trainkit/README.md) 基于 [XTuner](https://github.com/InternLM/xtuner) 训练任务专用投影器，科学编码器与语言模型全程冻结。训练样例发布在 [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)。
+
 ## 评测
 
 [EvalKit](evalkit/) 在 CPU 上为已保存的预测评分，只需 Python 3.12+ 和 [uv](https://docs.astral.sh/uv/)。首个支持的任务是 SciTS NEU06 睡眠分期：

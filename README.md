@@ -121,6 +121,10 @@ The local language-model directory supplies the tokenizer, configuration, and sh
 
 Scientific feature extraction and task-adapted scientific models are separate dependencies; some adapted scientific weights are not yet included in the release. Match each task's `scientific_inputs` before preparing predictions. The crystal example starts from prepared features, while other tasks require their corresponding input preparation and prompt assembly.
 
+## Training a projector
+
+[TrainKit](trainkit/README.md) trains a task-specific projector with [XTuner](https://github.com/InternLM/xtuner) while the scientific encoder and the language model stay frozen. Training samples are published at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training).
+
 ## Evaluation
 
 [EvalKit](evalkit/) scores saved predictions on CPU; it needs only Python 3.12+ and [uv](https://docs.astral.sh/uv/). SciTS NEU06 sleep staging is the first supported task:
