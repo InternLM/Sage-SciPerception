@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  packages-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Run evalkit tests
+        run: uv run --no-project --with pytest --with ./evalkit pytest evalkit/tests -rs
+      - name: Run trainkit tests
+        run: uv run --no-project --with pytest --with ./evalkit --with ./trainkit pytest trainkit/tests -rs
+      - name: Run ruff check
+        run: uv run --no-project --with ruff ruff check evalkit trainkit tests load_projector.py modeling_projector.py examples
+
+  root-cpu-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU test dependencies
+        run: |
+          uv venv --python 3.12
+          uv pip install --index-url https://download.pytorch.org/whl/cpu torch
+          uv pip install safetensors huggingface_hub numpy pytest
+      - name: Run root CPU tests
+        run: .venv/bin/pytest tests -rs
