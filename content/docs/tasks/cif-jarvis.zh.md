@@ -19,7 +19,7 @@ weight: 10
 | 训练步数 | 2822 |
 | 权重 | [Hugging Face 文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/cif/jarvis) · [配置](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/cif/jarvis/config.json) |
 
-[快速开始](/zh/docs/start/)中的检查以及 [vLLM 晶体示例](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_cif.py)都使用这个任务。其投影模块有 4,314,304 个参数，输出维度为 4096。
+[快速开始](/docs/start/)中的检查以及 [vLLM 晶体示例](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_cif.py)都使用这个任务。其投影模块有 4,314,304 个参数，输出维度为 4096。
 
 > [!NOTE]
 > 该 checkpoint 的 `config.json` 声明了架构、输出维度、科学输入、提示词、底座版本与训练步数。

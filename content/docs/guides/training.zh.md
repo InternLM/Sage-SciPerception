@@ -6,9 +6,9 @@ weight: 20
 icon: fa-solid fa-graduation-cap
 ---
 
-[TrainKit](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/README.md) 基于 [XTuner](https://github.com/InternLM/xtuner) 训练科学投影模块。XTuner 负责训练器、FSDP、打包、调度器、损失与优化器；TrainKit 增加投影模块、提示词与监督掩码、打包序列中的载荷注入，以及推理示例和 [EvalKit](/zh/docs/guides/evaluation/) 可直接读取的导出格式。
+[TrainKit](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/README.md) 基于 [XTuner](https://github.com/InternLM/xtuner) 训练科学投影模块。XTuner 负责训练器、FSDP、打包、调度器、损失与优化器；TrainKit 增加投影模块、提示词与监督掩码、打包序列中的载荷注入，以及推理示例和 [EvalKit](/docs/guides/evaluation/) 可直接读取的导出格式。
 
-首个配方是 [SciTS NEU06 睡眠分期](/zh/docs/tasks/eeg-neu06/)。训练样例发布在 [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)。
+首个配方是 [SciTS NEU06 睡眠分期](/docs/tasks/eeg-neu06/)。训练样例发布在 [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)。
 
 > [!NOTE] 数据准备不在本仓库范围内
 > 训练读取已准备好的 `sage-training-data-v1` 导出：清单、某个切分的数据行，以及行内 `array_index` 指向的冻结编码器状态。数据准备、信号处理与特征编码不属于本仓库。
@@ -126,7 +126,7 @@ SCIP_EXPERIMENT=neu06-projector-muon-8e-6
 
 ## 导出与热启动 {#export}
 
-每个保存的步骤会写出 `projector.safetensors` 和一个 `config.json`，其 `training` 字段记录学习率、尺寸、初始化方式及其随机种子、清单版本、运行读取的 `dataset.json` 与 `features.json`，以及这些文件携带的编码器版本。按[评测指南](/zh/docs/guides/evaluation/)为导出评分。
+每个保存的步骤会写出 `projector.safetensors` 和一个 `config.json`，其 `training` 字段记录学习率、尺寸、初始化方式及其随机种子、清单版本、运行读取的 `dataset.json` 与 `features.json`，以及这些文件携带的编码器版本。按[评测指南](/docs/guides/evaluation/)为导出评分。
 
 若要从已发布的投影模块继续训练而不是重新初始化，把其权重下载到上述 `config.json` 旁边，并指定模式：
 

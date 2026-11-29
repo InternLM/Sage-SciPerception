@@ -29,7 +29,7 @@ vllm serve /path/to/matching-base-model \
 
 [晶体客户端](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_cif.py)会渲染 checkpoint 的原生 chat template，读取文本嵌入、插入科学向量，并将完整提示词嵌入发送给服务端。
 
-准备 `cif_features.pt`：形状为 `[num_atoms, 64]` 的张量，内容为 [`cif/jarvis`](/zh/docs/tasks/cif-jarvis/) 指定的真实 CHGNet 0.3.0 原子状态，保持原子顺序。服务就绪后运行：
+准备 `cif_features.pt`：形状为 `[num_atoms, 64]` 的张量，内容为 [`cif/jarvis`](/docs/tasks/cif-jarvis/) 指定的真实 CHGNet 0.3.0 原子状态，保持原子顺序。服务就绪后运行：
 
 ```bash
 python -m pip install --upgrade transformers

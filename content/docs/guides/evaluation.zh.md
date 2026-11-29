@@ -7,7 +7,7 @@ icon: fa-solid fa-ruler
 
 [EvalKit](https://github.com/InternLM/Sage-SciPerception/tree/main/evalkit) 维护版本化评测协议、评分和预测生成循环。评分在 CPU 上运行，不需要 torch、transformers 或网络，只需 Python 3.12 和 [uv](https://docs.astral.sh/uv/)。
 
-首个支持的任务是 [SciTS NEU06](/zh/docs/tasks/eeg-neu06/) 睡眠分期。
+首个支持的任务是 [SciTS NEU06](/docs/tasks/eeg-neu06/) 睡眠分期。
 
 ## 为已保存的预测评分 {#score}
 
