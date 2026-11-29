@@ -61,12 +61,16 @@ def test_question_seed_matches_recorded_historical_seed() -> None:
 
 
 def test_completion_maps_finish_reason_and_transport_errors(monkeypatch: pytest.MonkeyPatch) -> None:
+    class HttpResponse(io.BytesIO):
+        status = 200
+
     def reply(finish: str) -> Any:
         body = {"choices": [{"text": "</think><answer>N2</answer>", "finish_reason": finish}], "usage": {}}
-        return lambda request, timeout: io.BytesIO(json.dumps(body).encode())
+        return lambda request, timeout: HttpResponse(json.dumps(body).encode())
 
     monkeypatch.setattr("urllib.request.urlopen", reply("stop"))
-    assert generation.completion("http://x/v1", {}, 1)["status"] == "ok"
+    ok = generation.completion("http://x/v1", {}, 1)
+    assert ok["status"] == "ok" and ok["http_status"] == 200
     monkeypatch.setattr("urllib.request.urlopen", reply("length"))
     assert generation.completion("http://x/v1", {}, 1)["status"] == "truncated"
 
@@ -74,7 +78,7 @@ def test_completion_maps_finish_reason_and_transport_errors(monkeypatch: pytest.
         raise ConnectionRefusedError("down")
     monkeypatch.setattr("urllib.request.urlopen", refuse)
     failed = generation.completion("http://x/v1", {}, 1)
-    assert failed["status"] == "api_error" and failed["content"] == ""
+    assert failed["status"] == "api_error" and failed["content"] == "" and failed["http_status"] is None
 
 
 def _inputs(ids: list[str]) -> dict[str, Any]:

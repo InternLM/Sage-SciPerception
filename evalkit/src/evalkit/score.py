@@ -8,14 +8,15 @@ from evalkit.contract import read_predictions
 from evalkit.datasets import DATASETS
 
 
-def score_files(task: str, references: Path, responses: Path, *, only_responded: bool = False) -> dict[str, Any]:
+def score_files(task: str, references: Path, responses: Path, *,
+                only_responded: bool = False, workers: int = 1) -> dict[str, Any]:
     """Score one predictions JSONL.
 
     `only_responded` limits the scope to frozen IDs that have at least one record in the file, whatever its
     status or content; the summary is then labelled a subset.
     """
     predictions = read_predictions(responses)
-    result = DATASETS[task].score(references, predictions.latest, only_responded=only_responded)
+    result = DATASETS[task].score(references, predictions.latest, only_responded=only_responded, workers=workers)
     summary = {
         "task": task,
         **result.protocol,

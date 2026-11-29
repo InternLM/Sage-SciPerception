@@ -13,18 +13,32 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
   --out-dir <run>/score
 ```
 
-`<SciTS>` is a local copy of [OpenTSLab/SciTS](https://huggingface.co/datasets/OpenTSLab/SciTS) at revision `6ce690e904898cc8fd9014ea2e5bebdfa749c1d2`. The command prints a summary and writes `summary.json` and per-item `scores.jsonl` to `--out-dir`. The library entry point is `evalkit.score.score_files(task, references, responses)`. By default every frozen ID is scored, and IDs without a prediction count as empty answers; `--only-responded` scores only the IDs that have a prediction record and marks the result as a subset.
+`--dataset` is accepted as an alias for `--task`, and `--workers` sets worker processes for datasets with parallel metrics such as `qm9s-allspectra`. `<SciTS>` is a local copy of [OpenTSLab/SciTS](https://huggingface.co/datasets/OpenTSLab/SciTS) at revision `6ce690e904898cc8fd9014ea2e5bebdfa749c1d2`. The command prints a summary and writes `summary.json` and per-item `scores.jsonl` to `--out-dir`. The library entry point is `evalkit.score.score_files(task, references, responses)`. By default every frozen ID is scored, and IDs without a prediction count as empty answers; `--only-responded` scores only the IDs that have a prediction record and marks the result as a subset.
+
+## Registered datasets
+
+| Dataset ID | Protocol | Optional runtime extras |
+| --- | --- | --- |
+| `scits-neu06` | `scits-neu06-v1` | none (stdlib) |
+| `scits-phu01` | `scits-classification-text-3dp-ecg100hz-v1` | none (stdlib) |
+| `llm4mat-jarvis` | `llm4mat-jarvis-formation-energy-cif-v1` | none (stdlib) |
+| `qm9s-allspectra` | `diffspectra-compute-metrics-v1` | `rdkit`, `myopic-mces`, `pulp` (for molecular scoring) |
+| `atom3d-psr` | `atom3d-psr-year-backbone-text-gdt-ts-v2` | `scipy` (`lmdb` only for raw LMDB input extraction) |
+| `gue-splice` | `gue-splice-reconstructed-mcc-v1` | none (stdlib) |
+| `beacon-ncrna` | `beacon-rna-bioinstructions-v1` | none (stdlib) |
+| `mpbind-ba1` | `mpbind-ppi-reconstructed-ba1-sequence-sites-v1` | none (stdlib) |
+| `simxrd-ol` | `simxrd-ol-crystal7-text-maxbin0.1deg-v1` | none (stdlib) |
 
 ## Extending
 
 | Module | Responsibility |
 | --- | --- |
-| `datasets/base.py` | Small base class `EvalDataset`: `name`, `protocol`, `load`, `metadata`, `score_items`, and a `score` that aligns items by `eval_id` |
-| `datasets/<suite>.py` | One module per upstream dataset or benchmark suite, holding the references, prompts, parsing, and metrics; tasks within a suite are registered by task ID |
+| `datasets/base.py` | Small base class `EvalDataset`: `name`, `protocol`, `load`, `metadata`, `score_items`, `score`, and shared `answer_span` |
+| `datasets/<suite>.py` | One module (or package such as `datasets/qm9s/`) per upstream dataset or benchmark suite, holding references, prompts, parsing, and metrics |
 | `datasets/__init__.py` | The `DATASETS` registry |
 | `contract.py`, `score.py`, `cli.py` | Prediction file reading, scoring dispatch, result writing, and `scip-eval score` |
-| `generation.py` | Generation loop: concurrency, OpenAI-compatible `/completions` requests, and run-bound appending and resumption |
-| `glm_prompt_embeds.py` | vLLM `prompt_embeds` adapter for GLM plus projector payloads (supports multiple objects, `atom_numbering`/`payload_labels`, and optional `discrete`/`side`/`counts` passthrough for all nine published `atom` projector modalities); needs torch, transformers, and safetensors at runtime |
+| `generation.py` | Generation loop: concurrency, OpenAI-compatible `/completions` requests recording `http_status`, and run-bound appending and resumption |
+| `glm_prompt_embeds.py` | vLLM `prompt_embeds` adapters (`GlmProjectorPrompt` and reusable variable-length `GlmProjectorSession`; supports multiple objects, `atom_numbering`/`payload_labels`, and optional `discrete`/`side`/`counts` passthrough); needs torch, transformers, and safetensors at runtime |
 
 **Adding a dataset or task**: implement an `EvalDataset` subclass in the suite module, register it in `datasets/__init__.py`, and add fixed fixtures under `tests/`. `tests/test_dataset_contract.py` demonstrates this with a non-SciTS regression dataset; dispatch and the CLI need no changes.
 
