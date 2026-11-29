@@ -3,6 +3,7 @@ message: If you use Sage-SciPerception, please cite this software using the meta
   below.
 type: software
 title: Sage-SciPerception
+license: Apache-2.0
 authors:
 - name: InternLM
 version: 0.1.0
