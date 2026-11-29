@@ -1,0 +1,58 @@
+sections: [hero, { type: command-box, key: quickstart }, { type: gallery, key: examples }, cards]
+
+hero:
+  align: start
+  eyebrow: Scientific perception for language models
+  title_lines:
+    - words: [{ text: Sage-SciPerception }]
+  lead: Connect crystals, spectra, biological sequences, and biosignals to language models through trained projectors.
+  image: https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/branding/sage-sciprojector-hero-titled.png
+  actions:
+    - { label: Get started, url: docs/start/, icon: fa-solid fa-rocket, style: primary }
+    - { label: Tasks and scores, url: docs/tasks/, style: ghost }
+    - { label: Weights on Hugging Face, url: "https://huggingface.co/internlm/Sage-SciPerception", style: ghost }
+
+quickstart:
+  title: Verify a projector on CPU
+  lang: bash
+  code: |
+    git clone https://github.com/InternLM/Sage-SciPerception.git
+    cd Sage-SciPerception
+    python -m pip install -r requirements.txt
+    python load_projector.py glm-5.3-flash/cif/jarvis --local-dir ./checkpoints
+  note: This first step needs no language-model download or GPU. [Check the loaded projector](docs/start/#verify).
+
+examples:
+  title: Examples
+  class: sage-examples
+  columns: 2
+  items:
+    - title: Three spectra → molecular structure
+      desc: IR, Raman and UV–Vis with streamed analysis and a recorded prediction.
+      image: https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/spectra-en.gif
+    - title: Protein interface sites
+      desc: Sequence positions and reference residue-level annotations.
+      image: https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/protein-en.gif
+    - title: Crystal structure and formation energy
+      desc: Atomic geometry and a reference material property.
+      image: https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/crystal-en.gif
+    - title: RNA interface refinement
+      desc: Design revisions guided by experimental feedback.
+      image: https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/rna-iterations-en.gif
+
+cards:
+  title: Find it by task
+  columns: 3
+  items:
+    - title: Load a projector
+      desc: Download a task-specific projector and check it on CPU.
+      icon: fa-solid fa-rocket
+      url: docs/start/
+    - title: Pick a task
+      desc: Nine released projectors with metrics, scores, and checkpoint files.
+      icon: fa-solid fa-table
+      url: docs/tasks/
+    - title: Ask for a new task
+      desc: Open an issue with the task, input format, and the step you want to run.
+      icon: fa-solid fa-comments
+      url: https://github.com/InternLM/Sage-SciPerception/issues/new

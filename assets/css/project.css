@@ -1,0 +1,24 @@
+/* Narrow tables: break between words only, and let the table scroll sideways. */
+.td-content table th,
+.td-content table td {
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+/* Keep scores and other right-aligned numbers on one line. */
+.td-content td[style*="text-align:right"],
+.td-content th[style*="text-align:right"] {
+  white-space: nowrap;
+}
+
+/* Home page examples: show each recording whole instead of cropping it. */
+.sage-examples .td-landing-gallery-card__media {
+  aspect-ratio: auto;
+}
+.sage-examples .td-landing-gallery-card__media img {
+  height: auto;
+  object-fit: contain;
+}
+.sage-examples .td-landing-gallery-card__body {
+  min-height: 0;
+}
