@@ -1,6 +1,6 @@
 ---
 title: Docs
-description: Load a projector, look up each released task, and find the guides for inference, training, and evaluation.
+description: Load a projector, look up each released task, and find the guides and technical references.
 type: docs
 icon: fa-solid fa-book
 menus:
@@ -22,4 +22,5 @@ Sage Sci Perception maps scientific encoder states, spectral patches, and scient
 | Train a projector | [Training a projector](/docs/guides/training/) |
 | Score saved predictions | [Evaluation](/docs/guides/evaluation/) |
 | Understand how the pieces fit | [Framework](/docs/framework/) |
+| Look up `config.json`, Python/CLI APIs, or license | [Reference](/docs/reference/) |
 | Download weights and configurations | [Hugging Face](https://huggingface.co/internlm/Sage-SciPerception) |

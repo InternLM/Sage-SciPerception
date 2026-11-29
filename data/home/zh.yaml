@@ -5,22 +5,22 @@ hero:
   eyebrow: 书生·元征 · 让大模型感知科学数据
   title_lines:
     - words: [{ text: Sage-SciPerception }]
-  lead: 通过投影模块，将晶体、谱图、生物序列与生理信号接入语言模型。
+  lead: 通过任务专用投影模块，将晶体、谱图、生物序列与生理信号接入语言模型。
   image: https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/branding/sage-sciprojector-hero-zh.png
   actions:
     - { label: 快速开始, url: docs/start/, icon: fa-solid fa-rocket, style: primary }
-    - { label: 任务与评测结果, url: docs/tasks/, style: ghost }
-    - { label: Hugging Face 模型权重, url: "https://huggingface.co/internlm/Sage-SciPerception", style: ghost }
+    - { label: 任务与得分, url: docs/tasks/, style: ghost }
+    - { label: Hugging Face 权重, url: "https://huggingface.co/internlm/Sage-SciPerception", style: ghost }
 
 quickstart:
-  title: 在 CPU 上检查 projector 加载
+  title: 在 CPU 上验证投影模块加载
   lang: bash
   code: |
     git clone https://github.com/InternLM/Sage-SciPerception.git
     cd Sage-SciPerception
     python -m pip install -r requirements.txt
     python load_projector.py glm-5.3-flash/cif/jarvis --local-dir ./checkpoints
-  note: 这一步无需下载语言模型或准备 GPU。[检查已加载的 projector](docs/start/#verify)。
+  note: 无需下载语言模型或 GPU。[查看加载校验步骤](docs/start/#verify)。
 
 examples:
   title: 示例展示
@@ -41,18 +41,30 @@ examples:
       image: https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/rna-iterations-zh.gif
 
 cards:
-  title: 按任务查找
+  title: 快速导航
   columns: 3
   items:
-    - title: 加载 projector
-      desc: 下载任务专用 projector，并在 CPU 上检查加载。
+    - title: 快速开始
+      desc: 下载任务专用投影模块，在 CPU 上完成加载校验。
       icon: fa-solid fa-rocket
       url: docs/start/
-    - title: 选择任务
-      desc: 九个已发布 projector 的指标、分数与 checkpoint 文件。
+    - title: 任务与得分
+      desc: 九个已发布投影模块的编码器、指标、得分与权重入口。
       icon: fa-solid fa-table
       url: docs/tasks/
+    - title: 通过 vLLM 推理
+      desc: 启动语言模型服务，经 prompt_embeds 注入科学向量。
+      icon: fa-solid fa-server
+      url: docs/guides/inference/
+    - title: 训练与评测
+      desc: 用 TrainKit（XTuner）训练投影模块，用 EvalKit 在 CPU 评分。
+      icon: fa-solid fa-graduation-cap
+      url: docs/guides/training/
+    - title: 参考手册与许可
+      desc: config.json 字段、load_projector 接口、scip-eval 命令与 Apache 2.0 许可。
+      icon: fa-solid fa-book-open
+      url: docs/reference/
     - title: 提出新任务
-      desc: 提交 issue，说明任务、输入格式和想运行的步骤。
+      desc: 提交 issue，说明科学模态、输入格式与目标评测基准。
       icon: fa-solid fa-comments
       url: https://github.com/InternLM/Sage-SciPerception/issues/new

@@ -20,4 +20,11 @@ Open `http://localhost:1313/Sage-SciPerception/`.
 - Home page sections are in `data/home/en.yaml` and `data/home/zh.yaml`.
 - Images and GIFs are referenced from the `main` branch `assets/` directory.
 
-A push to this branch builds and publishes the site.
+## Verify build and links
+
+```bash
+hugo --cleanDestinationDir --gc --minify --environment production --printPathWarnings --panicOnWarning
+python3 scripts/check_site.py --public-dir public --base-path /Sage-SciPerception
+```
+
+A push to this branch builds, checks links, and publishes the site.

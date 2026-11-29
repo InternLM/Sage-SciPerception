@@ -22,3 +22,9 @@
 .sage-examples .td-landing-gallery-card__body {
   min-height: 0;
 }
+
+/* Keep short column headers and trailing action links on a single line. */
+.td-content table th,
+.td-content table td:last-child a {
+  white-space: nowrap;
+}

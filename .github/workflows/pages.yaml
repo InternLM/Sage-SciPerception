@@ -52,8 +52,11 @@ jobs:
       - name: Build
         run: |
           hugo --cleanDestinationDir --gc --minify --environment production \
-            --printPathWarnings \
+            --printPathWarnings --panicOnWarning \
             --baseURL "${{ steps.pages.outputs.base_url }}/"
+
+      - name: Check internal links
+        run: python3 scripts/check_site.py --public-dir public --base-path /Sage-SciPerception
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

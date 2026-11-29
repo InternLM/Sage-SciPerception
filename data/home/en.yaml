@@ -5,12 +5,12 @@ hero:
   eyebrow: Scientific perception for language models
   title_lines:
     - words: [{ text: Sage-SciPerception }]
-  lead: Connect crystals, spectra, biological sequences, and biosignals to language models through trained projectors.
+  lead: Connect crystals, spectra, biological sequences, and biosignals to language models through task-specific projectors.
   image: https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/branding/sage-sciprojector-hero-titled.png
   actions:
     - { label: Get started, url: docs/start/, icon: fa-solid fa-rocket, style: primary }
-    - { label: Tasks and scores, url: docs/tasks/, style: ghost }
-    - { label: Weights on Hugging Face, url: "https://huggingface.co/internlm/Sage-SciPerception", style: ghost }
+    - { label: Tasks & scores, url: docs/tasks/, style: ghost }
+    - { label: Hugging Face, url: "https://huggingface.co/internlm/Sage-SciPerception", style: ghost }
 
 quickstart:
   title: Verify a projector on CPU
@@ -20,7 +20,7 @@ quickstart:
     cd Sage-SciPerception
     python -m pip install -r requirements.txt
     python load_projector.py glm-5.3-flash/cif/jarvis --local-dir ./checkpoints
-  note: This first step needs no language-model download or GPU. [Check the loaded projector](docs/start/#verify).
+  note: No language-model download or GPU required. [Check the loaded projector](docs/start/#verify).
 
 examples:
   title: Examples
@@ -41,18 +41,30 @@ examples:
       image: https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/rna-iterations-en.gif
 
 cards:
-  title: Find it by task
+  title: Explore the docs
   columns: 3
   items:
-    - title: Load a projector
-      desc: Download a task-specific projector and check it on CPU.
+    - title: Get started
+      desc: Download a task-specific projector and verify it on CPU.
       icon: fa-solid fa-rocket
       url: docs/start/
-    - title: Pick a task
-      desc: Nine released projectors with metrics, scores, and checkpoint files.
+    - title: Tasks & scores
+      desc: Nine released projectors with encoders, metrics, and checkpoint links.
       icon: fa-solid fa-table
       url: docs/tasks/
-    - title: Ask for a new task
-      desc: Open an issue with the task, input format, and the step you want to run.
+    - title: Inference with vLLM
+      desc: Serve the backbone and inject projected vectors through prompt_embeds.
+      icon: fa-solid fa-server
+      url: docs/guides/inference/
+    - title: Train & evaluate
+      desc: Train projectors with XTuner (TrainKit) and score saved predictions on CPU (EvalKit).
+      icon: fa-solid fa-graduation-cap
+      url: docs/guides/training/
+    - title: Reference & license
+      desc: config.json schema, load_projector API, scip-eval CLI, and Apache 2.0 license.
+      icon: fa-solid fa-book-open
+      url: docs/reference/
+    - title: Request a task
+      desc: Open an issue with the modality, input format, and target benchmark.
       icon: fa-solid fa-comments
       url: https://github.com/InternLM/Sage-SciPerception/issues/new
