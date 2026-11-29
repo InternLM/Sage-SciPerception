@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run evalkit tests
-        run: uv run --no-project --with pytest --with ./evalkit pytest evalkit/tests -rs
+        run: uv run --no-project --with pytest --with scipy --with ./evalkit pytest evalkit/tests -rs
       - name: Run trainkit tests
         run: uv run --no-project --with pytest --with ./evalkit --with ./trainkit pytest trainkit/tests -rs
       - name: Run ruff check
@@ -33,7 +33,7 @@ jobs:
         run: |
           uv venv --clear --python 3.12
           uv pip install --index-url https://download.pytorch.org/whl/cpu torch
-          uv pip install safetensors huggingface_hub numpy pytest
+          uv pip install safetensors huggingface_hub numpy scipy rdkit myopic-mces pulp pytest
           uv pip install --no-deps ./evalkit ./trainkit
       - name: Verify torch import
         run: .venv/bin/python -c "import torch; print(torch.__version__)"

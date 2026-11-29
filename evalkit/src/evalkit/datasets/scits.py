@@ -1,8 +1,4 @@
-"""SciTS suite (OpenTSLab/SciTS): shared source, answer parsing and label metrics; tasks register by ID.
-
-Implemented task: NEU06 sleep staging (`scits-neu06`). Later SciTS tasks such as PHU01 add their own
-constants and dataset class here and reuse the shared helpers.
-"""
+"""SciTS suite (OpenTSLab/SciTS): shared source, answer parsing and label metrics."""
 
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
@@ -10,10 +6,10 @@ from dataclasses import dataclass
 import hashlib
 import json
 from pathlib import Path
-import re
 from typing import Any
 
 from evalkit.datasets.base import EvalDataset
+from evalkit.datasets.base import answer_span as answer_span
 
 NEU06_PROTOCOL = "scits-neu06-v1"
 SOURCE = {"publisher": "OpenTSLab/SciTS", "revision": "6ce690e904898cc8fd9014ea2e5bebdfa749c1d2",
@@ -39,6 +35,19 @@ NEU06_RULES = {
     "macro_f1": "mean per-class F1 over reference classes present in the scored rows; "
                 "TP/FP/FN use label-set membership",
     "accuracy": "predicted label set equals the reference set",
+}
+
+PHU01_PROTOCOL = "scits-classification-text-3dp-ecg100hz-v1"
+PHU01_CLASSES = ("NORM", "MI", "STTC", "CD", "HYP")
+PHU01_ROWS = 2090
+PHU01_REFERENCES_SHA256 = "e3afc307f9098f0d1f27497ca704c86543483690a25d106ce9008daf7b24cd23"
+PHU01_RULES = {
+    **NEU06_RULES,
+    "eval_id": "'PHU01:' + meta_data id, or the same eval_id in the historical evaluation data",
+    "parse": "one exact diagnostic class per non-empty stripped line; multiple distinct classes can be predicted",
+    "invalid": "validity is reported only; exact class lines count even when another line is invalid",
+    "macro_f1": "mean F1 in sorted reference class order over classes present in the scored rows; "
+                "TP/FP/FN use label-set membership",
 }
 
 
@@ -69,22 +78,30 @@ def load_neu06(path: Path, *, verify: bool = True) -> list[Reference]:
     return references
 
 
+def load_phu01(path: Path) -> list[Reference]:
+    """Verify the frozen PHU01 IDs and labels from SciTS or historical evaluation data."""
+    references = []
+    with path.open(encoding="utf-8") as stream:
+        for line in stream:
+            row = json.loads(line)
+            if row.get("task_type") == "PHU01":
+                references.append(Reference(row["eval_id"], tuple(row["reference"])))
+            elif "PHU01" in row.get("task_id", []):
+                labels = row["gt_result"]["gt_class"]["default"]
+                references.append(Reference(f"PHU01:{row['id']}", tuple(labels)))
+    digest = references_digest(references)
+    if len(references) != PHU01_ROWS or digest != PHU01_REFERENCES_SHA256:
+        raise ValueError(f"{path} is not the frozen {PHU01_PROTOCOL} test set "
+                         f"({len(references)} rows, digest {digest})")
+    return references
+
+
 def neu06_holdout_subjects(path: Path) -> list[str]:
     """Sleep-EDF subject codes (e.g. `SC408`) of the verified frozen NEU06 test inputs; training data excludes them."""
     load_neu06(path)
     with Path(path).open(encoding="utf-8") as stream:
         rows = (json.loads(line) for line in stream)
         return sorted({Path(row["input_ts"]["path"]).name[:5] for row in rows if "NEU06" in row["task_id"]})
-
-
-def answer_span(content: str) -> str:
-    body = content.rsplit("</think>", 1)[-1].strip()
-    tagged = re.findall(r"<answer>(.*?)</answer>", body, re.S | re.I)
-    if tagged:
-        body = tagged[-1].strip()
-    if body.startswith("```") and body.endswith("```"):
-        body = "\n".join(body.splitlines()[1:-1]).strip()
-    return body
 
 
 def parse(content: str, classes: Iterable[str]) -> tuple[frozenset[str], bool]:
@@ -156,6 +173,29 @@ class ScitsNeu06(EvalDataset[Reference]):
                 "references_sha256": NEU06_REFERENCES_SHA256, "rules": NEU06_RULES}
 
     def score_items(self, references: Sequence[Reference],
-                    predictions: Mapping[str, Mapping[str, Any]]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+                    predictions: Mapping[str, Mapping[str, Any]], *,
+                    workers: int = 1) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         result = score_labels(references, predictions, NEU06_CLASSES)
         return result["metrics"], result["rows"]
+
+
+class ScitsPhu01(EvalDataset[Reference]):
+    name = "scits-phu01"
+    protocol = PHU01_PROTOCOL
+
+    def load(self, references: Path) -> list[Reference]:
+        return load_phu01(references)
+
+    def metadata(self, references: Sequence[Reference]) -> dict[str, Any]:
+        return {"source": {**SOURCE, "task_id": "PHU01"}, "classes": list(PHU01_CLASSES),
+                "references_sha256": PHU01_REFERENCES_SHA256, "rules": PHU01_RULES}
+
+    def score_items(self, references: Sequence[Reference],
+                    predictions: Mapping[str, Mapping[str, Any]], *,
+                    workers: int = 1) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+        # Preserve the legacy floating-point addition order for macro-F1.
+        result = score_labels(references, predictions, sorted(PHU01_CLASSES))
+        metrics = result["metrics"]
+        metrics.update(n=metrics["rows"], exact_accuracy=metrics["accuracy"],
+                       per_class_f1={label: row["f1"] for label, row in metrics["per_class"].items()})
+        return metrics, result["rows"]

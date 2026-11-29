@@ -15,6 +15,7 @@ import socket
 import threading
 import time
 from typing import Any
+from urllib.error import HTTPError
 import urllib.parse
 import urllib.request
 
@@ -49,15 +50,20 @@ def completion(api_base: str, body: Mapping[str, Any], timeout: float) -> dict[s
     """POST an OpenAI-compatible /completions request; transport failures become `api_error` records."""
     call = urllib.request.Request(api_base.rstrip("/") + "/completions", data=json.dumps(body).encode(),
                                   headers={"Content-Type": "application/json"})
+    http_status = None
     try:
         with urllib.request.urlopen(call, timeout=timeout) as response:
+            http_status = response.status
             payload = json.load(response)
         choice = payload["choices"][0]
     except (OSError, ValueError, KeyError, IndexError) as error:
-        return {"status": "api_error", "content": "", "error": f"{type(error).__name__}: {error}"}
+        status_code = error.code if isinstance(error, HTTPError) else http_status
+        return {"status": "api_error", "content": "", "http_status": status_code,
+                "error": f"{type(error).__name__}: {error}"}
     return {"status": "truncated" if choice.get("finish_reason") == "length" else "ok",
             "content": choice.get("text") or "", "finish_reason": choice.get("finish_reason"),
-            "usage": payload.get("usage"), "system_fingerprint": payload.get("system_fingerprint")}
+            "http_status": http_status, "usage": payload.get("usage"),
+            "system_fingerprint": payload.get("system_fingerprint")}
 
 
 def bind_output(out: Path, identity: Mapping[str, Any]) -> tuple[str, set[str]]:
