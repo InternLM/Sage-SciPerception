@@ -7,7 +7,21 @@ icon: fa-solid fa-ruler
 
 [EvalKit](https://github.com/InternLM/Sage-SciPerception/tree/main/evalkit) 维护版本化评测协议、评分和预测生成循环。评分在 CPU 上运行，不需要 torch、transformers 或网络，只需 Python 3.12 和 [uv](https://docs.astral.sh/uv/)。
 
-首个支持的任务是 [SciTS NEU06](/docs/tasks/eeg-neu06/) 睡眠分期。
+EvalKit 已注册全部九个已发布任务的评测协议，下文以 [SciTS NEU06](/docs/tasks/eeg-neu06/) 作为端到端示例。
+
+## 已注册数据集 {#datasets}
+
+| 数据集 ID | 任务 | 协议 | 可选运行时依赖 |
+|---|---|---|---|
+| `scits-neu06` | [SciTS NEU06](/docs/tasks/eeg-neu06/) | `scits-neu06-v1` | 无（仅标准库） |
+| `scits-phu01` | [SciTS PHU01](/docs/tasks/ecg-phu01/) | `scits-classification-text-3dp-ecg100hz-v1` | 无（仅标准库） |
+| `llm4mat-jarvis` | [JARVIS-DFT](/docs/tasks/cif-jarvis/) | `llm4mat-jarvis-formation-energy-cif-v1` | 无（仅标准库） |
+| `qm9s-allspectra` | [QM9S](/docs/tasks/spectra-qm9s/) | `diffspectra-compute-metrics-v1` | `rdkit`、`myopic-mces`、`pulp`（分子结构评分） |
+| `atom3d-psr` | [ATOM3D PSR](/docs/tasks/protein-struct-psr/) | `atom3d-psr-year-backbone-text-gdt-ts-v2` | `scipy`（仅原始 LMDB 输入提取需要 `lmdb`） |
+| `gue-splice` | [GUE splice](/docs/tasks/dna-splice/) | `gue-splice-reconstructed-mcc-v1` | 无（仅标准库） |
+| `beacon-ncrna` | [BEACON ncRNA](/docs/tasks/rna-ncrna/) | `beacon-rna-bioinstructions-v1` | 无（仅标准库） |
+| `mpbind-ba1` | [MPBind](/docs/tasks/protein-seq-mpbind/) | `mpbind-ppi-reconstructed-ba1-sequence-sites-v1` | 无（仅标准库） |
+| `simxrd-ol` | [SimXRD OL](/docs/tasks/xrd-simxrd/) | `simxrd-ol-crystal7-text-maxbin0.1deg-v1` | 无（仅标准库） |
 
 ## 为已保存的预测评分 {#score}
 
@@ -23,7 +37,7 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
   --references "$SCITS/meta_data.jsonl" --responses "$RUN/responses.jsonl" --out-dir "$RUN/score"
 ```
 
-命令打印汇总，并在 `--out-dir` 写入 `summary.json` 和逐题 `scores.jsonl`。库接口为 `evalkit.score.score_files(task, references, responses)`。
+`--dataset` 可作为 `--task` 的别名使用，`--workers` 用于设置并行指标（如 `qm9s-allspectra`）的工作进程数。命令打印汇总，并在 `--out-dir` 写入 `summary.json` 和逐题 `scores.jsonl`。库接口为 `evalkit.score.score_files(task, references, responses, *, only_responded=False, workers=1)`。
 
 默认对全部冻结 ID 计分，没有预测的 ID 按空答案计入；`--only-responded` 只对有预测记录的 ID 计分，结果标为子集。
 
@@ -63,12 +77,12 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
 
 | 模块 | 职责 |
 |---|---|
-| `datasets/base.py` | 小基类 `EvalDataset`：`name`、`protocol`、`load`、`metadata`、`score_items`，以及按 `eval_id` 对齐的 `score` |
-| `datasets/<套件>.py` | 一个上游数据集或基准套件一个模块，持有参考答案、题目、解析和指标；套件内各任务按任务 ID 注册 |
+| `datasets/base.py` | 小基类 `EvalDataset`：`name`、`protocol`、`load`、`metadata`、`score_items`、按 `eval_id` 对齐的 `score`，以及共享的 `answer_span` |
+| `datasets/<套件>.py` | 一个上游数据集或基准套件一个模块（或包，如 `datasets/qm9s/`），持有参考答案、题目、解析和指标；套件内各任务按任务 ID 注册 |
 | `datasets/__init__.py` | 注册表 `DATASETS` |
 | `contract.py`、`score.py`、`cli.py` | 预测文件读取、评分调度、结果写出和 `scip-eval score` |
-| `generation.py` | 生成循环：并发、OpenAI 兼容 `/completions` 请求、运行绑定的追加与续跑 |
-| `glm_prompt_embeds.py` | GLM 加 projector 载荷的 vLLM `prompt_embeds` 适配，覆盖九个 `atom` 投影模块模态（支持多对象、`atom_numbering`/`payload_labels` 及可选的 `discrete`/`side`/`counts` 透传），运行时需要 torch、transformers、safetensors |
+| `generation.py` | 生成循环：并发、记录 `http_status` 的 OpenAI 兼容 `/completions` 请求、运行绑定的追加与续跑 |
+| `glm_prompt_embeds.py` | GLM 加 projector 载荷的 vLLM `prompt_embeds` 适配器（`GlmProjectorPrompt` 与可复用的变长 `GlmProjectorSession`），覆盖九个 `atom` 投影模块模态（支持多对象、`atom_numbering`/`payload_labels` 及可选的 `discrete`/`side`/`counts` 透传），运行时需要 torch、transformers、safetensors |
 
 **新增数据集或任务**：在套件模块中实现一个 `EvalDataset` 子类，在 `datasets/__init__.py` 登记，并在 `tests/` 加固定样例。调度和 CLI 不需要改动。
 
