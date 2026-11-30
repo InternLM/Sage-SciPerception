@@ -6,6 +6,37 @@ Training reads a prepared `sage-training-data-v1` export — a manifest, the row
 
 For all nine published `atom` projector modalities, use `scip-train preflight` (`neu06-preflight` remains available as an alias) and [`recipes/projector_sft.py`](recipes/projector_sft.py), which support optional `discrete`, `side`, `readout`, `task_head`, `output_scale`, `depth`, and multi-object / `atom_numbering` prompts.
 
+## Training data
+
+Training splits are curated from each task's public scientific dataset and kept strictly disjoint from EvalKit's held-out evaluation splits by subject, protein target, crystal geometry or composition, or year. Rather than feeding raw signals or biological sequences into training, each export stores frozen scientific encoder outputs or spectral representations paired with multi-turn instruction rows; language supervision loss is applied only to assistant response tokens while projected scientific payload positions are masked out.
+
+Runnable two-row exports for seven verified modalities are published at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) using the `sage-training-data-v1` layout:
+
+```text
+<export>/
+  dataset.json          # split index and manifest metadata
+  train.jsonl           # conversations plus array_index pointers (no raw signals/sequences)
+  features/
+    features.json       # feature width, dtype, and frozen encoder metadata
+    index.jsonl         # per-object metadata
+    offsets.npy         # slice boundaries per object
+    nodes.npy           # frozen encoder states or spectral patch arrays
+    modality.npy        # optional discrete channel (3-way index for spectra/qm9s)
+    side.npy            # optional scientific readout channel (per-residue for protein-seq/mpbind)
+```
+
+| Modality / task | Sample path & HF config | Upstream dataset | Representation (`nodes.npy` / extra) |
+| --- | --- | --- | --- |
+| EEG (`eeg/neu06`) | `samples/eeg/neu06` (`neu06`) | PhysioNet Sleep-EDF (`sleep-cassette`) | `[68, 512]` REVE-Base patch states |
+| Crystal (`cif/jarvis`) | `samples/cif/jarvis` (`jarvis`) | JARVIS-DFT (`jdft-3d-20221212`) | `[22, 64]` CHGNet 0.3.0 atom states |
+| ECG (`ecg/phu01`) | `samples/ecg/phu01` (`phu01`) | PTB-XL (`1.0.3`) | `[720, 768]` ST-MEM patch states |
+| Spectra (`spectra/qm9s`) | `samples/spectra/qm9s` (`qm9s`) | QM9S (`DiffSpectra`) | `[694, 50]` IR/Raman/UV patches + `modality.npy` |
+| Protein Struct (`protein-struct/psr`) | `samples/protein-struct/psr` (`psr`) | ATOM3D PSR (`PSR-split-by-year`) | `[451, 384]` ProteinMPNN `v48-020` states |
+| Protein Seq (`protein-seq/mpbind`) | `samples/protein-seq/mpbind` (`mpbind`) | MPBind BA1 | `[136, 1280]` ESM-2 states + `side.npy` (`[136, 2]`) |
+| XRD (`xrd/simxrd`) | `samples/xrd/simxrd` (`simxrd`) | SimXRD-4M (`OLtrain`/`OLval`) | `[220, 512]` SimXRD residual CNN states |
+
+Each two-row slice preserves real `array_index` and remapped offsets so you can run `scip-train preflight` end to end before preparing or requesting a full split (see [Full training data](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training#full-training-data) or [open an issue](https://github.com/InternLM/Sage-SciPerception/issues/new)).
+
 ## Install
 
 Python 3.12. XTuner is pinned to a commit and loaded from a source checkout, so the recipe does not depend on which XTuner is installed:
@@ -47,7 +78,7 @@ hf download internlm/Sage-SciPerception-Training --repo-type dataset \
   --include "samples/eeg/neu06/*" --local-dir "$WORK/training-samples"
 ```
 
-Replace `$DATA` with your own export to train on your own data.
+Replace `$DATA` with any of the seven published sample directories above (matching `--include` and `$PROJECTOR`), or point it at your own export to train on your own data.
 
 ## Preflight
 

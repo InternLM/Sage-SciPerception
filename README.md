@@ -6,6 +6,7 @@
   <a href="https://internlm.github.io/Sage-SciPerception/">Documentation</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="https://huggingface.co/internlm/Sage-SciPerception">🤗 Weights</a> ·
+  <a href="https://huggingface.co/datasets/internlm/Sage-SciPerception-Training">🤗 Training Data</a> ·
   <a href="#results">Results</a> ·
   <a href="https://github.com/InternLM/Sage-SciPerception/issues/new">Feedback</a> ·
   <a href="README_zh.md">简体中文</a>
@@ -17,7 +18,7 @@
 
 Sage Sci Perception maps scientific encoder states, spectral patches, and scientific readouts into a language model's input embeddings, enabling natural-language analysis and structured scientific answers across molecular structure identification, material property prediction, biological sequence analysis, and biosignal classification.
 
-**Read the full [Documentation](https://internlm.github.io/Sage-SciPerception/) and download released weights from [Hugging Face](https://huggingface.co/internlm/Sage-SciPerception).**
+**Read the full [Documentation](https://internlm.github.io/Sage-SciPerception/), download released weights from [Hugging Face](https://huggingface.co/internlm/Sage-SciPerception), and inspect runnable training samples on [Hugging Face Datasets](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training).**
 
 ## Examples
 
@@ -75,7 +76,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 |---|---|---|
 | Quick start | [Get started](https://internlm.github.io/Sage-SciPerception/docs/start/) | [`load_projector.py`](load_projector.py), [`modeling_projector.py`](modeling_projector.py) |
 | Inference with vLLM | [Inference guide](https://internlm.github.io/Sage-SciPerception/docs/guides/inference/) | [`examples/vllm_cif.py`](examples/vllm_cif.py) |
-| Training a projector | [Training guide](https://internlm.github.io/Sage-SciPerception/docs/guides/training/) | [`trainkit/README.md`](trainkit/README.md) |
+| Training a projector | [Training guide](https://internlm.github.io/Sage-SciPerception/docs/guides/training/) | [`trainkit/README.md`](trainkit/README.md) · [Training samples](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) |
 | Evaluation | [Evaluation guide](https://internlm.github.io/Sage-SciPerception/docs/guides/evaluation/) | [`evalkit/`](evalkit/), [`examples/neu06/README.md`](examples/neu06/README.md) |
 | Framework | [Framework](https://internlm.github.io/Sage-SciPerception/docs/framework/) | Checkpoint layout & runtime boundaries |
 | Reference | [Reference](https://internlm.github.io/Sage-SciPerception/docs/reference/) | `config.json`, `load_projector` API, `scip-eval` CLI |

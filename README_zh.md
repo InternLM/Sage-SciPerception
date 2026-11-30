@@ -6,6 +6,7 @@
   <a href="https://internlm.github.io/Sage-SciPerception/zh/">文档站</a> ·
   <a href="#快速开始">快速开始</a> ·
   <a href="https://huggingface.co/internlm/Sage-SciPerception">🤗 模型权重</a> ·
+  <a href="https://huggingface.co/datasets/internlm/Sage-SciPerception-Training">🤗 训练样例</a> ·
   <a href="#评测结果">评测结果</a> ·
   <a href="https://github.com/InternLM/Sage-SciPerception/issues/new">反馈</a> ·
   <a href="README.md">English</a>
@@ -17,7 +18,7 @@
 
 书生·元征（Sage Sci Perception）将科学编码器状态、谱图片段与科学读出映射到语言模型的输入嵌入，使其能够围绕分子结构识别、材料性质预测、生物序列分析与生理信号分类生成自然语言分析和结构化科学答案。
 
-**完整指南与参考手册请访问[文档站](https://internlm.github.io/Sage-SciPerception/zh/)，模型权重与配置发布于 [Hugging Face](https://huggingface.co/internlm/Sage-SciPerception)。**
+**完整指南与参考手册请访问[文档站](https://internlm.github.io/Sage-SciPerception/zh/)，模型权重与公开训练样例分别发布于 [Hugging Face 模型库](https://huggingface.co/internlm/Sage-SciPerception)与[数据集库](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)。**
 
 ## 示例展示
 
@@ -75,7 +76,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 |---|---|---|
 | 快速开始 | [快速开始](https://internlm.github.io/Sage-SciPerception/zh/docs/start/) | [`load_projector.py`](load_projector.py)、[`modeling_projector.py`](modeling_projector.py) |
 | 通过 vLLM 推理 | [推理指南](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/inference/) | [`examples/vllm_cif.py`](examples/vllm_cif.py) |
-| 训练投影模块 | [训练指南](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/training/) | [`trainkit/README.md`](trainkit/README.md) |
+| 训练投影模块 | [训练指南](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/training/) | [`trainkit/README.md`](trainkit/README.md) · [训练样例](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) |
 | 评测 | [评测指南](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/evaluation/) | [`evalkit/`](evalkit/)、[`examples/neu06/README.md`](examples/neu06/README.md) |
 | 整体框架 | [整体框架](https://internlm.github.io/Sage-SciPerception/zh/docs/framework/) | checkpoint 结构与各模块运行边界 |
 | 参考手册 | [参考手册](https://internlm.github.io/Sage-SciPerception/zh/docs/reference/) | `config.json`、`load_projector` 接口、`scip-eval` 命令行 |
