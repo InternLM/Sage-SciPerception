@@ -15,6 +15,37 @@ TrainKit 通过 `scip-train preflight`（`neu06-preflight` 作为向后兼容别
 > [!NOTE] 数据准备不在本仓库范围内
 > 训练读取已准备好的 `sage-training-data-v1` 导出：清单、某个切分的数据行，以及行内 `array_index` 指向的冻结编码器状态。数据准备、信号处理与特征编码不属于本仓库。
 
+## 训练数据 {#training-data}
+
+各任务的训练集均整理自对应公开科学数据集，并按受试者、蛋白 target、晶体几何或组分、或年份与 [EvalKit](/docs/guides/evaluation/) 官方保留评测集严格隔离。训练不直接输入原始信号或生物序列文本，而是读取冻结科学编码器输出（或谱图片段表征）与多轮对话行；计算语言监督损失时仅监督助手回复 token，科学载荷占位部分不参与 loss。
+
+目前已通过验证的 7 个模态 2-row 可运行训练样例发布于 [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)，采用 `sage-training-data-v1` 目录契约：
+
+```text
+<export>/
+  dataset.json          # 切分索引与清单元数据
+  train.jsonl           # 多轮对话与 array_index 索引（不含原始信号或序列文本）
+  features/
+    features.json       # 特征宽度、dtype 与冻结编码器元信息
+    index.jsonl         # 逐科学对象索引
+    offsets.npy         # 逐对象特征切片偏移
+    nodes.npy           # 冻结编码器状态或谱图片段数组
+    modality.npy        # 可选离散通道（如 spectra/qm9s 的三路光谱索引）
+    side.npy            # 可选科学读出侧通道（如 protein-seq/mpbind 逐残基读出）
+```
+
+| 模态 / 任务 | 样例路径与 HF 配置 | 上游数据集 | 特征表示（`nodes.npy` / 附加通道） |
+| --- | --- | --- | --- |
+| [脑电（`eeg/neu06`）](/docs/tasks/eeg-neu06/) | `samples/eeg/neu06`（`neu06`） | PhysioNet Sleep-EDF（`sleep-cassette`） | `[68, 512]` REVE-Base 片段状态 |
+| [晶体（`cif/jarvis`）](/docs/tasks/cif-jarvis/) | `samples/cif/jarvis`（`jarvis`） | JARVIS-DFT（`jdft-3d-20221212`） | `[22, 64]` CHGNet 0.3.0 原子状态 |
+| [心电（`ecg/phu01`）](/docs/tasks/ecg-phu01/) | `samples/ecg/phu01`（`phu01`） | PTB-XL（`1.0.3`） | `[720, 768]` ST-MEM 片段状态 |
+| [光谱（`spectra/qm9s`）](/docs/tasks/spectra-qm9s/) | `samples/spectra/qm9s`（`qm9s`） | QM9S（`DiffSpectra`） | `[694, 50]` 红外/拉曼/紫外片段 + `modality.npy` |
+| [蛋白质结构（`protein-struct/psr`）](/docs/tasks/protein-struct-psr/) | `samples/protein-struct/psr`（`psr`） | ATOM3D PSR（`PSR-split-by-year`） | `[451, 384]` ProteinMPNN `v48-020` 状态 |
+| [蛋白质序列（`protein-seq/mpbind`）](/docs/tasks/protein-seq-mpbind/) | `samples/protein-seq/mpbind`（`mpbind`） | MPBind BA1 | `[136, 1280]` ESM-2 状态 + `side.npy`（`[136, 2]`） |
+| [X 射线衍射（`xrd/simxrd`）](/docs/tasks/xrd-simxrd/) | `samples/xrd/simxrd`（`simxrd`） | SimXRD-4M（`OLtrain`/`OLval`） | `[220, 512]` SimXRD 残差 CNN 状态 |
+
+每份两行切片均保留真实的 `array_index` 与重映射后的偏移，可直接跑通 `scip-train preflight`。需要完整训练切分时，可按[完整数据集申请说明](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training#full-training-data)或[仓库 Issue](https://github.com/InternLM/Sage-SciPerception/issues/new)联系。
+
 ## 安装 {#install}
 
 Python 3.12。XTuner 锁定到固定 commit 并从源码检出加载，因此配方不依赖环境中已安装的 XTuner 版本：
