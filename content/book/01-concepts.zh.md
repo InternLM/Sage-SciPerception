@@ -1,0 +1,44 @@
+---
+title: 科学感知与投影模块架构
+description: 了解科学表征如何成为 GLM-5.3-Flash 的提示词嵌入。
+book_kind: chapter
+book_number: 1
+weight: 10
+outputs: [HTML, print, markdown]
+---
+
+
+每个 Sage-SciPerception 检查点将一项科学任务接入冻结的 GLM-5.3-Flash 主干模型。冻结的科学编码器或固定的预处理流程生成任务所需的特征行，训练得到的 `atom` 投影模块再将特征行及其位置映射到主干模型的嵌入维度。客户端把投影结果插入按对话模板生成的提示词中，GLM 便能将它们与文本一起处理。
+
+{{< fig num="1-1" id="fig-framework" src="https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/framework-zh.gif" alt="科学表征经过投影模块后进入语言模型" caption="从科学输入到语言模型嵌入。" />}}
+
+## 检查点的内容 {#checkpoint}
+
+Hugging Face 仓库根目录的 `config.json` 将组件 ID 映射到相应目录。每个组件目录也有一个 `config.json`，用来描述 `sage-projector-v1` 组件并指定 `projector.safetensors` 权重文件。准备输入前先查阅以下字段：
+
+- `scientific_inputs` 指定编码器、预处理、特征宽度，以及可能用到的科学读出或侧输入。
+- `projector` 指定模块结构和可选输入，`output_dim` 指定目标嵌入维度。
+- `base_model` 固定语言模型的仓库及修订号，`prompt` 描述科学载荷在对话模板中的布局。
+- `task` 标识任务，`training_step` 记录导出时的训练步数。TrainKit 导出还可以包含记录训练来源的 `training` 字段。
+
+字段含义详见[配置参考](/docs/reference/config-json/)。
+
+## 九种已发布模态 {#modalities}
+
+下表的组件后缀均与前缀 `glm-5.3-flash/` 一起使用。每行特征可以对应一个原子、残基、分块或任务定义的其他单位。
+
+{{< tbl num="1-1" id="tbl-modalities" caption="各已发布检查点所需的科学输入。" >}}
+| 组件后缀 | 科学表征 | 任务 |
+| --- | --- | --- |
+| `cif/jarvis` | CHGNet 0.3.0 原子状态 | [形成能预测](/docs/tasks/cif-jarvis/) |
+| `protein-seq/mpbind` | ESM-2 残基状态及经任务适配的 ESMC 读出 | [界面位点预测](/docs/tasks/protein-seq-mpbind/) |
+| `spectra/qm9s` | 红外、拉曼和紫外—可见光谱分块及类型索引 | [分子结构识别](/docs/tasks/spectra-qm9s/) |
+| `ecg/phu01` | 缓存的心电位置特征 | [心电分类](/docs/tasks/ecg-phu01/) |
+| `dna/splice` | 经任务适配的 DNABERT-2 概率读出 | [剪接位点分类](/docs/tasks/dna-splice/) |
+| `eeg/neu06` | REVE-base 分块状态及对应位置 | [睡眠分期](/docs/tasks/eeg-neu06/) |
+| `rna/ncrna` | RNA-FM 状态及经任务适配的 RiNALMo 集成读出 | [RNA 家族分类](/docs/tasks/rna-ncrna/) |
+| `xrd/simxrd` | XRD CNN 卷积状态 | [晶系分类](/docs/tasks/xrd-simxrd/) |
+| `protein-struct/psr` | ProteinMPNN 残基状态或连续区间均值 | [蛋白质结构排序](/docs/tasks/protein-struct-psr/) |
+{{< /tbl >}}
+
+生成预测前，请在[任务页面](/docs/tasks/)核对具体表征。部分检查点还依赖需要另行获取的科学编码器或经任务适配的权重。

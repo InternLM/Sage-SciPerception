@@ -41,17 +41,29 @@ examples:
       image: https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/rna-iterations-en.gif
 
 cards:
-  title: Explore the docs
+  title: Explore Sage-SciPerception
   columns: 3
   items:
-    - title: Get started
-      desc: Download a task-specific projector and verify it on CPU.
-      icon: fa-solid fa-rocket
-      url: docs/start/
+    - title: Docs
+      desc: Find setup instructions, task guides, and API references.
+      icon: fa-solid fa-book-open
+      url: docs/
     - title: Tasks & scores
       desc: Nine released projectors with encoders, metrics, and checkpoint links.
       icon: fa-solid fa-table
       url: docs/tasks/
+    - title: Tutorial
+      desc: Work through loading, serving, evaluating, and training a projector.
+      icon: fa-solid fa-book
+      url: book/
+    - title: Blog
+      desc: Read about the design of the serving, evaluation, and training tools.
+      icon: fa-solid fa-blog
+      url: blog/
+    - title: Releases
+      desc: Find tagged releases, pinned weights, and changes on main.
+      icon: fa-solid fa-tag
+      url: release/
     - title: Inference with vLLM
       desc: Serve the backbone and inject projected vectors through prompt_embeds.
       icon: fa-solid fa-server
