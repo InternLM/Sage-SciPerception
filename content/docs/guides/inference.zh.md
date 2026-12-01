@@ -45,9 +45,9 @@ python examples/vllm_cif.py \
 
 ## 其他任务 {#other-tasks}
 
-科学特征提取与任务适配科学模型是独立依赖，部分配套科学权重尚未在此发布；准备预测时需匹配各任务的 `scientific_inputs`。晶体示例从已准备好的特征开始，其他任务需要各自的输入准备与提示词组装。
+如果需要统一接入全部九个模态（含光谱 `discrete`、RNA / 蛋白 `side`、`atom_numbering` / `payload_labels`、多对象拼接以及直接读取公开训练样例 `--sample-dir`），可使用通用客户端 [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py)，完整用法见 [`examples/README.md`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/README.md) 与[全模态推理示例教程](/book/06-inference-examples/)。
 
-另一条完整路径（含从原始信号提取特征）见 [NEU06 示例](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/neu06/README.md)。
+科学特征提取与任务适配科学模型是独立依赖，部分配套科学权重尚未在此发布；准备预测时需匹配各任务的 `scientific_inputs`。包含从原始信号提取特征的完整基准链路见 [NEU06 示例](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/neu06/README.md)。
 
 ## 参考 {#references}
 

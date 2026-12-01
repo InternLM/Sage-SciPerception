@@ -5,7 +5,7 @@ weight: 20
 icon: fa-solid fa-table
 ---
 
-得分来自各任务选定 checkpoint 的生成答案。每个 checkpoint 对应各自任务和科学输入表示。
+得分来自各任务选定 checkpoint 的生成答案。每个 checkpoint 对应各自任务和科学输入表示。如果想按学科了解各模态的科学背景、常见数据集与效果展示，请访问[模态总览](/modalities/)；本页汇总各 checkpoint 的技术接口与评测参数。
 
 | 基准 / 任务 | 指标 ↑ | 得分 | 权重 | EvalKit |
 |---|---|---:|---|---|

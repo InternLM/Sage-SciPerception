@@ -45,9 +45,9 @@ The local language-model directory supplies the tokenizer, configuration, and sh
 
 ## Other tasks {#other-tasks}
 
-Scientific feature extraction and task-adapted scientific models are separate dependencies; some adapted scientific weights are not yet included in the release. Match each task's `scientific_inputs` before preparing predictions. The crystal example starts from prepared features, while other tasks require their corresponding input preparation and prompt assembly.
+For a single client covering all nine modalities—including `discrete` channels for spectra, `side` channels for RNA and protein sequences, `atom_numbering` / `payload_labels`, multi-object payloads, and `--sample-dir` slices—use [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py). See [`examples/README.md`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/README.md) and the [inference examples book chapter](/book/06-inference-examples/) for full commands.
 
-For a second worked path, including feature extraction from raw signals, see the [NEU06 example](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/neu06/README.md).
+Scientific feature extraction and task-adapted scientific models are separate dependencies; some adapted scientific weights are not yet included in the release. Match each task's `scientific_inputs` before preparing predictions. For a complete raw-signal-to-evaluation walkthrough, see the [NEU06 example](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/neu06/README.md).
 
 ## References {#references}
 

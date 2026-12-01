@@ -1,23 +1,18 @@
 ---
-title: Protein structure ranking (ATOM3D PSR)
+title: protein-struct/psr (ATOM3D PSR)
 linkTitle: protein-struct/psr
-description: ATOM3D PSR · Protein structure ranking
+description: Checkpoint interface and evaluation parameters for glm-5.3-flash/protein-struct/psr.
 weight: 90
 ---
 
-A task-specific projector maps this task's scientific representation into the language model's embedding space.
+Technical interface and evaluation parameters for `glm-5.3-flash/protein-struct/psr`; see [Proteins](/modalities/protein/) for modality overview and datasets.
 
 | Field | Value |
 |---|---|
 | Task ID | `glm-5.3-flash/protein-struct/psr` |
-| Scientific encoder | ProteinMPNN v48-020 |
-| Scientific input | A 384-dim state per residue or bin: three encoder layers concatenated, then at most 256 contiguous mean bins. |
-| Metric | Spearman (%) |
-| Score | **35.36** |
-| Training step | 200 |
-| Checkpoint | [Files on Hugging Face](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/protein-struct/psr) · [Configuration](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/protein-struct/psr/config.json) |
-
-The score is a mean Spearman correlation.
-
-> [!NOTE]
-> The checkpoint's `config.json` declares the architecture, output dimension, scientific inputs, prompt, backbone revision, and training step.
+| Backbone revision | `zai-org/GLM-5.3-Flash-BF16@f9fed3bb` |
+| Architecture | `atom` (`feature_dim=384`, `hidden_dim=1024`, `index_dim=32`, `max_atoms=512`, `task_head_outputs=1`, `output_dim=4096`) |
+| Input channels | `[<=256, 384]` ProteinMPNN `v48-020` three-layer concatenated mean-binned states; `atom_numbering=false` |
+| EvalKit dataset | [`atom3d-psr`](/docs/guides/evaluation/#datasets) (`atom3d-psr-year-backbone-text-gdt-ts-v2`) |
+| Published score | Mean Spearman **35.36%** (step 200) |
+| Checkpoint | [Files on Hugging Face](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/protein-struct/psr) · [config.json](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/protein-struct/psr/config.json) |

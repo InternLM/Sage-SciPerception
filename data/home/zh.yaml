@@ -8,8 +8,8 @@ hero:
   lead: 通过任务专用投影模块，将晶体、谱图、生物序列与生理信号接入语言模型。
   image: https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/branding/sage-sciprojector-hero-zh.png
   actions:
-    - { label: 快速开始, url: docs/start/, icon: fa-solid fa-rocket, style: primary }
-    - { label: 任务与得分, url: docs/tasks/, style: ghost }
+    - { label: 支持模态, url: modalities/, icon: fa-solid fa-atom, style: primary }
+    - { label: 快速开始, url: docs/start/, icon: fa-solid fa-rocket, style: ghost }
     - { label: Hugging Face 权重, url: "https://huggingface.co/internlm/Sage-SciPerception", style: ghost }
 
 quickstart:
@@ -44,6 +44,10 @@ cards:
   title: 快速导航
   columns: 3
   items:
+    - title: 支持模态
+      desc: 按化学、材料、生物与医学浏览各模态介绍、常用数据集与实测效果。
+      icon: fa-solid fa-atom
+      url: modalities/
     - title: 文档
       desc: 查阅安装步骤、任务指南和 API 参考。
       icon: fa-solid fa-book-open

@@ -8,8 +8,8 @@ hero:
   lead: Connect crystals, spectra, biological sequences, and biosignals to language models through task-specific projectors.
   image: https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/branding/sage-sciprojector-hero-titled.png
   actions:
-    - { label: Get started, url: docs/start/, icon: fa-solid fa-rocket, style: primary }
-    - { label: Tasks & scores, url: docs/tasks/, style: ghost }
+    - { label: Modalities, url: modalities/, icon: fa-solid fa-atom, style: primary }
+    - { label: Get started, url: docs/start/, icon: fa-solid fa-rocket, style: ghost }
     - { label: Hugging Face, url: "https://huggingface.co/internlm/Sage-SciPerception", style: ghost }
 
 quickstart:
@@ -44,6 +44,10 @@ cards:
   title: Explore Sage-SciPerception
   columns: 3
   items:
+    - title: Supported modalities
+      desc: Browse scientific modalities across chemistry, materials, biology, and medicine.
+      icon: fa-solid fa-atom
+      url: modalities/
     - title: Docs
       desc: Find setup instructions, task guides, and API references.
       icon: fa-solid fa-book-open

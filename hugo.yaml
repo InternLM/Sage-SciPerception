@@ -16,6 +16,7 @@ languages:
     menus:
       main:
         - { identifier: docs, name: Docs, pageRef: /docs, weight: 10, params: { icon: fa-solid fa-book-open } }
+        - { identifier: modalities, name: Modalities, pageRef: /modalities, weight: 15, params: { icon: fa-solid fa-atom } }
         - { identifier: book, name: Tutorial, pageRef: /book, weight: 20, params: { icon: fa-solid fa-book } }
         - { identifier: blog, name: Blog, pageRef: /blog, weight: 30, params: { icon: fa-solid fa-blog } }
         - { identifier: release, name: Releases, pageRef: /release, weight: 40, params: { icon: fa-solid fa-tag } }
@@ -23,13 +24,14 @@ languages:
     label: 简体中文
     locale: zh-CN
     weight: 2
-    title: *siteTitle
+    title: 书生 元征
     hasCJKLanguage: true
     params:
       description: 通过投影模块，将晶体、谱图、生物序列与生理信号接入语言模型。
     menus:
       main:
         - { identifier: docs, name: 文档, pageRef: /docs, weight: 10, params: { icon: fa-solid fa-book-open } }
+        - { identifier: modalities, name: 模态, pageRef: /modalities, weight: 15, params: { icon: fa-solid fa-atom } }
         - { identifier: book, name: 教程, pageRef: /book, weight: 20, params: { icon: fa-solid fa-book } }
         - { identifier: blog, name: 博客, pageRef: /blog, weight: 30, params: { icon: fa-solid fa-blog } }
         - { identifier: release, name: 发布, pageRef: /release, weight: 40, params: { icon: fa-solid fa-tag } }

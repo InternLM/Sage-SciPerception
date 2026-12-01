@@ -1,23 +1,18 @@
 ---
-title: Splice-site classification (GUE splice)
+title: dna/splice (GUE splice)
 linkTitle: dna/splice
-description: GUE splice · Splice-site classification
+description: Checkpoint interface and evaluation parameters for glm-5.3-flash/dna/splice.
 weight: 50
 ---
 
-A task-specific projector maps this task's scientific representation into the language model's embedding space.
+Technical interface and evaluation parameters for `glm-5.3-flash/dna/splice`; see [DNA](/modalities/dna/) for modality overview and datasets.
 
 | Field | Value |
 |---|---|
 | Task ID | `glm-5.3-flash/dna/splice` |
-| Scientific encoder | A task-adapted DNABERT-2 |
-| Scientific input | One 3-dim probability readout. |
-| Metric | MCC (%) |
-| Score | **87.87** |
-| Training step | 50 |
-| Checkpoint | [Files on Hugging Face](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/dna/splice) · [Configuration](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/dna/splice/config.json) |
-
-The adapted scientific weights for this task are not included in the release.
-
-> [!NOTE]
-> The checkpoint's `config.json` declares the architecture, output dimension, scientific inputs, prompt, backbone revision, and training step.
+| Backbone revision | `zai-org/GLM-5.3-Flash-BF16@f9fed3bb` |
+| Architecture | `atom` (`feature_dim=3`, `hidden_dim=256`, `index_dim=8`, `max_atoms=1`, `output_dim=4096`) |
+| Input channels | `[1, 3]` calibrated DNABERT-2 readout tensor; `atom_numbering=false` |
+| EvalKit dataset | [`gue-splice`](/docs/guides/evaluation/#datasets) (`gue-splice-reconstructed-mcc-v1`) |
+| Published score | MCC **87.87%** (step 50) |
+| Checkpoint | [Files on Hugging Face](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/dna/splice) · [config.json](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/dna/splice/config.json) |

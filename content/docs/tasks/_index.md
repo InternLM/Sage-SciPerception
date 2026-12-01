@@ -5,7 +5,7 @@ weight: 20
 icon: fa-solid fa-table
 ---
 
-Scores come from generated answers using selected task-specific checkpoints. Each checkpoint corresponds to its own task and input representation.
+Scores come from generated answers using selected task-specific checkpoints. Each checkpoint corresponds to its own task and input representation. For modality backgrounds, common public datasets, and visual demos organized by scientific domain, visit [Modalities](/modalities/); this page serves as the per-checkpoint technical parameter index.
 
 | Benchmark / task | Metric ↑ | Score | Checkpoint | EvalKit |
 |---|---|---:|---|---|

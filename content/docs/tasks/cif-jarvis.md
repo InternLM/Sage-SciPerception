@@ -1,25 +1,20 @@
 ---
-title: Crystal formation energy (JARVIS-DFT)
+title: cif/jarvis (JARVIS-DFT)
 linkTitle: cif/jarvis
-description: JARVIS-DFT · Formation energy prediction
+description: Checkpoint interface and evaluation parameters for glm-5.3-flash/cif/jarvis.
 weight: 10
 ---
 
-![Crystal formation energy (JARVIS-DFT)](https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/crystal-en.gif)
-
-A task-specific projector maps this task's scientific representation into the language model's embedding space.
+Technical interface and evaluation parameters for `glm-5.3-flash/cif/jarvis`; see [Crystals](/modalities/cif/) for modality overview, datasets, and demos.
 
 | Field | Value |
 |---|---|
 | Task ID | `glm-5.3-flash/cif/jarvis` |
-| Scientific encoder | CHGNet 0.3.0 |
-| Scientific input | A 64-dim state per atom, plus per-atom position indices. The repository example reads a tensor of shape `[num_atoms, 64]` in atom order. |
-| Metric | MAD/MAE, higher is better |
-| Score | **15.03** |
-| Training step | 2822 |
-| Checkpoint | [Files on Hugging Face](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/cif/jarvis) · [Configuration](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/cif/jarvis/config.json) |
+| Backbone revision | `zai-org/GLM-5.3-Flash-BF16@f9fed3bb` |
+| Architecture | `atom` (`feature_dim=64`, `hidden_dim=1024`, `index_dim=32`, `max_atoms=512`, `output_dim=4096`, 4,314,304 params) |
+| Input channels | `[num_atoms, 64]` (CHGNet 0.3.0 atom states); `atom_numbering=false` |
+| EvalKit dataset | [`llm4mat-jarvis`](/docs/guides/evaluation/#datasets) (`llm4mat-jarvis-formation-energy-cif-v1`) |
+| Published score | MAD/MAE **15.03** (step 2822) |
+| Checkpoint | [Files on Hugging Face](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/cif/jarvis) · [config.json](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/cif/jarvis/config.json) |
 
-This is the task used in the [Get started](/docs/start/) check and in the [vLLM crystal example](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_cif.py). Its projector has 4,314,304 parameters and an output dimension of 4096.
-
-> [!NOTE]
-> The checkpoint's `config.json` declares the architecture, output dimension, scientific inputs, prompt, backbone revision, and training step.
+Used as the default checkpoint in [Get started](/docs/start/) and [`examples/vllm_cif.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_cif.py).

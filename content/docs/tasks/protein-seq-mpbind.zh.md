@@ -1,25 +1,18 @@
 ---
-title: 蛋白质界面位点（MPBind）
+title: protein-seq/mpbind（MPBind）
 linkTitle: protein-seq/mpbind
-description: MPBind · PPI 界面位点
+description: glm-5.3-flash/protein-seq/mpbind checkpoint 接口规格与评测参数。
 weight: 20
 ---
 
-![蛋白质界面位点（MPBind）](https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/protein-zh.gif)
+本页列出 `glm-5.3-flash/protein-seq/mpbind` 的技术接口与评测参数；模态背景、常见数据与演示请查看[蛋白质模态](/modalities/protein/)。
 
-任务专用投影模块将本任务的科学表示映射到语言模型的嵌入空间。
-
-| 字段 | 值 |
+| 参数 | 值 |
 |---|---|
 | 任务 ID | `glm-5.3-flash/protein-seq/mpbind` |
-| 科学编码器 | ESM-2 状态，外加任务适配的 ESMC 读出 |
-| 科学输入 | 每个残基一个 1,280 维状态、2 维侧特征，以及残基计数。 |
-| 指标 | 逐蛋白 F1（%） |
-| 得分 | **61.12** |
-| 训练步数 | 100 |
-| 权重 | [Hugging Face 文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/protein-seq/mpbind) · [配置](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/protein-seq/mpbind/config.json) |
-
-该成绩使用 assembly-1 重建评测集及逐蛋白平均 F1。本任务的适配科学权重未随本次发布提供。
-
-> [!NOTE]
-> 该 checkpoint 的 `config.json` 声明了架构、输出维度、科学输入、提示词、底座版本与训练步数。
+| 底座修订 | `zai-org/GLM-5.3-Flash-BF16@f9fed3bb` |
+| 投影结构 | `atom`（`feature_dim=1280`、`hidden_dim=1024`、`index_dim=32`、`max_atoms=512`、`side_dim=2`、`side_hidden_dim=128`、`readout_classes=1`、`task_head_outputs=1`、`output_dim=4096`） |
+| 输入通道 | 逐残基 1,280 维 ESM-2 状态 + 逐残基 2 维 `side`；`atom_numbering=true`（支持 `payload_labels`） |
+| EvalKit 数据集 | [`mpbind-ba1`](/docs/guides/evaluation/#datasets)（`mpbind-ppi-reconstructed-ba1-sequence-sites-v1`） |
+| 发布得分 | 逐蛋白平均 F1 **61.12%**（step 100） |
+| 权重与配置 | [Hugging Face 文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/protein-seq/mpbind) · [config.json](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/protein-seq/mpbind/config.json) |

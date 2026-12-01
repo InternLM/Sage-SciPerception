@@ -1,23 +1,18 @@
 ---
-title: 蛋白质结构排序（ATOM3D PSR）
+title: protein-struct/psr（ATOM3D PSR）
 linkTitle: protein-struct/psr
-description: ATOM3D PSR · 蛋白质结构排序
+description: glm-5.3-flash/protein-struct/psr checkpoint 接口规格与评测参数。
 weight: 90
 ---
 
-任务专用投影模块将本任务的科学表示映射到语言模型的嵌入空间。
+本页列出 `glm-5.3-flash/protein-struct/psr` 的技术接口与评测参数；模态背景与常见数据请查看[蛋白质模态](/modalities/protein/)。
 
-| 字段 | 值 |
+| 参数 | 值 |
 |---|---|
 | 任务 ID | `glm-5.3-flash/protein-struct/psr` |
-| 科学编码器 | ProteinMPNN v48-020 |
-| 科学输入 | 每个残基或分箱一个 384 维状态：拼接三个编码器层，再取至多 256 个连续均值分箱。 |
-| 指标 | Spearman（%） |
-| 得分 | **35.36** |
-| 训练步数 | 200 |
-| 权重 | [Hugging Face 文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/protein-struct/psr) · [配置](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/protein-struct/psr/config.json) |
-
-该成绩为平均 Spearman 相关系数。
-
-> [!NOTE]
-> 该 checkpoint 的 `config.json` 声明了架构、输出维度、科学输入、提示词、底座版本与训练步数。
+| 底座修订 | `zai-org/GLM-5.3-Flash-BF16@f9fed3bb` |
+| 投影结构 | `atom`（`feature_dim=384`、`hidden_dim=1024`、`index_dim=32`、`max_atoms=512`、`task_head_outputs=1`、`output_dim=4096`） |
+| 输入通道 | `[≤256, 384]` ProteinMPNN `v48-020` 三层拼接均值分箱状态；`atom_numbering=false` |
+| EvalKit 数据集 | [`atom3d-psr`](/docs/guides/evaluation/#datasets)（`atom3d-psr-year-backbone-text-gdt-ts-v2`） |
+| 发布得分 | 平均 Spearman **35.36%**（step 200） |
+| 权重与配置 | [Hugging Face 文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/protein-struct/psr) · [config.json](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/protein-struct/psr/config.json) |

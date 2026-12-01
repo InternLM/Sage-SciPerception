@@ -1,23 +1,18 @@
 ---
-title: 剪接位点分类（GUE splice）
+title: dna/splice（GUE splice）
 linkTitle: dna/splice
-description: GUE splice · 剪接位点分类
+description: glm-5.3-flash/dna/splice checkpoint 接口规格与评测参数。
 weight: 50
 ---
 
-任务专用投影模块将本任务的科学表示映射到语言模型的嵌入空间。
+本页列出 `glm-5.3-flash/dna/splice` 的技术接口与评测参数；模态背景与常见数据请查看[DNA 模态](/modalities/dna/)。
 
-| 字段 | 值 |
+| 参数 | 值 |
 |---|---|
 | 任务 ID | `glm-5.3-flash/dna/splice` |
-| 科学编码器 | 任务适配的 DNABERT-2 |
-| 科学输入 | 一个 3 维概率读出。 |
-| 指标 | MCC（%） |
-| 得分 | **87.87** |
-| 训练步数 | 50 |
-| 权重 | [Hugging Face 文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/dna/splice) · [配置](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/dna/splice/config.json) |
-
-本任务的适配科学权重未随本次发布提供。
-
-> [!NOTE]
-> 该 checkpoint 的 `config.json` 声明了架构、输出维度、科学输入、提示词、底座版本与训练步数。
+| 底座修订 | `zai-org/GLM-5.3-Flash-BF16@f9fed3bb` |
+| 投影结构 | `atom`（`feature_dim=3`、`hidden_dim=256`、`index_dim=8`、`max_atoms=1`、`output_dim=4096`） |
+| 输入通道 | `[1, 3]` 任务适配 DNABERT-2 校准概率读出；`atom_numbering=false` |
+| EvalKit 数据集 | [`gue-splice`](/docs/guides/evaluation/#datasets)（`gue-splice-reconstructed-mcc-v1`） |
+| 发布得分 | MCC **87.87%**（step 50） |
+| 权重与配置 | [Hugging Face 文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/dna/splice) · [config.json](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/dna/splice/config.json) |

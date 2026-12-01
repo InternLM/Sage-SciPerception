@@ -1,23 +1,18 @@
 ---
-title: 晶系分类（SimXRD OL）
+title: xrd/simxrd（SimXRD OL）
 linkTitle: xrd/simxrd
-description: SimXRD OL · 晶系分类
+description: glm-5.3-flash/xrd/simxrd checkpoint 接口规格与评测参数。
 weight: 80
 ---
 
-任务专用投影模块将本任务的科学表示映射到语言模型的嵌入空间。
+本页列出 `glm-5.3-flash/xrd/simxrd` 的技术接口与评测参数；模态背景与常见数据请查看[X 射线衍射模态](/modalities/xrd/)。
 
-| 字段 | 值 |
+| 参数 | 值 |
 |---|---|
 | 任务 ID | `glm-5.3-flash/xrd/simxrd` |
-| 科学编码器 | 早期 XRD 卷积网络 |
-| 科学输入 | 110 个 512 维卷积状态，来自归一化的 3,501 点平方根输入流程。 |
-| 指标 | 准确率（%） |
-| 得分 | **63.60** |
-| 训练步数 | 500 |
-| 权重 | [Hugging Face 文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/xrd/simxrd) · [配置](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/xrd/simxrd/config.json) |
-
-
-
-> [!NOTE]
-> 该 checkpoint 的 `config.json` 声明了架构、输出维度、科学输入、提示词、底座版本与训练步数。
+| 底座修订 | `zai-org/GLM-5.3-Flash-BF16@f9fed3bb` |
+| 投影结构 | `atom`（`feature_dim=512`、`hidden_dim=1024`、`index_dim=32`、`max_atoms=110`、`output_dim=4096`） |
+| 输入通道 | `[110, 512]` 卷积特征状态；`atom_numbering=false` |
+| EvalKit 数据集 | [`simxrd-ol`](/docs/guides/evaluation/#datasets)（`simxrd-ol-crystal7-text-maxbin0.1deg-v1`） |
+| 发布得分 | 准确率 **63.60%**（step 500） |
+| 权重与配置 | [Hugging Face 文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/xrd/simxrd) · [config.json](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/xrd/simxrd/config.json) |

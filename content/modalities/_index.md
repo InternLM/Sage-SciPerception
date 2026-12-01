@@ -1,0 +1,18 @@
+---
+title: Supported Modalities
+description: Browse the scientific modalities supported by Sage-SciPerception across Chemistry, Materials, Biology, and Medicine.
+type: docs
+icon: fa-solid fa-atom
+sidebar_enabled: false
+sidebar_root_for: self
+no_list: true
+toc_enabled: false
+toc_taxonomies: false
+cascade:
+  type: docs
+  sidebar_enabled: true
+---
+
+Sage-SciPerception projects spectral patches, crystal graphs, diffraction profiles, biological sequences, and physiological recordings into a language model's embedding space. Click any modality card below for its **overview**, **common datasets**, and **Sage-SciPerception capabilities and benchmark results**.
+
+{{< modality-gallery >}}

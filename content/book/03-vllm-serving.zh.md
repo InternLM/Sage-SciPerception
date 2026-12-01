@@ -46,4 +46,4 @@ python examples/vllm_cif.py \
 
 处理多个对象时，按对象顺序拼接特征，通过 `payload_tokens` 传入各对象的行数，例如用 `[3, 5]` 表示共八行。启用 `atom_numbering` 的检查点会在提示词中渲染带编号的载荷位置，可按对象分组传入 `payload_labels` 来指定标签。根据检查点配置提供 `discrete` 或 `side` 输入。若投影模块需要 `counts`，适配器默认使用各对象的行数，也可由调用者显式传入计数。
 
-[端到端评测章节](/book/04-end-to-end-eval/)介绍如何保存生成结果并使用固定参考答案评分。
+如果需要直接覆盖九个模态（包括 `discrete`、`side`、`payload_labels` 与 `--sample-dir` 样本目录读取）的现成命令行客户端，请参见 [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py) 与[全模态推理示例章节](/book/06-inference-examples/)。[端到端评测章节](/book/04-end-to-end-eval/)介绍如何保存生成结果并使用固定参考答案评分。

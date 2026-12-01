@@ -1,0 +1,130 @@
+domains:
+  - key: all
+    en: All
+    zh: 全部
+  - key: chem
+    en: Chemistry
+    zh: 化学
+  - key: mat
+    en: Materials
+    zh: 材料
+  - key: bio
+    en: Biology
+    zh: 生物
+  - key: med
+    en: Medicine
+    zh: 医学
+
+modalities:
+  - slug: spectra
+    domain: chem
+    en:
+      title: Spectra
+      subtitle: How molecules absorb and scatter light
+      domain_label: Chemistry
+      format_label: IR · Raman · UV-Vis
+      score_label: QM9S Acc@1 49.75%
+    zh:
+      title: 光谱
+      subtitle: 分子如何吸收与散射光
+      domain_label: 化学
+      format_label: 红外 · 拉曼 · 紫外-可见
+      score_label: QM9S Acc@1 49.75%
+  - slug: cif
+    domain: mat
+    en:
+      title: Crystals
+      subtitle: Periodic arrangements of atoms in 3D space
+      domain_label: Materials
+      format_label: CIF · Crystal Graph
+      score_label: JARVIS MAD/MAE 15.03
+    zh:
+      title: 晶体
+      subtitle: 原子的周期性排列
+      domain_label: 材料
+      format_label: CIF · 晶格图
+      score_label: JARVIS MAD/MAE 15.03
+  - slug: xrd
+    domain: mat
+    en:
+      title: X-ray Diffraction
+      subtitle: Diffraction-angle fingerprints of crystal symmetry
+      domain_label: Materials
+      format_label: 1D Pattern · 2θ
+      score_label: SimXRD Acc 63.60%
+    zh:
+      title: X 射线衍射
+      subtitle: 晶体的衍射角指纹
+      domain_label: 材料
+      format_label: 一维图谱 · 2θ
+      score_label: SimXRD 准确率 63.60%
+  - slug: protein
+    domain: bio
+    en:
+      title: Proteins
+      subtitle: Folded chains that carry out cellular function
+      domain_label: Biology
+      format_label: Sequence · Structure
+      score_label: MPBind 61.12% · PSR 35.36%
+    zh:
+      title: 蛋白质
+      subtitle: 折叠的链条，生命的执行者
+      domain_label: 生物
+      format_label: 序列 · 结构
+      score_label: MPBind 61.12% · PSR 35.36%
+  - slug: dna
+    domain: bio
+    en:
+      title: DNA
+      subtitle: Four-letter genomic sequences and regulatory sites
+      domain_label: Biology
+      format_label: A·C·G·T Sequence
+      score_label: GUE Splice MCC 87.87%
+    zh:
+      title: DNA
+      subtitle: 基因组的四字母文本
+      domain_label: 生物
+      format_label: A·C·G·T 序列
+      score_label: GUE MCC 87.87%
+  - slug: rna
+    domain: bio
+    en:
+      title: RNA
+      subtitle: Messengers that fold, pair, and regulate
+      domain_label: Biology
+      format_label: A·C·G·U · Secondary Structure
+      score_label: BEACON Acc 97.35%
+    zh:
+      title: RNA
+      subtitle: 会折叠、会行动的信使
+      domain_label: 生物
+      format_label: A·C·G·U · 二级结构
+      score_label: BEACON 准确率 97.35%
+  - slug: ecg
+    domain: med
+    en:
+      title: Electrocardiogram
+      subtitle: Electrical rhythms of the heart across 12 leads
+      domain_label: Medicine
+      format_label: 12-Lead Time Series
+      score_label: PHU01 Macro-F1 71.53%
+    zh:
+      title: 心电图
+      subtitle: 心脏的电节律
+      domain_label: 医学
+      format_label: 12 导联时间序列
+      score_label: PHU01 宏平均 F1 71.53%
+  - slug: eeg
+    domain: med
+    en:
+      title: Electroencephalogram
+      subtitle: Neural oscillations recorded through the scalp
+      domain_label: Medicine
+      format_label: Multi-Channel Time Series
+      score_label: NEU06 Macro-F1 72.01%
+    zh:
+      title: 脑电图
+      subtitle: 透过头皮的脑电波
+      domain_label: 医学
+      format_label: 多通道时间序列
+      score_label: NEU06 宏平均 F1 72.01%
