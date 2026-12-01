@@ -1,14 +1,24 @@
 <h1 align="center">Sage-SciPerception</h1>
 <p align="center"><strong>Scientific perception for language models · 书生·元征</strong></p>
-<p align="center">Connect crystals, spectra, biological sequences, and biosignals to language models through task-specific projectors.</p>
+<p align="center">Standardize how crystals, spectra, biological sequences, and biosignals connect to language models through modular projectors, unified data contracts, and reproducible evaluation.</p>
 
 <p align="center">
-  <a href="https://internlm.github.io/Sage-SciPerception/">Documentation</a> ·
+  <a href="https://internlm.github.io/Sage-SciPerception/modalities/"><img src="https://img.shields.io/badge/Modalities-8%20(9%20tasks)-00866F?style=flat&amp;labelColor=4B5563" alt="8 Modalities"></a>
+  <a href="https://internlm.github.io/Sage-SciPerception/"><img src="https://img.shields.io/badge/Docs-Website-00866F?style=flat&amp;labelColor=4B5563" alt="Documentation"></a>
+  <a href="https://huggingface.co/internlm/Sage-SciPerception"><img src="https://img.shields.io/badge/%F0%9F%A4%97-Weights-00866F?style=flat&amp;labelColor=4B5563" alt="Hugging Face Weights"></a>
+  <a href="https://huggingface.co/datasets/internlm/Sage-SciPerception-Training"><img src="https://img.shields.io/badge/%F0%9F%A4%97-Training_Samples-00866F?style=flat&amp;labelColor=4B5563" alt="Training Samples"></a>
+  <a href="https://github.com/InternLM/Sage-SciPerception/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/InternLM/Sage-SciPerception/ci.yml?branch=main&amp;style=flat&amp;labelColor=4B5563&amp;label=CI" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-6B7280?style=flat&amp;labelColor=4B5563" alt="Apache 2.0 License"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.12%2B-6B7280?style=flat&amp;logo=python&amp;logoColor=FFD43B&amp;labelColor=4B5563" alt="Python 3.12+"></a>
+</p>
+
+<p align="center">
+  <a href="https://internlm.github.io/Sage-SciPerception/modalities/">Modalities</a> ·
+  <a href="https://internlm.github.io/Sage-SciPerception/">Docs</a> ·
   <a href="#quick-start">Quick start</a> ·
-  <a href="https://huggingface.co/internlm/Sage-SciPerception">🤗 Weights</a> ·
-  <a href="https://huggingface.co/datasets/internlm/Sage-SciPerception-Training">🤗 Training Data</a> ·
   <a href="#results">Results</a> ·
-  <a href="https://github.com/InternLM/Sage-SciPerception/issues/new">Feedback</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="https://github.com/InternLM/Sage-SciPerception/issues">Roadmap &amp; Issues</a> ·
   <a href="README_zh.md">简体中文</a>
 </p>
 
@@ -16,9 +26,19 @@
   <img src="assets/branding/sage-sciprojector-hero-titled.png" alt="A young scholar explores molecular, genomic, crystal and spectral representations in a scientific garden." width="640">
 </p>
 
-Sage Sci Perception maps scientific encoder states, spectral patches, and scientific readouts into a language model's input embeddings, enabling natural-language analysis and structured scientific answers across molecular structure identification, material property prediction, biological sequence analysis, and biosignal classification.
+Sage-SciPerception standardizes the four orthogonal seams between scientific representations and language models:
 
-**Read the full [Documentation](https://internlm.github.io/Sage-SciPerception/), download released weights from [Hugging Face](https://huggingface.co/internlm/Sage-SciPerception), and inspect runnable training samples on [Hugging Face Datasets](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training).**
+| Seam | Interface | What it standardizes |
+| --- | --- | --- |
+| **1. Encoder** | `sage-training-data-v1` / `FeatureCache` | Variable-length states (`nodes`, `offsets`), discrete atom/spectrum columns (`modality.npy`), and scientific readouts (`side.npy`) |
+| **2. Projector** | `sage-projector-v1` (`modeling_projector.py`) | Standalone `.safetensors` + `config.json` checkpoints portable across training and serving |
+| **3. Backbone** | `ProjectorSession` / `prompt_embeds` | Non-invasive scientific embedding injection for vLLM `/v1/completions` and XTuner SFT |
+| **4. Task / Verifier** | `EvalKit` (`EvalDataset`, `scip eval`) | Versioned holdout protocols, resumable `run_id` logs, and deterministic CPU scoring / RL rewards |
+
+## News
+
+- **2026-12**: Added unified **`scipkit`** packaging (`scip` CLI), generalized **`ProjectorSession`** for non-GLM backbones, unified 9-modality client [`examples/vllm_projector.py`](examples/vllm_projector.py), and the [Modalities showcase](https://internlm.github.io/Sage-SciPerception/modalities/).
+- **2026-11**: Published all 9 `EvalKit` benchmark datasets, `TrainKit` recipes, and 2-row training slices on [Hugging Face Datasets](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training).
 
 ## Examples
 
@@ -51,13 +71,16 @@ Sage Sci Perception maps scientific encoder states, spectral patches, and scient
 
 ## Quick start
 
-Download a task-specific projector and verify it on CPU (no language-model download or GPU required; see the [Get started guide](https://internlm.github.io/Sage-SciPerception/docs/start/)):
+Install `scipkit` from source (PyPI distribution coming soon), check your environment, and verify a released projector on CPU:
 
 ```bash
 git clone https://github.com/InternLM/Sage-SciPerception.git
 cd Sage-SciPerception
-python -m pip install -r requirements.txt
-python load_projector.py glm-5.3-flash/cif/jarvis --local-dir ./checkpoints
+pip install -e ".[infer]"   # or CPU-only scoring/inspection: pip install -e .
+
+scip doctor
+scip list
+scip download glm-5.3-flash/cif/jarvis --local-dir ./checkpoints
 ```
 
 ```python
@@ -74,12 +97,12 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 
 | Topic | Documentation | Repository entry points |
 |---|---|---|
+| Modalities | [Supported modalities](https://internlm.github.io/Sage-SciPerception/modalities/) | Overview, common datasets, and demos across 8 modalities |
 | Quick start | [Get started](https://internlm.github.io/Sage-SciPerception/docs/start/) | [`load_projector.py`](load_projector.py), [`modeling_projector.py`](modeling_projector.py) |
 | Inference with vLLM | [Inference guide](https://internlm.github.io/Sage-SciPerception/docs/guides/inference/) | [`examples/README.md`](examples/README.md), [`examples/vllm_projector.py`](examples/vllm_projector.py), [`examples/vllm_cif.py`](examples/vllm_cif.py) |
 | Training a projector | [Training guide](https://internlm.github.io/Sage-SciPerception/docs/guides/training/) | [`trainkit/README.md`](trainkit/README.md) · [Training samples](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) |
 | Evaluation | [Evaluation guide](https://internlm.github.io/Sage-SciPerception/docs/guides/evaluation/) | [`evalkit/`](evalkit/), [`examples/neu06/README.md`](examples/neu06/README.md) |
-| Framework | [Framework](https://internlm.github.io/Sage-SciPerception/docs/framework/) | Checkpoint layout & runtime boundaries |
-| Reference | [Reference](https://internlm.github.io/Sage-SciPerception/docs/reference/) | `config.json`, `load_projector` API, `scip-eval` CLI |
+| Tutorial book | [Tutorial](https://internlm.github.io/Sage-SciPerception/book/) | End-to-end chapters including [all inference examples](https://internlm.github.io/Sage-SciPerception/book/06-inference-examples/) |
 
 ## Results
 
@@ -99,9 +122,22 @@ Scores from generated answers using selected task-specific checkpoints. Each tas
 
 Metrics differ across rows: **MAD/MAE is a ratio where higher is better.** MPBind uses the assembly-1 reconstructed evaluation set and mean per-protein F1; PSR uses mean Spearman. These scores do not describe a jointly trained model.
 
-## Feedback and contributions
+## Contributing & Roadmap
 
-For integration help, bug reports, or new task/modality requests, [open an issue](https://github.com/InternLM/Sage-SciPerception/issues/new) describing the scientific representation, input format, and command or step you want to run.
+We are actively building out support for additional language backbones (Qwen, InternLM, Llama), open-source end-to-end scientific encoders, and new frontier modalities (molecules, NMR, mass spectrometry, single-cell, microscopy, astronomy, weather & climate).
+
+- Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`tests/test_contributor_fixtures.py`](tests/test_contributor_fixtures.py) to add a dataset, encoder, or backbone in a few lines.
+- Pick up a [`good first issue`](https://github.com/InternLM/Sage-SciPerception/issues?q=is%3Aopen+label%3A%22good+first+issue%22) or comment on our [open issues](https://github.com/InternLM/Sage-SciPerception/issues) to claim a task.
+
+## Contributors
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/yuhangzang"><img src="https://github.com/yuhangzang.png?size=128" width="64" height="64" alt="yuhangzang"><br><sub><b>yuhangzang</b></sub></a>
+    </td>
+  </tr>
+</table>
 
 ## License
 
@@ -109,7 +145,7 @@ This repository is released under the [Apache License 2.0](LICENSE). Upstream da
 
 ## Citation
 
-If you use Sage-SciPerception in your work, please cite:
+If you use Sage-SciPerception (`scipkit`) in your work, please cite:
 
 ```bibtex
 @misc{sage_sciperception,

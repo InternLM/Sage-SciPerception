@@ -1,14 +1,24 @@
 <h1 align="center">书生·元征</h1>
-<p align="center"><strong>Sage Sci Perception · 让大模型感知科学数据</strong></p>
-<p align="center">通过任务专用投影模块，将晶体、谱图、生物序列与生理信号接入语言模型。</p>
+<p align="center"><strong>Sage-SciPerception · 让大模型感知科学数据</strong></p>
+<p align="center">标准化科学表征、轻量投影模块、语言底座注入与可复现评测，将晶体、谱图、生物序列与生理信号接入语言模型。</p>
 
 <p align="center">
+  <a href="https://internlm.github.io/Sage-SciPerception/zh/modalities/"><img src="https://img.shields.io/badge/%E6%A8%A1%E6%80%81-8%20%E7%B1%BB%20(9%20%E4%BB%BB%E5%8A%A1)-00866F?style=flat&amp;labelColor=4B5563" alt="支持模态"></a>
+  <a href="https://internlm.github.io/Sage-SciPerception/zh/"><img src="https://img.shields.io/badge/%E6%96%87%E6%A1%A3-%E5%AE%98%E7%BD%91-00866F?style=flat&amp;labelColor=4B5563" alt="文档站"></a>
+  <a href="https://huggingface.co/internlm/Sage-SciPerception"><img src="https://img.shields.io/badge/%F0%9F%A4%97-%E6%A8%A1%E5%9E%8B%E6%9D%83%E9%87%8D-00866F?style=flat&amp;labelColor=4B5563" alt="Hugging Face 权重"></a>
+  <a href="https://huggingface.co/datasets/internlm/Sage-SciPerception-Training"><img src="https://img.shields.io/badge/%F0%9F%A4%97-%E8%AE%AD%E7%BB%83%E6%A0%B7%E4%BE%8B-00866F?style=flat&amp;labelColor=4B5563" alt="训练样例"></a>
+  <a href="https://github.com/InternLM/Sage-SciPerception/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/InternLM/Sage-SciPerception/ci.yml?branch=main&amp;style=flat&amp;labelColor=4B5563&amp;label=CI" alt="CI 状态"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-6B7280?style=flat&amp;labelColor=4B5563" alt="Apache 2.0 许可证"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.12%2B-6B7280?style=flat&amp;logo=python&amp;logoColor=FFD43B&amp;labelColor=4B5563" alt="Python 3.12+"></a>
+</p>
+
+<p align="center">
+  <a href="https://internlm.github.io/Sage-SciPerception/zh/modalities/">支持模态</a> ·
   <a href="https://internlm.github.io/Sage-SciPerception/zh/">文档站</a> ·
   <a href="#快速开始">快速开始</a> ·
-  <a href="https://huggingface.co/internlm/Sage-SciPerception">🤗 模型权重</a> ·
-  <a href="https://huggingface.co/datasets/internlm/Sage-SciPerception-Training">🤗 训练样例</a> ·
   <a href="#评测结果">评测结果</a> ·
-  <a href="https://github.com/InternLM/Sage-SciPerception/issues/new">反馈</a> ·
+  <a href="CONTRIBUTING.md">参与贡献</a> ·
+  <a href="https://github.com/InternLM/Sage-SciPerception/issues">Roadmap 与 Issue</a> ·
   <a href="README.md">English</a>
 </p>
 
@@ -16,9 +26,19 @@
   <img src="assets/branding/sage-sciprojector-hero-zh.png" alt="书生在科学花园中探索分子、核酸、晶格与谱图表征。" width="640">
 </p>
 
-书生·元征（Sage Sci Perception）将科学编码器状态、谱图片段与科学读出映射到语言模型的输入嵌入，使其能够围绕分子结构识别、材料性质预测、生物序列分析与生理信号分类生成自然语言分析和结构化科学答案。
+书生·元征（Sage-SciPerception）将“科学模态接入大模型”抽象并标准化为四个正交接缝：
 
-**完整指南与参考手册请访问[文档站](https://internlm.github.io/Sage-SciPerception/zh/)，模型权重与公开训练样例分别发布于 [Hugging Face 模型库](https://huggingface.co/internlm/Sage-SciPerception)与[数据集库](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)。**
+| 接缝 | 接口与规范 | 标准化内容 |
+| --- | --- | --- |
+| **1. `Encoder`（科学输入）** | `sage-training-data-v1` / `FeatureCache` | 统一变长状态（`nodes`、`offsets`）、离散通道（`modality.npy`）与科学读出侧通道（`side.npy`） |
+| **2. `Projector`（跨模态桥）** | `sage-projector-v1`（`modeling_projector.py`） | 轻量化 `.safetensors` + `config.json` 组件规范，支持热插拔、严格加载与共享导出 |
+| **3. `Backbone`（底座注入）** | `ProjectorSession` / `prompt_embeds` | 不改推理与训练引擎源码，经 `/v1/completions` `prompt_embeds` 与 XTuner 注入科学向量 |
+| **4. `Task / Verifier`（评测与奖励）** | `EvalKit`（`EvalDataset`、`scip eval`） | 版本化冻结保留集协议、可断点续跑的 `run_id` 日志与纯 CPU 确定性打分 / RL 奖励 |
+
+## 最新动态
+
+- **2026-12**：发布统一 **`scipkit`** 打包方案（`scip` 命令入口）、泛化支持非 GLM 底座的 **`ProjectorSession`**、全九模态通用示例 [`examples/vllm_projector.py`](examples/vllm_projector.py) 与官网[支持模态总览](https://internlm.github.io/Sage-SciPerception/zh/modalities/)。
+- **2026-11**：公开全部 9 项 `EvalKit` 基准评测、统一 `TrainKit` 配方及 [Hugging Face 训练样例切片](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)。
 
 ## 示例展示
 
@@ -51,13 +71,16 @@
 
 ## 快速开始
 
-下载任务专用投影模块并在 CPU 上验证加载（无需下载语言模型或准备 GPU，详见[快速开始指南](https://internlm.github.io/Sage-SciPerception/zh/docs/start/)）：
+从源码安装 `scipkit`（PyPI 即将上线），检查本地环境并下载验证任务权重：
 
 ```bash
 git clone https://github.com/InternLM/Sage-SciPerception.git
 cd Sage-SciPerception
-python -m pip install -r requirements.txt
-python load_projector.py glm-5.3-flash/cif/jarvis --local-dir ./checkpoints
+pip install -e ".[infer]"   # 若仅做 CPU 评分与排查：pip install -e .
+
+scip doctor
+scip list
+scip download glm-5.3-flash/cif/jarvis --local-dir ./checkpoints
 ```
 
 ```python
@@ -74,12 +97,12 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 
 | 主题 | 文档站页面 | 仓库入口 |
 |---|---|---|
+| 支持模态 | [模态总览](https://internlm.github.io/Sage-SciPerception/zh/modalities/) | 按学科浏览 8 类模态介绍、常见数据与实测效果 |
 | 快速开始 | [快速开始](https://internlm.github.io/Sage-SciPerception/zh/docs/start/) | [`load_projector.py`](load_projector.py)、[`modeling_projector.py`](modeling_projector.py) |
 | 通过 vLLM 推理 | [推理指南](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/inference/) | [`examples/README.md`](examples/README.md)、[`examples/vllm_projector.py`](examples/vllm_projector.py)、[`examples/vllm_cif.py`](examples/vllm_cif.py) |
 | 训练投影模块 | [训练指南](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/training/) | [`trainkit/README.md`](trainkit/README.md) · [训练样例](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) |
 | 评测 | [评测指南](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/evaluation/) | [`evalkit/`](evalkit/)、[`examples/neu06/README.md`](examples/neu06/README.md) |
-| 整体框架 | [整体框架](https://internlm.github.io/Sage-SciPerception/zh/docs/framework/) | checkpoint 结构与各模块运行边界 |
-| 参考手册 | [参考手册](https://internlm.github.io/Sage-SciPerception/zh/docs/reference/) | `config.json`、`load_projector` 接口、`scip-eval` 命令行 |
+| 教程 | [完整教程](https://internlm.github.io/Sage-SciPerception/zh/book/) | 端到端实操与[全模态推理示例章节](https://internlm.github.io/Sage-SciPerception/zh/book/06-inference-examples/) |
 
 ## 评测结果
 
@@ -99,9 +122,22 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 
 不同任务的指标不能直接比较：**MAD/MAE 是越高越好的比值。** MPBind 使用 assembly-1 重建评测集及逐蛋白平均 F1；PSR 使用平均 Spearman。表中成绩来自分别训练的任务模块。
 
-## 反馈与参与
+## 参与贡献与 Roadmap
 
-需要接入帮助、反馈问题，或希望贡献新的科学编码器、模态与任务时，请[提交 issue](https://github.com/InternLM/Sage-SciPerception/issues/new)说明科学表征、输入格式以及希望运行的步骤。
+我们正在持续扩展更多语言模型底座（Qwen、InternLM、Llama）、端到端开源科学编码器，以及前沿模态（分子图、核磁共振 NMR、质谱、单细胞、显微成像、天文与气候）：
+
+- 阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md) 与最小示例 [`tests/test_contributor_fixtures.py`](tests/test_contributor_fixtures.py)，几行代码即可接入新评测集、编码器或底座。
+- 欢迎认领 [`good first issue`](https://github.com/InternLM/Sage-SciPerception/issues?q=is%3Aopen+label%3A%22good+first+issue%22) 或在 [Issues](https://github.com/InternLM/Sage-SciPerception/issues) 中留言参与共建。
+
+## Contributors
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/yuhangzang"><img src="https://github.com/yuhangzang.png?size=128" width="64" height="64" alt="yuhangzang"><br><sub><b>yuhangzang</b></sub></a>
+    </td>
+  </tr>
+</table>
 
 ## 许可证
 
@@ -109,7 +145,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 
 ## 引用
 
-如果你在研究或项目中使用了书生·元征（Sage-SciPerception），请引用：
+如果你在研究或项目中使用了书生·元征（Sage-SciPerception / `scipkit`），请引用：
 
 ```bibtex
 @misc{sage_sciperception,

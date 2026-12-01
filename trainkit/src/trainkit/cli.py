@@ -2,7 +2,7 @@
 
 import argparse
 from collections.abc import Sequence
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 import json
 from pathlib import Path
 
@@ -38,9 +38,18 @@ def _add_preflight_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--global-batch-sizes", type=sizes, default=sizes(GLOBAL_BATCH_SIZES))
 
 
+def _package_version() -> str:
+    for dist in ("trainkit", "scipkit"):
+        try:
+            return version(dist)
+        except PackageNotFoundError:
+            continue
+    return "0.0.0"
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="scip-train", description="Train scientific projectors.")
-    parser.add_argument("--version", action="version", version=f"%(prog)s {version('trainkit')}")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {_package_version()}")
     commands = parser.add_subparsers(dest="command")
     _add_preflight_arguments(
         commands.add_parser("preflight", help="measure tokens, XTuner packing and collate alignment")

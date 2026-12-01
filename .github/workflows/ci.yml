@@ -20,7 +20,7 @@ jobs:
       - name: Run trainkit tests
         run: uv run --no-project --with pytest --with ./evalkit --with ./trainkit pytest trainkit/tests -rs
       - name: Run ruff check
-        run: uv run --no-project --with ruff ruff check evalkit trainkit tests load_projector.py modeling_projector.py examples
+        run: uv run --no-project --with ruff ruff check src evalkit trainkit tests load_projector.py modeling_projector.py examples
 
   root-cpu-tests:
     runs-on: ubuntu-latest
@@ -33,10 +33,12 @@ jobs:
         run: |
           uv venv --clear --python 3.12
           uv pip install --index-url https://download.pytorch.org/whl/cpu torch
-          uv pip install safetensors huggingface_hub numpy scipy rdkit myopic-mces pulp pytest
-          uv pip install --no-deps ./evalkit ./trainkit
-      - name: Verify torch import
-        run: .venv/bin/python -c "import torch; print(torch.__version__)"
+          uv pip install safetensors huggingface_hub transformers numpy scipy rdkit myopic-mces pulp pytest
+          uv pip install --no-deps -e .
+      - name: Verify torch import and CLI
+        run: |
+          .venv/bin/python -c "import torch; print(torch.__version__)"
+          .venv/bin/scip --help
       - name: Run CPU tests (no skips allowed)
         shell: bash
         run: |

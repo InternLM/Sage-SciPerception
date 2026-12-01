@@ -328,3 +328,71 @@ def build(spec, width):
     assert weight_loads == ([weights_path, saved_rows] if preload_rows else [weights_path])
     assert shard_opens == ([] if preload_rows else [shard])
     assert row_reads == (Counter() if preload_rows else Counter(set(ids + other_ids)))
+
+
+def test_projector_session_supports_single_file_non_glm_backbone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    torch = pytest.importorskip("torch")
+    from safetensors import torch as safetensors_torch
+
+    from evalkit.glm_prompt_embeds import ProjectorSession
+
+    token_ids: dict[str, int] = {}
+
+    class QwenStyleTokenizer(StubTokenizer):
+        @classmethod
+        def from_pretrained(cls, path: Path, *, local_files_only: bool) -> "QwenStyleTokenizer":
+            assert local_files_only
+            return cls()
+
+        def __call__(self, text: str, add_special_tokens: bool = True) -> dict[str, list[int]]:
+            assert not add_special_tokens
+            return {"input_ids": [token_ids.setdefault(word, len(token_ids) + 1) for word in text.split()]}
+
+        def apply_chat_template(
+            self, messages: list[dict[str, str]], *, tokenize: bool, add_generation_prompt: bool,
+        ) -> str:
+            assert not tokenize and add_generation_prompt
+            return " ".join(message["content"] for message in messages) + " <|im_start|>assistant"
+
+    monkeypatch.setitem(sys.modules, "transformers", types.SimpleNamespace(AutoTokenizer=QwenStyleTokenizer))
+
+    base_model = tmp_path / "qwen_stub"
+    base_model.mkdir()
+    (base_model / "config.json").write_text(json.dumps({"eos_token_id": 151645}))
+    rows = torch.arange(32 * 4, dtype=torch.float32).reshape(32, 4)
+    safetensors_torch.save_file({"transformer.wte.weight": rows}, str(base_model / "model.safetensors"))
+
+    projector = tmp_path / "proj"
+    projector.mkdir()
+    weights_path = projector / "projector.safetensors"
+    safetensors_torch.save_file({"bias": torch.zeros(4)}, str(weights_path))
+    (projector / "config.json").write_text(json.dumps({
+        "base_model": "Qwen/Qwen3-Stub",
+        "weights": weights_path.name,
+        "output_dim": 4,
+        "task": "cif/jarvis",
+        "projector": {"kind": "atom"},
+        "prompt": {**SPEC, "atom_numbering": False},
+    }))
+    code = tmp_path / "modeling_projector.py"
+    code.write_text(
+        "import torch\n"
+        "class P(torch.nn.Module):\n"
+        "    def __init__(self, w):\n"
+        "        super().__init__()\n"
+        "        self.bias = torch.nn.Parameter(torch.zeros(w))\n"
+        "    def forward(self, features, atom_indices):\n"
+        "        return features[:, :4] + self.bias\n"
+        "def build(spec, w):\n"
+        "    return P(w)\n"
+    )
+
+    session = ProjectorSession(
+        base_model, projector, code, embed_key="transformer.wte.weight", template_kwargs={},
+    )
+    body = session.body(torch.ones((2, 4)), question="Predict formation energy.")
+    loaded = torch.load(io.BytesIO(base64.b64decode(body["prompt_embeds"])))
+    assert loaded.shape[1] == 4
+    assert body["stop_token_ids"] == [151645]

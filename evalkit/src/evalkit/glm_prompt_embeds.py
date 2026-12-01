@@ -114,7 +114,7 @@ def _payload_lengths(payload_tokens: int | Sequence[int]) -> list[int]:
 class _EmbeddingRows:
     """Cache CPU token rows. The adapter holds its lock during lookup."""
 
-    def __init__(self, base_model: Path, embedding_rows: Path | None) -> None:
+    def __init__(self, base_model: Path, embedding_rows: Path | None, embed_key: str | None = None) -> None:
         self._slice: Any = None
         self._rows: dict[int, Any] = {}
         if embedding_rows is not None:
@@ -125,11 +125,20 @@ class _EmbeddingRows:
         else:
             from safetensors import safe_open
 
-            index = json.loads((base_model / "model.safetensors.index.json").read_text())["weight_map"]
-            key = next(name for name in index if name.endswith("embed_tokens.weight"))
-            with safe_open(str(base_model / index[key]), framework="pt", device="cpu") as weights:
+            index_file = base_model / "model.safetensors.index.json"
+            if index_file.is_file():
+                index = json.loads(index_file.read_text())["weight_map"]
+                key = embed_key or next(name for name in index if name.endswith("embed_tokens.weight"))
+                weights_file = base_model / index[key]
+            else:
+                weights_file = base_model / "model.safetensors"
+                key = embed_key or ""
+            with safe_open(str(weights_file), framework="pt", device="cpu") as weights:
+                resolved = key or next(
+                    name for name in list(weights.keys()) if name.endswith("embed_tokens.weight")
+                )
                 # The slice owns the memory mapping for the lifetime of the lookup.
-                self._slice = weights.get_slice(key)
+                self._slice = weights.get_slice(resolved)
 
     def text(self, ids: list[int]) -> Any:
         import torch
@@ -147,13 +156,18 @@ class _ProjectorAdapter:
         projector: Path,
         projector_code: Path,
         embedding_rows: Path | None,
+        *,
+        embed_key: str | None = None,
+        template_kwargs: Mapping[str, Any] | None = None,
     ) -> None:
         self.config = json.loads((projector / "config.json").read_text())
         self.projector_dir, self.projector_code = projector, projector_code
         self.base_model, self.embedding_rows = base_model, embedding_rows
+        self.embed_key = embed_key
+        self.template_kwargs = dict(template_kwargs) if template_kwargs is not None else None
         language = json.loads((base_model / "config.json").read_text())
-        eos = language.get("text_config", language)["eos_token_id"]
-        self.stop_token_ids = eos if isinstance(eos, list) else [eos]
+        eos = language.get("text_config", language).get("eos_token_id")
+        self.stop_token_ids = eos if isinstance(eos, list) else ([eos] if eos is not None else [])
         self._model: Any = None
         self._lock = threading.Lock()
 
@@ -173,8 +187,9 @@ class _ProjectorAdapter:
     ) -> tuple[list[int], list[tuple[int, int]], str, str]:
         spec = self.config["prompt"]
         messages = build_prompt_messages(spec, question, len(lengths), system=system)
+        tpl_kwargs = spec.get("template_kwargs", {}) if self.template_kwargs is None else self.template_kwargs
         rendered = tokenizer.apply_chat_template(
-            messages, tokenize=False, add_generation_prompt=True, **spec["template_kwargs"]
+            messages, tokenize=False, add_generation_prompt=True, **tpl_kwargs
         )
         ids, spans, prompt_text = tokenize_payload_prefix(
             tokenizer, rendered, lengths, numbering=bool(spec.get("atom_numbering", False)),
@@ -334,8 +349,13 @@ class GlmProjectorSession(_ProjectorAdapter):
         projector_code: Path,
         *,
         embedding_rows: Path | None = None,
+        embed_key: str | None = None,
+        template_kwargs: Mapping[str, Any] | None = None,
     ) -> None:
-        super().__init__(base_model, projector, projector_code, embedding_rows)
+        super().__init__(
+            base_model, projector, projector_code, embedding_rows,
+            embed_key=embed_key, template_kwargs=template_kwargs,
+        )
         self._tokenizer: Any = None
         self._embedding_lookup: _EmbeddingRows | None = None
 
@@ -383,7 +403,7 @@ class GlmProjectorSession(_ProjectorAdapter):
             if self._model is None:
                 self._model = self._build_projector()
             if self._embedding_lookup is None:
-                self._embedding_lookup = _EmbeddingRows(self.base_model, self.embedding_rows)
+                self._embedding_lookup = _EmbeddingRows(self.base_model, self.embedding_rows, self.embed_key)
             text = self._embedding_lookup.text(ids)
         return self._body(
             self._model, text, features, lengths, spans, discrete=discrete, side=side, counts=counts,
@@ -400,3 +420,6 @@ class GlmProjectorSession(_ProjectorAdapter):
             "prompt": self.config["prompt"],
             "projector": self.config["projector"],
         }
+
+
+ProjectorSession = GlmProjectorSession
