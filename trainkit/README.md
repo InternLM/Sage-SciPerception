@@ -10,7 +10,7 @@ For all nine published `atom` projector modalities, use `scip-train preflight` (
 
 Training splits are curated from each task's public scientific dataset and kept strictly disjoint from EvalKit's held-out evaluation splits by subject, protein target, crystal geometry or composition, or year. Rather than feeding raw signals or biological sequences into training, each export stores frozen scientific encoder outputs or spectral representations paired with multi-turn instruction rows; language supervision loss is applied only to assistant response tokens while projected scientific payload positions are masked out.
 
-Runnable two-row exports for seven verified modalities are published at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) using the `sage-training-data-v1` layout:
+Runnable two-row exports for all nine verified modalities are published at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) using the `sage-training-data-v1` layout:
 
 ```text
 <export>/
@@ -22,11 +22,13 @@ Runnable two-row exports for seven verified modalities are published at [`intern
     offsets.npy         # slice boundaries per object
     nodes.npy           # frozen encoder states or spectral patch arrays
     modality.npy        # optional discrete channel (3-way index for spectra/qm9s)
-    side.npy            # optional scientific readout channel (per-residue for protein-seq/mpbind)
+    side.npy            # optional scientific readout channel (rna/ncrna, protein-seq/mpbind)
 ```
 
 | Modality / task | Sample path & HF config | Upstream dataset | Representation (`nodes.npy` / extra) |
 | --- | --- | --- | --- |
+| DNA (`dna/splice`) | `samples/dna/splice` (`splice`) | MAGICS-LAB DNABERT-2 GUE (`splice/reconstructed`) | `[2, 3]` DNABERT-2 splice readout |
+| RNA (`rna/ncrna`) | `samples/rna/ncrna` (`ncrna`) | BEACON (`NoncodingRNAFamily`) | `[238, 640]` RNA-FM states + `side.npy` (`[2, 13]`) |
 | EEG (`eeg/neu06`) | `samples/eeg/neu06` (`neu06`) | PhysioNet Sleep-EDF (`sleep-cassette`) | `[68, 512]` REVE-Base patch states |
 | Crystal (`cif/jarvis`) | `samples/cif/jarvis` (`jarvis`) | JARVIS-DFT (`jdft-3d-20221212`) | `[22, 64]` CHGNet 0.3.0 atom states |
 | ECG (`ecg/phu01`) | `samples/ecg/phu01` (`phu01`) | PTB-XL (`1.0.3`) | `[720, 768]` ST-MEM patch states |
@@ -78,7 +80,7 @@ hf download internlm/Sage-SciPerception-Training --repo-type dataset \
   --include "samples/eeg/neu06/*" --local-dir "$WORK/training-samples"
 ```
 
-Replace `$DATA` with any of the seven published sample directories above (matching `--include` and `$PROJECTOR`), or point it at your own export to train on your own data.
+Replace `$DATA` with any of the nine published sample directories above (matching `--include` and `$PROJECTOR`), or point it at your own export to train on your own data.
 
 ## Preflight
 
