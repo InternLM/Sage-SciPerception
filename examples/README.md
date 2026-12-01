@@ -10,18 +10,16 @@ This directory contains runnable client examples for serving and evaluating `Sag
 
 ## Prerequisites
 
-Install the client packages and runtime dependencies from the repository root:
+Install `scipkit` with runtime dependencies (`pip install "scipkit[infer]"` or `pip install -e ".[infer]"` from the repository root):
 
 ```bash
-python -m pip install -r requirements.txt
-python -m pip install transformers numpy
-python -m pip install ./evalkit ./trainkit
+pip install "scipkit[infer]"   # or from a local checkout: pip install -e ".[infer]"
 ```
 
 Download any projector checkpoint (for example `spectra/qm9s`) and a matching `GLM-5.3-Flash-BF16` snapshot:
 
 ```bash
-python load_projector.py glm-5.3-flash/spectra/qm9s --local-dir ./checkpoints
+scip download glm-5.3-flash/spectra/qm9s --local-dir ./checkpoints
 ```
 
 Start a matching vLLM server with `--enable-prompt-embeds`:

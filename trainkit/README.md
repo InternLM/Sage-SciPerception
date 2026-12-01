@@ -50,10 +50,10 @@ git clone https://github.com/InternLM/xtuner.git "$XTUNER"
 git -C "$XTUNER" checkout 79b9615c53e1b23e11d4dc37fd7eb66bbcefb3df
 ```
 
-Install XTuner's own training dependencies into the environment you run from, following [its installation guide](https://github.com/InternLM/xtuner/blob/79b9615c53e1b23e11d4dc37fd7eb66bbcefb3df/docs/en/get_started/installation.md) at the same commit. The recipe trains a frozen MoE base with tilewise FP8, so that guide's *Install GroupedGEMM* and *Install AdaptiveGEMM* steps both apply, as does its flash-attn recommendation. Then add this repository's packages:
+Install XTuner's own training dependencies into the environment you run from, following [its installation guide](https://github.com/InternLM/xtuner/blob/79b9615c53e1b23e11d4dc37fd7eb66bbcefb3df/docs/en/get_started/installation.md) at the same commit. The recipe trains a frozen MoE base with tilewise FP8, so that guide's *Install GroupedGEMM* and *Install AdaptiveGEMM* steps both apply, as does its flash-attn recommendation. Then install `scipkit`:
 
 ```bash
-python -m pip install ./evalkit ./trainkit
+pip install scipkit   # or from a local checkout: python -m pip install ./evalkit ./trainkit
 ```
 
 CPU-only tests need neither XTuner nor GPUs:
