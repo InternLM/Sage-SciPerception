@@ -3,6 +3,7 @@
 <p align="center">Standardize how crystals, spectra, biological sequences, and biosignals connect to language models through modular projectors, unified data contracts, and reproducible evaluation.</p>
 
 <p align="center">
+  <a href="https://pypi.org/project/scipkit/"><img src="https://img.shields.io/pypi/v/scipkit?style=flat&amp;labelColor=4B5563&amp;color=00866F" alt="PyPI scipkit"></a>
   <a href="https://internlm.github.io/Sage-SciPerception/modalities/"><img src="https://img.shields.io/badge/Modalities-8%20(9%20tasks)-00866F?style=flat&amp;labelColor=4B5563" alt="8 Modalities"></a>
   <a href="https://internlm.github.io/Sage-SciPerception/"><img src="https://img.shields.io/badge/Docs-Website-00866F?style=flat&amp;labelColor=4B5563" alt="Documentation"></a>
   <a href="https://huggingface.co/internlm/Sage-SciPerception"><img src="https://img.shields.io/badge/%F0%9F%A4%97-Weights-00866F?style=flat&amp;labelColor=4B5563" alt="Hugging Face Weights"></a>
@@ -37,7 +38,7 @@ Sage-SciPerception standardizes the four orthogonal seams between scientific rep
 
 ## News
 
-- **2026-12**: Added unified **`scipkit`** packaging (`scip` CLI), generalized **`ProjectorSession`** for non-GLM backbones, unified 9-modality client [`examples/vllm_projector.py`](examples/vllm_projector.py), and the [Modalities showcase](https://internlm.github.io/Sage-SciPerception/modalities/).
+- **2026-12 (`v0.2.0`)**: Published **`scipkit`** (`pip install scipkit`, unified `scip` CLI), generalized **`ProjectorSession`** for non-GLM backbones, unified 9-modality client [`examples/vllm_projector.py`](examples/vllm_projector.py), and the [Modalities showcase](https://internlm.github.io/Sage-SciPerception/modalities/).
 - **2026-11**: Published all 9 `EvalKit` benchmark datasets, `TrainKit` recipes, and 2-row training slices on [Hugging Face Datasets](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training).
 
 ## Examples
@@ -71,12 +72,10 @@ Sage-SciPerception standardizes the four orthogonal seams between scientific rep
 
 ## Quick start
 
-Install `scipkit` from source (PyPI distribution coming soon), check your environment, and verify a released projector on CPU:
+Install `scipkit` (`pip install scipkit` or `pip install -e ".[infer]"` from source), check your environment, and verify a released projector on CPU:
 
 ```bash
-git clone https://github.com/InternLM/Sage-SciPerception.git
-cd Sage-SciPerception
-pip install -e ".[infer]"   # or CPU-only scoring/inspection: pip install -e .
+pip install "scipkit[infer]"   # or CPU-only scoring/inspection: pip install scipkit
 
 scip doctor
 scip list
@@ -151,7 +150,7 @@ If you use Sage-SciPerception (`scipkit`) in your work, please cite:
 @misc{sage_sciperception,
   author       = {{InternLM}},
   title        = {{Sage-SciPerception}},
-  version      = {0.1.0},
+  version      = {0.2.0},
   note         = {GitHub repository},
   year         = {2026},
   url          = {https://github.com/InternLM/Sage-SciPerception}

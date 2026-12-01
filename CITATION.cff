@@ -6,8 +6,8 @@ title: Sage-SciPerception
 license: Apache-2.0
 authors:
 - name: InternLM
-version: 0.1.0
-date-released: '2026-11-06'
+version: 0.2.0
+date-released: '2026-12-01'
 url: https://github.com/InternLM/Sage-SciPerception
 repository-code: https://github.com/InternLM/Sage-SciPerception
 abstract: Scientific perception for language models through task-specific projectors.

@@ -3,6 +3,7 @@
 <p align="center">标准化科学表征、轻量投影模块、语言底座注入与可复现评测，将晶体、谱图、生物序列与生理信号接入语言模型。</p>
 
 <p align="center">
+  <a href="https://pypi.org/project/scipkit/"><img src="https://img.shields.io/pypi/v/scipkit?style=flat&amp;labelColor=4B5563&amp;color=00866F" alt="PyPI scipkit"></a>
   <a href="https://internlm.github.io/Sage-SciPerception/zh/modalities/"><img src="https://img.shields.io/badge/%E6%A8%A1%E6%80%81-8%20%E7%B1%BB%20(9%20%E4%BB%BB%E5%8A%A1)-00866F?style=flat&amp;labelColor=4B5563" alt="支持模态"></a>
   <a href="https://internlm.github.io/Sage-SciPerception/zh/"><img src="https://img.shields.io/badge/%E6%96%87%E6%A1%A3-%E5%AE%98%E7%BD%91-00866F?style=flat&amp;labelColor=4B5563" alt="文档站"></a>
   <a href="https://huggingface.co/internlm/Sage-SciPerception"><img src="https://img.shields.io/badge/%F0%9F%A4%97-%E6%A8%A1%E5%9E%8B%E6%9D%83%E9%87%8D-00866F?style=flat&amp;labelColor=4B5563" alt="Hugging Face 权重"></a>
@@ -37,7 +38,7 @@
 
 ## 最新动态
 
-- **2026-12**：发布统一 **`scipkit`** 打包方案（`scip` 命令入口）、泛化支持非 GLM 底座的 **`ProjectorSession`**、全九模态通用示例 [`examples/vllm_projector.py`](examples/vllm_projector.py) 与官网[支持模态总览](https://internlm.github.io/Sage-SciPerception/zh/modalities/)。
+- **2026-12（`v0.2.0`）**：发布 PyPI 包 **`scipkit`**（`pip install scipkit`、统一 `scip` 命令入口）、泛化支持非 GLM 底座的 **`ProjectorSession`**、全九模态通用示例 [`examples/vllm_projector.py`](examples/vllm_projector.py) 与官网[支持模态总览](https://internlm.github.io/Sage-SciPerception/zh/modalities/)。
 - **2026-11**：公开全部 9 项 `EvalKit` 基准评测、统一 `TrainKit` 配方及 [Hugging Face 训练样例切片](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)。
 
 ## 示例展示
@@ -71,12 +72,10 @@
 
 ## 快速开始
 
-从源码安装 `scipkit`（PyPI 即将上线），检查本地环境并下载验证任务权重：
+通过 PyPI 安装 `scipkit`（或从源码执行 `pip install -e ".[infer]"`），检查本地环境并下载验证任务权重：
 
 ```bash
-git clone https://github.com/InternLM/Sage-SciPerception.git
-cd Sage-SciPerception
-pip install -e ".[infer]"   # 若仅做 CPU 评分与排查：pip install -e .
+pip install "scipkit[infer]"   # 若仅做 CPU 评分与排查：pip install scipkit
 
 scip doctor
 scip list
@@ -151,7 +150,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 @misc{sage_sciperception,
   author       = {{InternLM}},
   title        = {{Sage-SciPerception}},
-  version      = {0.1.0},
+  version      = {0.2.0},
   note         = {GitHub repository},
   year         = {2026},
   url          = {https://github.com/InternLM/Sage-SciPerception}
