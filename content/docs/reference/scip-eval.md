@@ -10,12 +10,16 @@ icon: fa-solid fa-terminal
 
 ## Global usage {#usage}
 
+Install via `pip install scipkit` (providing both `scip` and `scip-eval`), or run directly from a repository checkout:
+
 ```bash
-uv run --project evalkit scip-eval --version
-uv run --project evalkit scip-eval score --task <TASK> --references <PATH> --responses <PATH> [--out-dir <PATH>] [--only-responded] [--workers <N>]
+scip --version
+scip list --json
+scip doctor --json
+scip eval score --task <TASK> --references <PATH> --responses <PATH> [--out-dir <PATH>] [--only-responded] [--workers <N>] [--format {json,markdown}]
 ```
 
-`--dataset` is accepted as an alias for `--task`. The current package version is `0.1.0`.
+`scip-eval` (or `scip eval`) exposes `list`, `doctor`, and `score`, and accepts `--dataset` as an alias for `--task`. The current `scipkit` version is `0.2.1`.
 
 ## `scip-eval score` options {#score}
 
@@ -27,6 +31,7 @@ uv run --project evalkit scip-eval score --task <TASK> --references <PATH> --res
 | `--out-dir` | No | Directory where `summary.json` and `scores.jsonl` are written. |
 | `--only-responded` | No | Score only frozen IDs that appear in `--responses`, marking `scope` as a subset. By default all frozen IDs are scored, with absent IDs treated as empty content. |
 | `--workers` | No | Worker processes for datasets with parallel metrics such as `qm9s-allspectra` (default: `1`). |
+| `--format` | No | Stdout output format: `json` (default) or `markdown` summary table. |
 
 Most datasets require only the Python 3.12 standard library on CPU; optional runtime extras apply to `atom3d-psr` (`scipy`, with `lmdb` only for raw LMDB input extraction) and `qm9s-allspectra` (`rdkit`, `myopic-mces`, `pulp`). The command prints `summary.json` to stdout.
 

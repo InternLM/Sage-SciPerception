@@ -15,20 +15,19 @@ icon: fa-solid fa-rocket
 ## 下载 projector {#download}
 
 ```bash
-git clone https://github.com/InternLM/Sage-SciPerception.git
-cd Sage-SciPerception
-python -m pip install -r requirements.txt
-python load_projector.py glm-5.3-flash/cif/jarvis --local-dir ./checkpoints
+pip install "scipkit[infer]"   # 若仅做 CPU 评分与下载：pip install scipkit
+scip doctor
+scip download glm-5.3-flash/cif/jarvis --local-dir ./checkpoints
 ```
 
-所选 checkpoint、任务配置与仓库索引会保存到 `checkpoints/`。
+所选 checkpoint、任务配置与仓库索引会保存到 `checkpoints/`。若从源码仓库本地安装，请在仓库根目录执行 `pip install -e ".[infer]"`。
 
 > [!TIP] 更换任务或语言模型版本
-> 使用 [HF 组件索引](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/README.md)中的对应 ID。[下载工具](https://github.com/InternLM/Sage-SciPerception/blob/main/load_projector.py)也提供 `download_projector(...)`，可在 Python 中调用。
+> 可通过 `scip list` 查看已注册任务，或在 [HF 组件索引](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/README.md)查阅全部检查点 ID。Python 中也可直接调用 `load_projector.download_projector(...)`。
 
 ## 在 CPU 上检查加载 {#verify}
 
-在仓库目录运行以下代码：
+在包含 `./checkpoints` 的目录运行以下代码：
 
 ```python
 from load_projector import load_projector

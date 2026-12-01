@@ -10,12 +10,16 @@ icon: fa-solid fa-terminal
 
 ## 基本用法 {#usage}
 
+通过 `pip install scipkit`（同时提供 `scip` 与 `scip-eval`）安装，或在源码目录直接运行：
+
 ```bash
-uv run --project evalkit scip-eval --version
-uv run --project evalkit scip-eval score --task <TASK> --references <PATH> --responses <PATH> [--out-dir <PATH>] [--only-responded] [--workers <N>]
+scip --version
+scip list --json
+scip doctor --json
+scip eval score --task <TASK> --references <PATH> --responses <PATH> [--out-dir <PATH>] [--only-responded] [--workers <N>] [--format {json,markdown}]
 ```
 
-`--dataset` 可作为 `--task` 的别名使用。当前包版本为 `0.1.0`。
+`scip-eval`（及 `scip eval`）提供 `list`、`doctor` 与 `score` 子命令，并支持以 `--dataset` 作为 `--task` 别名。当前 `scipkit` 版本为 `0.2.1`。
 
 ## `scip-eval score` 参数 {#score}
 
@@ -27,6 +31,7 @@ uv run --project evalkit scip-eval score --task <TASK> --references <PATH> --res
 | `--out-dir` | 否 | 输出目录；指定后写入 `summary.json` 与 `scores.jsonl`。 |
 | `--only-responded` | 否 | 仅对 `--responses` 中出现的冻结 ID 计分，并将 `scope` 标记为子集。默认对全部冻结 ID 计分，缺失 ID 按空内容处理。 |
 | `--workers` | 否 | 并行指标数据集（如 `qm9s-allspectra`）的工作进程数（默认：`1`）。 |
+| `--format` | 否 | 标准输出格式：`json`（默认）或 `markdown` 汇总表。 |
 
 大多数数据集在 CPU 上仅依赖 Python 3.12 标准库；可选运行时依赖适用于 `atom3d-psr`（`scipy`，仅原始 LMDB 输入提取需 `lmdb`）与 `qm9s-allspectra`（`rdkit`、`myopic-mces`、`pulp`）。命令执行后会在标准输出打印 `summary.json` 的内容。
 

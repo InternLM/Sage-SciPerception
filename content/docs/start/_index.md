@@ -15,20 +15,19 @@ This first step needs no language-model download or GPU.
 ## Download a projector {#download}
 
 ```bash
-git clone https://github.com/InternLM/Sage-SciPerception.git
-cd Sage-SciPerception
-python -m pip install -r requirements.txt
-python load_projector.py glm-5.3-flash/cif/jarvis --local-dir ./checkpoints
+pip install "scipkit[infer]"   # or CPU-only scoring/download: pip install scipkit
+scip doctor
+scip download glm-5.3-flash/cif/jarvis --local-dir ./checkpoints
 ```
 
-The selected checkpoint, task configuration, and repository index are saved under `checkpoints/`.
+The selected checkpoint, task configuration, and repository index are saved under `checkpoints/`. If you are working from a local git checkout instead of PyPI, run `pip install -e ".[infer]"` inside the repository root.
 
 > [!TIP] Another task or language-model version
-> Use its ID from the [HF component index](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/README.md). The [download tool](https://github.com/InternLM/Sage-SciPerception/blob/main/load_projector.py) also exposes `download_projector(...)` for Python workflows.
+> List registered tasks with `scip list`, or browse all checkpoint IDs in the [HF component index](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/README.md). `load_projector.download_projector(...)` is also exposed for Python workflows.
 
 ## Verify on CPU {#verify}
 
-Run this from the repository directory:
+Run this from the directory containing `./checkpoints`:
 
 ```python
 from load_projector import load_projector

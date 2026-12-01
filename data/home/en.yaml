@@ -16,11 +16,10 @@ quickstart:
   title: Verify a projector on CPU
   lang: bash
   code: |
-    git clone https://github.com/InternLM/Sage-SciPerception.git
-    cd Sage-SciPerception
-    python -m pip install -r requirements.txt
-    python load_projector.py glm-5.3-flash/cif/jarvis --local-dir ./checkpoints
-  note: No language-model download or GPU required. [Check the loaded projector](docs/start/#verify).
+    pip install "scipkit[infer]"
+    scip doctor
+    scip download glm-5.3-flash/cif/jarvis --local-dir ./checkpoints
+  note: No language-model download or GPU required (or install `scipkit` alone for CPU scoring). [Check the loaded projector](docs/start/#verify).
 
 examples:
   title: Examples

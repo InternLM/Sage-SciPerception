@@ -22,11 +22,9 @@ The [`examples/`](https://github.com/InternLM/Sage-SciPerception/tree/main/examp
 From the repository root, install the client requirements alongside `evalkit` and `trainkit`, download any task projector, and start a matching vLLM server with `--enable-prompt-embeds` as shown in the [vLLM serving chapter](/book/03-vllm-serving/):
 
 ```bash
-python -m pip install -r requirements.txt
-python -m pip install transformers numpy
-python -m pip install ./evalkit ./trainkit
+pip install "scipkit[infer]"   # or from a local checkout: pip install -e ".[infer]"
 
-python load_projector.py glm-5.3-flash/spectra/qm9s --local-dir ./checkpoints
+scip download glm-5.3-flash/spectra/qm9s --local-dir ./checkpoints
 ```
 
 ## Run directly from public training samples (`--sample-dir`) {#sample-dir}

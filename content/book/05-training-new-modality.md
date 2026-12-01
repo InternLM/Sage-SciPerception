@@ -30,13 +30,13 @@ WORK=./training-work
 DATA=$WORK/training-samples/samples/eeg/neu06
 COMPONENT=./checkpoints/projectors/glm-5.3-flash/eeg/neu06
 
-python -m pip install ./evalkit ./trainkit
+pip install scipkit   # or from a local checkout: pip install -e .
 hf download internlm/Sage-SciPerception-Training --repo-type dataset \
   --include "samples/eeg/neu06/*" --local-dir "$WORK/training-samples"
-python load_projector.py glm-5.3-flash/eeg/neu06 \
+scip download glm-5.3-flash/eeg/neu06 \
   --revision 7c228fc03394027fed19bda1ff26388394b0031a --local-dir ./checkpoints
 
-PYTHONPATH="$XTUNER" scip-train preflight \
+PYTHONPATH="$XTUNER" scip train preflight \
   --manifest "$DATA/dataset.json" --model "$GLM" \
   --projector-config "$COMPONENT/config.json" --work-dir "$WORK/preflight" \
   --pack-max-length 2048 --global-batch-size 2 \

@@ -15,15 +15,13 @@ icon: fa-solid fa-terminal
 ## 从固定快照下载 {#download}
 
 ```bash
-git clone https://github.com/InternLM/Sage-SciPerception.git
-cd Sage-SciPerception
-python -m pip install -r requirements.txt
-python load_projector.py glm-5.3-flash/cif/jarvis \
+pip install "scipkit[infer]"
+scip download glm-5.3-flash/cif/jarvis \
   --revision 7c228fc03394027fed19bda1ff26388394b0031a \
   --local-dir ./checkpoints
 ```
 
-`load_projector.py` 先在 Hugging Face 仓库索引中查找组件 ID，再从同一快照下载组件配置和权重。指定 `--local-dir` 后，命令还会将索引复制到 `./checkpoints`，并输出本地组件目录。[查看固定快照](https://huggingface.co/internlm/Sage-SciPerception/tree/7c228fc03394027fed19bda1ff26388394b0031a)。
+`scip download` 先在 Hugging Face 仓库索引中查找组件 ID，再从同一快照下载组件配置和权重（在源码目录下亦可运行 `python load_projector.py ...`）。指定 `--local-dir` 后，命令还会将索引复制到 `./checkpoints`，并输出本地组件目录。[查看固定快照](https://huggingface.co/internlm/Sage-SciPerception/tree/7c228fc03394027fed19bda1ff26388394b0031a)。
 
 ## 加载并运行投影模块 {#forward}
 

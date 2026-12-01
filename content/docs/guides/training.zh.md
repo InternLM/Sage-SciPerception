@@ -62,7 +62,7 @@ git -C "$XTUNER" checkout 79b9615c53e1b23e11d4dc37fd7eb66bbcefb3df
 按同一 commit 的[安装指南](https://github.com/InternLM/xtuner/blob/79b9615c53e1b23e11d4dc37fd7eb66bbcefb3df/docs/en/get_started/installation.md)安装 XTuner 自身的训练依赖。配方以 tilewise FP8 训练冻结的 MoE 底座，因此该指南中的 *Install GroupedGEMM* 与 *Install AdaptiveGEMM* 两步都适用，其 flash-attn 建议同样适用。然后安装本仓库的包：
 
 ```bash
-python -m pip install ./evalkit ./trainkit
+pip install scipkit   # 或从源码目录安装：python -m pip install ./evalkit ./trainkit
 ```
 
 纯 CPU 测试既不需要 XTuner 也不需要 GPU：

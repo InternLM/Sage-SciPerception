@@ -15,15 +15,13 @@ Use the public JARVIS formation-energy checkpoint for a small test of the downlo
 ## Download from the pinned snapshot {#download}
 
 ```bash
-git clone https://github.com/InternLM/Sage-SciPerception.git
-cd Sage-SciPerception
-python -m pip install -r requirements.txt
-python load_projector.py glm-5.3-flash/cif/jarvis \
+pip install "scipkit[infer]"
+scip download glm-5.3-flash/cif/jarvis \
   --revision 7c228fc03394027fed19bda1ff26388394b0031a \
   --local-dir ./checkpoints
 ```
 
-`load_projector.py` resolves the ID in the Hugging Face repository index, then downloads the component configuration and weights from the same snapshot. With `--local-dir`, the command also copies the index into `./checkpoints` and prints the local component directory. [Browse the pinned snapshot](https://huggingface.co/internlm/Sage-SciPerception/tree/7c228fc03394027fed19bda1ff26388394b0031a).
+`scip download` resolves the ID in the Hugging Face repository index, then downloads the component configuration and weights from the same snapshot (or run `python load_projector.py ...` from a local checkout). With `--local-dir`, the command also copies the index into `./checkpoints` and prints the local component directory. [Browse the pinned snapshot](https://huggingface.co/internlm/Sage-SciPerception/tree/7c228fc03394027fed19bda1ff26388394b0031a).
 
 ## Load and exercise the module {#forward}
 

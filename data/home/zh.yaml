@@ -16,11 +16,10 @@ quickstart:
   title: 在 CPU 上验证投影模块加载
   lang: bash
   code: |
-    git clone https://github.com/InternLM/Sage-SciPerception.git
-    cd Sage-SciPerception
-    python -m pip install -r requirements.txt
-    python load_projector.py glm-5.3-flash/cif/jarvis --local-dir ./checkpoints
-  note: 无需下载语言模型或 GPU。[查看加载校验步骤](docs/start/#verify)。
+    pip install "scipkit[infer]"
+    scip doctor
+    scip download glm-5.3-flash/cif/jarvis --local-dir ./checkpoints
+  note: 无需下载语言模型或 GPU（纯 CPU 评测可直接 `pip install scipkit`）。[查看加载校验步骤](docs/start/#verify)。
 
 examples:
   title: 示例展示

@@ -22,11 +22,9 @@ icon: fa-solid fa-layer-group
 在公开仓库根目录安装客户端依赖、`evalkit` 与 `trainkit`，下载任意任务检查点，并按[部署章节](/book/03-vllm-serving/)启动启用 `--enable-prompt-embeds` 的 vLLM 服务：
 
 ```bash
-python -m pip install -r requirements.txt
-python -m pip install transformers numpy
-python -m pip install ./evalkit ./trainkit
+pip install "scipkit[infer]"   # 或在源码根目录：pip install -e ".[infer]"
 
-python load_projector.py glm-5.3-flash/spectra/qm9s --local-dir ./checkpoints
+scip download glm-5.3-flash/spectra/qm9s --local-dir ./checkpoints
 ```
 
 ## 直接消费公开训练样例（`--sample-dir`） {#sample-dir}
