@@ -13,6 +13,6 @@ cascade:
   sidebar_enabled: true
 ---
 
-Sage-SciPerception projects spectral patches, crystal graphs, diffraction profiles, biological sequences, and physiological recordings into a language model's embedding space. Click any modality card below for its **overview**, **common datasets**, and **Sage-SciPerception capabilities and benchmark results**.
+Sage-SciPerception projects spectral patches, crystal graphs, diffraction profiles, biological sequences, and physiological recordings into a language model's embedding space. Click any supported modality card for its **overview**, **common datasets**, and **Sage-SciPerception benchmark results**; click a dashed **Wanted** card to claim a frontier modality on GitHub Issues.
 
 {{< modality-gallery >}}

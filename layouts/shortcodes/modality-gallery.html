@@ -15,8 +15,11 @@
   <div class="scip-modality-grid">
     {{- range $item := $data.modalities -}}
     {{- $copy := index $item $lang -}}
-    {{- $href := (printf "modalities/%s/" $item.slug) | relLangURL -}}
-    <a class="scip-modality-card" href="{{ $href }}" data-domain="{{ $item.domain }}">
+    {{- $isWanted := eq $item.status "wanted" -}}
+    {{- $href := cond $isWanted $item.issue_url ((printf "modalities/%s/" $item.slug) | relLangURL) -}}
+    <a class="scip-modality-card{{ if $isWanted }} is-wanted{{ end }}"
+       href="{{ $href }}"{{ if $isWanted }} target="_blank" rel="noopener noreferrer"{{ end }}
+       data-domain="{{ $item.domain }}" data-status="{{ $item.status }}">
       <div class="scip-modality-card__art scip-modality-card__art--{{ $item.domain }}" aria-hidden="true">
         {{- if eq $item.slug "spectra" -}}
         <svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -28,30 +31,20 @@
           <polygon points="34,32 60,14 86,32 60,50" opacity="0.65"/>
           <line x1="60" y1="14" x2="60" y2="50" opacity="0.4"/>
           <line x1="34" y1="32" x2="86" y2="32" opacity="0.4"/>
-          <line x1="20" y1="32" x2="34" y2="32" opacity="0.45"/>
-          <line x1="86" y1="32" x2="100" y2="32" opacity="0.45"/>
-          <circle cx="60" cy="14" r="3.8" fill="currentColor"/>
-          <circle cx="60" cy="50" r="3.8" fill="currentColor"/>
-          <circle cx="34" cy="32" r="3.8" fill="currentColor"/>
-          <circle cx="86" cy="32" r="3.8" fill="currentColor"/>
+          <circle cx="60" cy="14" r="3.8" fill="currentColor"/><circle cx="60" cy="50" r="3.8" fill="currentColor"/>
+          <circle cx="34" cy="32" r="3.8" fill="currentColor"/><circle cx="86" cy="32" r="3.8" fill="currentColor"/>
           <circle cx="60" cy="32" r="4.5" fill="currentColor" opacity="0.75"/>
-          <circle cx="20" cy="32" r="2.4" fill="currentColor" opacity="0.55"/>
-          <circle cx="100" cy="32" r="2.4" fill="currentColor" opacity="0.55"/>
         </svg>
         {{- else if eq $item.slug "xrd" -}}
         <svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
           <line x1="12" y1="52" x2="108" y2="52" opacity="0.45"/>
-          <line x1="22" y1="52" x2="22" y2="26"/>
-          <line x1="32" y1="52" x2="32" y2="41"/>
-          <line x1="42" y1="52" x2="42" y2="12"/>
-          <line x1="53" y1="52" x2="53" y2="34"/>
-          <line x1="64" y1="52" x2="64" y2="20"/>
-          <line x1="75" y1="52" x2="75" y2="44"/>
-          <line x1="86" y1="52" x2="86" y2="30"/>
-          <line x1="97" y1="52" x2="97" y2="40"/>
+          <line x1="22" y1="52" x2="22" y2="26"/><line x1="32" y1="52" x2="32" y2="41"/>
+          <line x1="42" y1="52" x2="42" y2="12"/><line x1="53" y1="52" x2="53" y2="34"/>
+          <line x1="64" y1="52" x2="64" y2="20"/><line x1="75" y1="52" x2="75" y2="44"/>
+          <line x1="86" y1="52" x2="86" y2="30"/><line x1="97" y1="52" x2="97" y2="40"/>
         </svg>
         {{- else if eq $item.slug "protein" -}}
-        <svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
           <path d="M16 34 C22 14, 28 50, 34 30 C40 12, 46 50, 52 30 C56 18, 62 24, 68 34"/>
           <line x1="74" y1="22" x2="102" y2="22" stroke-width="3.2" opacity="0.7"/>
           <line x1="74" y1="32" x2="98" y2="32" stroke-width="3.2" opacity="0.7"/>
@@ -61,19 +54,15 @@
         <svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
           <path d="M18 20 C32 20, 36 44, 50 44 C64 44, 68 20, 82 20 C96 20, 98 44, 104 44"/>
           <path d="M18 44 C32 44, 36 20, 50 20 C64 20, 68 44, 82 44 C96 44, 98 20, 104 20"/>
-          <line x1="26" y1="22" x2="26" y2="42" opacity="0.5"/>
-          <line x1="42" y1="24" x2="42" y2="40" opacity="0.5"/>
-          <line x1="58" y1="24" x2="58" y2="40" opacity="0.5"/>
-          <line x1="74" y1="22" x2="74" y2="42" opacity="0.5"/>
+          <line x1="26" y1="22" x2="26" y2="42" opacity="0.5"/><line x1="42" y1="24" x2="42" y2="40" opacity="0.5"/>
+          <line x1="58" y1="24" x2="58" y2="40" opacity="0.5"/><line x1="74" y1="22" x2="74" y2="42" opacity="0.5"/>
           <line x1="90" y1="22" x2="90" y2="42" opacity="0.5"/>
         </svg>
         {{- else if eq $item.slug "rna" -}}
         <svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
           <path d="M52 54 V28 C52 14, 68 14, 68 28 V54"/>
-          <line x1="52" y1="30" x2="68" y2="30" opacity="0.55"/>
-          <line x1="52" y1="37" x2="68" y2="37" opacity="0.55"/>
-          <line x1="52" y1="44" x2="68" y2="44" opacity="0.55"/>
-          <line x1="52" y1="51" x2="68" y2="51" opacity="0.55"/>
+          <line x1="52" y1="30" x2="68" y2="30" opacity="0.55"/><line x1="52" y1="37" x2="68" y2="37" opacity="0.55"/>
+          <line x1="52" y1="44" x2="68" y2="44" opacity="0.55"/><line x1="52" y1="51" x2="68" y2="51" opacity="0.55"/>
           <circle cx="60" cy="14" r="2.2" fill="currentColor" opacity="0.65"/>
         </svg>
         {{- else if eq $item.slug "ecg" -}}
@@ -86,10 +75,60 @@
           <path d="M16 32 Q23 26 30 32 T44 32 T58 32 T72 32 T86 32 T106 32" opacity="0.8"/>
           <path d="M16 46 Q25 39 34 46 T52 46 T70 46 T88 46 T106 46" opacity="0.65"/>
         </svg>
+        {{- else if eq $item.slug "molecule" -}}
+        <svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polygon points="60,16 74,24 74,40 60,48 46,40 46,24" opacity="0.7"/>
+          <line x1="74" y1="24" x2="88" y2="16"/><line x1="46" y1="40" x2="32" y2="48"/>
+          <circle cx="60" cy="16" r="3" fill="currentColor"/><circle cx="74" cy="24" r="3" fill="currentColor"/>
+          <circle cx="46" cy="40" r="3" fill="currentColor"/><circle cx="88" cy="16" r="2.6" fill="currentColor" opacity="0.7"/>
+          <circle cx="32" cy="48" r="2.6" fill="currentColor" opacity="0.7"/>
+        </svg>
+        {{- else if eq $item.slug "nmr" -}}
+        <svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <line x1="12" y1="52" x2="108" y2="52" opacity="0.45"/>
+          <path d="M24 52 V34 M28 52 V30 M46 52 V14 M49 52 V18 M52 52 V16 M74 52 V24 M78 52 V24 M92 52 V38"/>
+        </svg>
+        {{- else if eq $item.slug "ms" -}}
+        <svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <line x1="14" y1="52" x2="106" y2="52" opacity="0.45"/>
+          <line x1="28" y1="52" x2="28" y2="38"/><line x1="42" y1="52" x2="42" y2="24"/>
+          <line x1="56" y1="52" x2="56" y2="12"/><line x1="72" y1="52" x2="72" y2="31"/>
+          <line x1="88" y1="52" x2="88" y2="41"/><circle cx="56" cy="12" r="2.4" fill="currentColor"/>
+        </svg>
+        {{- else if eq $item.slug "singlecell" -}}
+        <svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="1.4">
+          <circle cx="36" cy="24" r="2.4" fill="currentColor" opacity="0.7"/><circle cx="44" cy="20" r="2" fill="currentColor" opacity="0.5"/>
+          <circle cx="40" cy="30" r="2.2" fill="currentColor" opacity="0.6"/><circle cx="76" cy="28" r="2.4" fill="currentColor" opacity="0.7"/>
+          <circle cx="84" cy="24" r="2" fill="currentColor" opacity="0.5"/><circle cx="80" cy="36" r="2.2" fill="currentColor" opacity="0.6"/>
+          <circle cx="58" cy="46" r="2.4" fill="currentColor" opacity="0.7"/><circle cx="66" cy="44" r="2" fill="currentColor" opacity="0.5"/>
+        </svg>
+        {{- else if eq $item.slug "microscopy" -}}
+        <svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="1.4">
+          <ellipse cx="44" cy="34" rx="14" ry="10" opacity="0.65"/><circle cx="44" cy="34" r="3.5" fill="currentColor" opacity="0.6"/>
+          <ellipse cx="76" cy="28" rx="12" ry="9" opacity="0.65"/><circle cx="76" cy="28" r="3" fill="currentColor" opacity="0.6"/>
+          <ellipse cx="66" cy="46" rx="10" ry="7" opacity="0.5"/><circle cx="66" cy="46" r="2.5" fill="currentColor" opacity="0.5"/>
+        </svg>
+        {{- else if eq $item.slug "astronomy" -}}
+        <svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <circle cx="32" cy="18" r="1.5" fill="currentColor" opacity="0.5"/><circle cx="78" cy="16" r="1.8" fill="currentColor" opacity="0.6"/>
+          <circle cx="94" cy="24" r="1.4" fill="currentColor" opacity="0.5"/>
+          <path d="M16 42 H36 L40 50 L46 50 L50 42 H70 L74 49 L79 49 L83 42 H104"/>
+        </svg>
+        {{- else if eq $item.slug "weather" -}}
+        <svg viewBox="0 0 120 64" fill="none" stroke="currentColor" stroke-width="1.4">
+          <circle cx="60" cy="32" r="20" opacity="0.65"/>
+          <ellipse cx="60" cy="32" rx="20" ry="8" opacity="0.45"/>
+          <ellipse cx="60" cy="32" rx="9" ry="20" opacity="0.45"/>
+        </svg>
         {{- end -}}
       </div>
       <div class="scip-modality-card__body">
-        <h3 class="scip-modality-card__title">{{ $copy.title }}</h3>
+        <div class="scip-modality-card__head">
+          <h3 class="scip-modality-card__title">{{ $copy.title }}</h3>
+          {{- if $isWanted -}}
+          <span class="scip-modality-badge">{{ if eq $lang "zh" }}社区征集{{ else }}Wanted{{ end }}</span>
+          {{- end -}}
+        </div>
         <p class="scip-modality-card__subtitle">{{ $copy.subtitle }}</p>
         <div class="scip-modality-card__tags">
           <span class="scip-modality-tag scip-modality-tag--{{ $item.domain }}">{{ $copy.domain_label }}</span>
@@ -102,9 +141,9 @@
 
   <p class="scip-modality-caption">
     {{- if eq $lang "zh" -}}
-    8 类科学模态 · 9 项基准任务：化学 · 材料 · 生物 · 医学（点击卡片查看模态介绍、常见数据与 Sage-SciPerception 实测效果）
+    已支持 8 类科学模态（9 项基准）+ 7 项社区共建前沿方向（虚线卡片点击即可在 GitHub Issue 认领共建）
     {{- else -}}
-    8 scientific modalities · 9 benchmark tasks across Chemistry, Materials, Biology, and Medicine (click any card for overview, datasets, and Sage-SciPerception results)
+    8 supported scientific modalities (9 benchmarks) + 7 frontier modalities open for community contribution (click dashed cards to claim on GitHub Issues)
     {{- end -}}
   </p>
 </div>
@@ -123,7 +162,8 @@
         other.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
       cards.forEach(function (card) {
-        var show = filter === 'all' || card.getAttribute('data-domain') === filter;
+        var show = filter === 'all'
+          || (filter === 'wanted' ? card.getAttribute('data-status') === 'wanted' : card.getAttribute('data-domain') === filter);
         card.hidden = !show;
       });
     });

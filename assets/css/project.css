@@ -146,11 +146,40 @@ html[data-bs-theme="dark"] .scip-modality-card__art {
 .scip-modality-card__art--mat { background: #f5ede0; }
 .scip-modality-card__art--bio { background: #ecebf7; }
 .scip-modality-card__art--med { background: #f4e9e3; }
+.scip-modality-card__art--earth { background: #e7eef7; }
 
 html[data-bs-theme="dark"] .scip-modality-card__art--chem { background: rgba(74, 140, 102, 0.18); }
 html[data-bs-theme="dark"] .scip-modality-card__art--mat { background: rgba(186, 132, 58, 0.18); }
 html[data-bs-theme="dark"] .scip-modality-card__art--bio { background: rgba(118, 108, 186, 0.18); }
 html[data-bs-theme="dark"] .scip-modality-card__art--med { background: rgba(176, 104, 82, 0.18); }
+html[data-bs-theme="dark"] .scip-modality-card__art--earth { background: rgba(76, 126, 186, 0.18); }
+
+.scip-modality-card.is-wanted {
+  border-style: dashed;
+  opacity: 0.92;
+}
+
+.scip-modality-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.scip-modality-badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  border: 1px dashed rgba(33, 32, 28, 0.3);
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+html[data-bs-theme="dark"] .scip-modality-badge {
+  border-color: rgba(236, 233, 227, 0.35);
+}
 
 .scip-modality-card__art svg {
   width: 116px;
@@ -199,6 +228,7 @@ html[data-bs-theme="dark"] .scip-modality-card__art--med { background: rgba(176,
 .scip-modality-tag--mat { background: rgba(186, 132, 58, 0.15); color: #6e4a18; }
 .scip-modality-tag--bio { background: rgba(118, 108, 186, 0.14); color: #433a7a; }
 .scip-modality-tag--med { background: rgba(176, 104, 82, 0.14); color: #6f3928; }
+.scip-modality-tag--earth { background: rgba(76, 126, 186, 0.14); color: #274c77; }
 
 html[data-bs-theme="dark"] .scip-modality-tag {
   background: rgba(236, 233, 227, 0.1);
@@ -209,6 +239,7 @@ html[data-bs-theme="dark"] .scip-modality-tag--chem { background: rgba(74, 140, 
 html[data-bs-theme="dark"] .scip-modality-tag--mat { background: rgba(186, 132, 58, 0.24); color: #f0d3a6; }
 html[data-bs-theme="dark"] .scip-modality-tag--bio { background: rgba(118, 108, 186, 0.24); color: #d3cdf7; }
 html[data-bs-theme="dark"] .scip-modality-tag--med { background: rgba(176, 104, 82, 0.24); color: #efc6b9; }
+html[data-bs-theme="dark"] .scip-modality-tag--earth { background: rgba(76, 126, 186, 0.24); color: #bdd6f4; }
 
 .scip-modality-caption {
   margin-top: 1rem;
