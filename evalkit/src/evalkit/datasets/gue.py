@@ -3,7 +3,7 @@
 from collections import Counter
 from collections.abc import Mapping, Sequence
 import csv
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import hashlib
 import json
 import math
@@ -28,6 +28,7 @@ class SpliceReference:
     eval_id: str
     label: int
     question: str
+    sequence: str | None = field(default=None, compare=False, repr=False)
 
 
 def load_splice_csv(path: Path) -> list[SpliceReference]:
@@ -44,7 +45,7 @@ def load_splice_csv(path: Path) -> list[SpliceReference]:
             if label not in ("0", "1", "2"):
                 raise ValueError(f"{path}: splice:{index} label must be 0, 1 or 2")
             wrapped = "\n".join(sequence[start:start + 60] for start in range(0, len(sequence), 60))
-            references.append(SpliceReference(f"splice:{index}", int(label), f"{RAW_QUESTION}\n\n{wrapped}"))
+            references.append(SpliceReference(f"splice:{index}", int(label), f"{RAW_QUESTION}\n\n{wrapped}", sequence))
     return references
 
 
