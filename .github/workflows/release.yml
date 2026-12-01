@@ -34,6 +34,15 @@ jobs:
         run: |
           uv build --out-dir dist
           uv run --no-project --with twine twine check dist/*
+      - name: Validate base wheel (no torch)
+        run: |
+          uv venv --clear --python 3.12 /tmp/scipkit-base-venv
+          uv pip install --python /tmp/scipkit-base-venv/bin/python dist/scipkit-*.whl
+          /tmp/scipkit-base-venv/bin/scip --version
+          /tmp/scipkit-base-venv/bin/scip-eval --version
+          /tmp/scipkit-base-venv/bin/scip-train --version
+          /tmp/scipkit-base-venv/bin/scip doctor --json
+          /tmp/scipkit-base-venv/bin/scip list --json
       - name: Validate built wheel
         shell: bash
         run: |

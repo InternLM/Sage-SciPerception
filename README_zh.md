@@ -38,7 +38,7 @@
 
 ## 最新动态
 
-- **2026-12（`v0.2.0`）**：发布 PyPI 包 **`scipkit`**（`pip install scipkit`、统一 `scip` 命令入口）、泛化支持非 GLM 底座的 **`ProjectorSession`**、全九模态通用示例 [`examples/vllm_projector.py`](examples/vllm_projector.py) 与官网[支持模态总览](https://internlm.github.io/Sage-SciPerception/zh/modalities/)。
+- **2026-12（`v0.2.1`）**：发布 PyPI 包 **`scipkit`**（`pip install scipkit`、统一 `scip` 命令入口）、泛化支持非 GLM 底座的 **`ProjectorSession`**、全九模态通用示例 [`examples/vllm_projector.py`](examples/vllm_projector.py) 与官网[支持模态总览](https://internlm.github.io/Sage-SciPerception/zh/modalities/)。
 - **2026-11**：公开全部 9 项 `EvalKit` 基准评测、统一 `TrainKit` 配方及 [Hugging Face 训练样例切片](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)。
 
 ## 示例展示
@@ -150,7 +150,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 @misc{sage_sciperception,
   author       = {{InternLM}},
   title        = {{Sage-SciPerception}},
-  version      = {0.2.0},
+  version      = {0.2.1},
   note         = {GitHub repository},
   year         = {2026},
   url          = {https://github.com/InternLM/Sage-SciPerception}

@@ -6,7 +6,6 @@ from pathlib import Path
 import sys
 
 from evalkit import cli as eval_cli
-from load_projector import download_projector
 from trainkit import cli as train_cli
 
 
@@ -14,7 +13,7 @@ def _version() -> str:
     try:
         return version("scipkit")
     except PackageNotFoundError:
-        return "0.2.0"
+        return "0.2.1"
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -47,6 +46,8 @@ def main(argv: list[str] | None = None) -> None:
 
     args = _build_parser().parse_args(raw)
     if args.command == "download":
+        from load_projector import download_projector
+
         path = download_projector(
             args.projector_id, repo_id=args.repo_id, revision=args.revision, local_dir=args.local_dir,
         )

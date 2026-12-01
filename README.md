@@ -38,7 +38,7 @@ Sage-SciPerception standardizes the four orthogonal seams between scientific rep
 
 ## News
 
-- **2026-12 (`v0.2.0`)**: Published **`scipkit`** (`pip install scipkit`, unified `scip` CLI), generalized **`ProjectorSession`** for non-GLM backbones, unified 9-modality client [`examples/vllm_projector.py`](examples/vllm_projector.py), and the [Modalities showcase](https://internlm.github.io/Sage-SciPerception/modalities/).
+- **2026-12 (`v0.2.1`)**: Published **`scipkit`** (`pip install scipkit`, unified `scip` CLI), generalized **`ProjectorSession`** for non-GLM backbones, unified 9-modality client [`examples/vllm_projector.py`](examples/vllm_projector.py), and the [Modalities showcase](https://internlm.github.io/Sage-SciPerception/modalities/).
 - **2026-11**: Published all 9 `EvalKit` benchmark datasets, `TrainKit` recipes, and 2-row training slices on [Hugging Face Datasets](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training).
 
 ## Examples
@@ -150,7 +150,7 @@ If you use Sage-SciPerception (`scipkit`) in your work, please cite:
 @misc{sage_sciperception,
   author       = {{InternLM}},
   title        = {{Sage-SciPerception}},
-  version      = {0.2.0},
+  version      = {0.2.1},
   note         = {GitHub repository},
   year         = {2026},
   url          = {https://github.com/InternLM/Sage-SciPerception}

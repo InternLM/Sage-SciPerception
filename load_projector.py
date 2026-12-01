@@ -2,10 +2,6 @@
 import json
 from pathlib import Path
 
-from safetensors.torch import load_file
-
-from modeling_projector import build
-
 
 def download_projector(projector_id, repo_id='internlm/Sage-SciPerception',
                        revision='main', local_dir=None, cache_dir=None):
@@ -33,6 +29,10 @@ def download_projector(projector_id, repo_id='internlm/Sage-SciPerception',
 
 
 def load_projector(directory, device='cpu'):
+    from safetensors.torch import load_file
+
+    from modeling_projector import build
+
     directory = Path(directory)
     config = json.loads((directory / 'config.json').read_text())
     model = build(config['projector'], config['output_dim'])
