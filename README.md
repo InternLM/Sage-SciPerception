@@ -75,7 +75,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 | Topic | Documentation | Repository entry points |
 |---|---|---|
 | Quick start | [Get started](https://internlm.github.io/Sage-SciPerception/docs/start/) | [`load_projector.py`](load_projector.py), [`modeling_projector.py`](modeling_projector.py) |
-| Inference with vLLM | [Inference guide](https://internlm.github.io/Sage-SciPerception/docs/guides/inference/) | [`examples/vllm_cif.py`](examples/vllm_cif.py) |
+| Inference with vLLM | [Inference guide](https://internlm.github.io/Sage-SciPerception/docs/guides/inference/) | [`examples/README.md`](examples/README.md), [`examples/vllm_projector.py`](examples/vllm_projector.py), [`examples/vllm_cif.py`](examples/vllm_cif.py) |
 | Training a projector | [Training guide](https://internlm.github.io/Sage-SciPerception/docs/guides/training/) | [`trainkit/README.md`](trainkit/README.md) · [Training samples](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) |
 | Evaluation | [Evaluation guide](https://internlm.github.io/Sage-SciPerception/docs/guides/evaluation/) | [`evalkit/`](evalkit/), [`examples/neu06/README.md`](examples/neu06/README.md) |
 | Framework | [Framework](https://internlm.github.io/Sage-SciPerception/docs/framework/) | Checkpoint layout & runtime boundaries |

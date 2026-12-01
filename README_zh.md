@@ -75,7 +75,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 | 主题 | 文档站页面 | 仓库入口 |
 |---|---|---|
 | 快速开始 | [快速开始](https://internlm.github.io/Sage-SciPerception/zh/docs/start/) | [`load_projector.py`](load_projector.py)、[`modeling_projector.py`](modeling_projector.py) |
-| 通过 vLLM 推理 | [推理指南](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/inference/) | [`examples/vllm_cif.py`](examples/vllm_cif.py) |
+| 通过 vLLM 推理 | [推理指南](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/inference/) | [`examples/README.md`](examples/README.md)、[`examples/vllm_projector.py`](examples/vllm_projector.py)、[`examples/vllm_cif.py`](examples/vllm_cif.py) |
 | 训练投影模块 | [训练指南](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/training/) | [`trainkit/README.md`](trainkit/README.md) · [训练样例](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) |
 | 评测 | [评测指南](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/evaluation/) | [`evalkit/`](evalkit/)、[`examples/neu06/README.md`](examples/neu06/README.md) |
 | 整体框架 | [整体框架](https://internlm.github.io/Sage-SciPerception/zh/docs/framework/) | checkpoint 结构与各模块运行边界 |
