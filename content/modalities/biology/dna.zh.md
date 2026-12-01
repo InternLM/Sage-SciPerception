@@ -3,6 +3,7 @@ title: DNA（基因组序列）
 linkTitle: DNA
 description: 人类基因组 DNA 序列模态介绍、常见数据集与 GUE 剪接位点分类实测效果。
 weight: 50
+url: /zh/modalities/dna/
 ---
 
 ## 模态介绍

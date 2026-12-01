@@ -5,6 +5,8 @@ book_kind: chapter
 book_number: 5
 weight: 50
 outputs: [HTML, print, markdown]
+linkTitle: Train & Extend
+icon: fa-solid fa-sliders
 ---
 
 TrainKit leaves feature extraction upstream and trains the projector against a frozen GLM-5.3-Flash backbone. XTuner provides the trainer, FSDP, packing, optimizer, and loss. TrainKit supplies the prompt, supervision mask, and insertion of projected payloads into the packed sequence.

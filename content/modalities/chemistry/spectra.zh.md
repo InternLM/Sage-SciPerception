@@ -3,6 +3,7 @@ title: 光谱（Spectra）
 linkTitle: 光谱
 description: 分子红外、拉曼与紫外—可见吸收/散射光谱模态介绍、常见数据集与 QM9S 实测效果。
 weight: 10
+url: /zh/modalities/spectra/
 ---
 
 ![三谱联合分子结构识别演示](https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/spectra-zh.gif)

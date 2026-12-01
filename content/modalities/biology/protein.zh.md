@@ -3,6 +3,7 @@ title: 蛋白质（序列与三维结构）
 linkTitle: 蛋白质
 description: 蛋白质氨基酸序列与三维骨架结构模态介绍、常见数据集，以及 MPBind / ATOM3D PSR 实测效果。
 weight: 40
+url: /zh/modalities/protein/
 ---
 
 ![蛋白质界面位点预测演示](https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/protein-zh.gif)

@@ -5,6 +5,8 @@ date: 2026-11-29
 authors: [internlm]
 images:
   - https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/spectra-zh.gif
+linkTitle: 可复现科学评测
+icon: fa-solid fa-check-double
 ---
 
 

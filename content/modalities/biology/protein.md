@@ -3,6 +3,7 @@ title: Proteins (Sequence & Structure)
 linkTitle: Proteins
 description: Protein sequence and 3D structure overview, common datasets, and MPBind / ATOM3D PSR benchmark results.
 weight: 40
+url: /modalities/protein/
 ---
 
 ![Protein interface site annotation demo](https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/protein-en.gif)

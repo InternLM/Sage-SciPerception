@@ -5,6 +5,8 @@ book_kind: chapter
 book_number: 1
 weight: 10
 outputs: [HTML, print, markdown]
+linkTitle: Projector Architecture
+icon: fa-solid fa-diagram-project
 ---
 
 

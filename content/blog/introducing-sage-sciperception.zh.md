@@ -5,6 +5,8 @@ date: 2026-11-06
 authors: [internlm]
 images:
   - https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/branding/sage-sciprojector-hero-zh.png
+linkTitle: 项目介绍与定位
+icon: fa-solid fa-bullhorn
 ---
 
 

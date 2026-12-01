@@ -3,6 +3,7 @@ title: Electrocardiogram (ECG)
 linkTitle: ECG
 description: 12-lead ECG physiological time-series overview, common clinical datasets, and SciTS PHU01 results.
 weight: 70
+url: /modalities/ecg/
 ---
 
 ## Overview

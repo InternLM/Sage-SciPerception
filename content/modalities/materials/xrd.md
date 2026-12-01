@@ -3,6 +3,7 @@ title: X-ray Diffraction (XRD)
 linkTitle: X-ray Diffraction
 description: Powder X-ray diffraction overview, common datasets, and SimXRD OL crystal-system classification results.
 weight: 30
+url: /modalities/xrd/
 ---
 
 ## Overview

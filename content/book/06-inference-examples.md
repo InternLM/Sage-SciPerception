@@ -5,6 +5,8 @@ book_kind: chapter
 book_number: 6
 weight: 60
 outputs: [HTML, print, markdown]
+linkTitle: Nine-Modality Demos
+icon: fa-solid fa-layer-group
 ---
 
 The [`examples/`](https://github.com/InternLM/Sage-SciPerception/tree/main/examples) directory provides three runnable client workflows covering standalone single-task serving, unified nine-modality serving, and raw-signal feature extraction plus benchmark scoring:

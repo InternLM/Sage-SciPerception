@@ -247,3 +247,28 @@ html[data-bs-theme="dark"] .scip-modality-tag--earth { background: rgba(76, 126,
   font-size: 0.9rem;
   opacity: 0.72;
 }
+
+/* Unified sidebar brand lockup and level-1 icon rhythm across all sections. */
+@media (min-width: 992px) {
+  :root {
+    --td-shell-sidebar-w: 296px;
+  }
+}
+
+.td-shell-sidebar__brand {
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.td-shell-sidebar .td-shell-wordmark {
+  white-space: nowrap;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  margin-inline-end: 0;
+}
+
+/* Tutorial rows use the same single icon slot as Docs/Modalities/Blog/Releases without double number+icon clutter. */
+body.td-book .td-shell-tree__link > .td-book-number {
+  display: none;
+}

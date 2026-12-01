@@ -5,6 +5,8 @@ book_kind: chapter
 book_number: 5
 weight: 50
 outputs: [HTML, print, markdown]
+linkTitle: 训练与模态扩展
+icon: fa-solid fa-sliders
 ---
 
 TrainKit 使用预先提取的特征，在冻结的 GLM-5.3-Flash 主干上训练投影模块。XTuner 提供训练器、FSDP、样本打包、优化器和损失计算。TrainKit 负责构建提示词和监督掩码，并将投影后的载荷插入打包序列。

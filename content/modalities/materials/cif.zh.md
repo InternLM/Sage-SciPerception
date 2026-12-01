@@ -3,6 +3,7 @@ title: 晶体（CIF / Crystal Graph）
 linkTitle: 晶体
 description: 三维周期性晶体结构模态介绍、常见材料数据库与 JARVIS-DFT 形成能预测实测效果。
 weight: 20
+url: /zh/modalities/cif/
 ---
 
 ![晶体结构与形成能预测演示](https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/crystal-zh.gif)

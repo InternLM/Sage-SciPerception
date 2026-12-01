@@ -5,6 +5,8 @@ date: 2026-11-18
 authors: [internlm]
 images:
   - https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/crystal-en.gif
+linkTitle: Prompt Embeds Serving
+icon: fa-solid fa-microchip
 ---
 
 

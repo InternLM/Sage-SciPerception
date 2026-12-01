@@ -5,7 +5,7 @@ description: glm-5.3-flash/cif/jarvis checkpoint 接口规格与评测参数。
 weight: 10
 ---
 
-本页列出 `glm-5.3-flash/cif/jarvis` 的技术接口与评测参数；模态背景、常见数据与演示请查看[晶体模态](/modalities/cif/)。
+本页列出 `glm-5.3-flash/cif/jarvis` 的技术接口与评测参数；模态背景、常见数据与演示请查看[晶体模态](/modalities/materials/cif/)。
 
 | 参数 | 值 |
 |---|---|

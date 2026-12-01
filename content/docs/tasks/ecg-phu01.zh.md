@@ -5,7 +5,7 @@ description: glm-5.3-flash/ecg/phu01 checkpoint 接口规格与评测参数。
 weight: 40
 ---
 
-本页列出 `glm-5.3-flash/ecg/phu01` 的技术接口与评测参数；模态背景、常见数据与演示请查看[心电图模态](/modalities/ecg/)。
+本页列出 `glm-5.3-flash/ecg/phu01` 的技术接口与评测参数；模态背景、常见数据与演示请查看[心电图模态](/modalities/medicine/ecg/)。
 
 | 参数 | 值 |
 |---|---|

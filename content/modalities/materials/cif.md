@@ -3,6 +3,7 @@ title: Crystals (CIF)
 linkTitle: Crystals
 description: 3D periodic crystal structure overview, common materials databases, and JARVIS-DFT formation energy results.
 weight: 20
+url: /modalities/cif/
 ---
 
 ![Crystal structure and formation energy demo](https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/crystal-en.gif)

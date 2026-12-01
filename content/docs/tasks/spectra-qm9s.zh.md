@@ -5,7 +5,7 @@ description: glm-5.3-flash/spectra/qm9s checkpoint 接口规格与评测参数�
 weight: 30
 ---
 
-本页列出 `glm-5.3-flash/spectra/qm9s` 的技术接口与评测参数；模态背景、常见数据与演示请查看[光谱模态](/modalities/spectra/)。
+本页列出 `glm-5.3-flash/spectra/qm9s` 的技术接口与评测参数；模态背景、常见数据与演示请查看[光谱模态](/modalities/chemistry/spectra/)。
 
 | 参数 | 值 |
 |---|---|

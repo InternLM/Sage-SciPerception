@@ -3,6 +3,7 @@ title: Spectra
 linkTitle: Spectra
 description: Molecular IR, Raman, and UV-Vis spectra overview, common datasets, and QM9S benchmark results.
 weight: 10
+url: /modalities/spectra/
 ---
 
 ![Joint IR, Raman, and UV-Vis spectra to molecular structure demo](https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/spectra-en.gif)

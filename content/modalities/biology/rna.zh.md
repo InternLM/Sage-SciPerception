@@ -3,6 +3,7 @@ title: RNA（非编码 RNA 与二级结构）
 linkTitle: RNA
 description: RNA 碱基序列与碱基配对二级结构模态介绍、常见数据集与 BEACON ncRNA 实测效果。
 weight: 60
+url: /zh/modalities/rna/
 ---
 
 ![RNA 家族分类与接入迭代演示](https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/rna-iterations-zh.gif)

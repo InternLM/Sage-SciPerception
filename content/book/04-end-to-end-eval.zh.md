@@ -5,6 +5,8 @@ book_kind: chapter
 book_number: 4
 weight: 40
 outputs: [HTML, print, markdown]
+linkTitle: EvalKit 端到端评测
+icon: fa-solid fa-chart-line
 ---
 
 

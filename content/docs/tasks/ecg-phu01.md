@@ -5,7 +5,7 @@ description: Checkpoint interface and evaluation parameters for glm-5.3-flash/ec
 weight: 40
 ---
 
-Technical interface and evaluation parameters for `glm-5.3-flash/ecg/phu01`; see [Electrocardiogram (ECG)](/modalities/ecg/) for modality overview and datasets.
+Technical interface and evaluation parameters for `glm-5.3-flash/ecg/phu01`; see [Electrocardiogram (ECG)](/modalities/medicine/ecg/) for modality overview and datasets.
 
 | Field | Value |
 |---|---|

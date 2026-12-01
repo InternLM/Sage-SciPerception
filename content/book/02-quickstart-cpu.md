@@ -5,6 +5,8 @@ book_kind: chapter
 book_number: 2
 weight: 20
 outputs: [HTML, print, markdown]
+linkTitle: CPU Quickstart
+icon: fa-solid fa-terminal
 ---
 
 

@@ -5,7 +5,7 @@ description: Checkpoint interface and evaluation parameters for glm-5.3-flash/sp
 weight: 30
 ---
 
-Technical interface and evaluation parameters for `glm-5.3-flash/spectra/qm9s`; see [Spectra](/modalities/spectra/) for modality overview, datasets, and demos.
+Technical interface and evaluation parameters for `glm-5.3-flash/spectra/qm9s`; see [Spectra](/modalities/chemistry/spectra/) for modality overview, datasets, and demos.
 
 | Field | Value |
 |---|---|

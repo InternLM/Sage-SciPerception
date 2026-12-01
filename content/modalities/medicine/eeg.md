@@ -3,6 +3,7 @@ title: Electroencephalogram (EEG)
 linkTitle: EEG
 description: Scalp EEG time-series overview, common datasets, and full end-to-end SciTS NEU06 sleep-staging results.
 weight: 80
+url: /modalities/eeg/
 ---
 
 ## Overview

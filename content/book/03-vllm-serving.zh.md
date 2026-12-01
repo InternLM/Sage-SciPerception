@@ -5,6 +5,8 @@ book_kind: chapter
 book_number: 3
 weight: 30
 outputs: [HTML, print, markdown]
+linkTitle: vLLM 推理部署
+icon: fa-solid fa-server
 ---
 
 

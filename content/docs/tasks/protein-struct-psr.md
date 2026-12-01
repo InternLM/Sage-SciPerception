@@ -5,7 +5,7 @@ description: Checkpoint interface and evaluation parameters for glm-5.3-flash/pr
 weight: 90
 ---
 
-Technical interface and evaluation parameters for `glm-5.3-flash/protein-struct/psr`; see [Proteins](/modalities/protein/) for modality overview and datasets.
+Technical interface and evaluation parameters for `glm-5.3-flash/protein-struct/psr`; see [Proteins](/modalities/biology/protein/) for modality overview and datasets.
 
 | Field | Value |
 |---|---|

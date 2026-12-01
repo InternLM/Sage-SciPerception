@@ -3,6 +3,7 @@ title: DNA (Genomic Sequences)
 linkTitle: DNA
 description: Genomic DNA sequence overview, common benchmarks, and GUE splice-site classification results.
 weight: 50
+url: /modalities/dna/
 ---
 
 ## Overview

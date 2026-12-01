@@ -3,6 +3,7 @@ title: 心电图（ECG）
 linkTitle: 心电图
 description: 12 导联心电生理时间序列模态介绍、常见公开数据集与 SciTS PHU01 诊断分类实测效果。
 weight: 70
+url: /zh/modalities/ecg/
 ---
 
 ## 模态介绍

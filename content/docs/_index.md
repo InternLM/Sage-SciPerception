@@ -2,7 +2,7 @@
 title: Docs
 description: Load a projector, look up each released task, and find the guides and technical references.
 type: docs
-icon: fa-solid fa-book
+icon: fa-solid fa-book-open
 cascade:
   type: docs
   footer_style: slim

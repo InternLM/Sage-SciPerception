@@ -5,7 +5,7 @@ description: glm-5.3-flash/rna/ncrna checkpoint 接口规格与评测参数。
 weight: 70
 ---
 
-本页列出 `glm-5.3-flash/rna/ncrna` 的技术接口与评测参数；模态背景、常见数据与演示请查看[RNA 模态](/modalities/rna/)。
+本页列出 `glm-5.3-flash/rna/ncrna` 的技术接口与评测参数；模态背景、常见数据与演示请查看[RNA 模态](/modalities/biology/rna/)。
 
 | 参数 | 值 |
 |---|---|

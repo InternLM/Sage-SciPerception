@@ -5,7 +5,7 @@ description: glm-5.3-flash/protein-struct/psr checkpoint 接口规格与评测�
 weight: 90
 ---
 
-本页列出 `glm-5.3-flash/protein-struct/psr` 的技术接口与评测参数；模态背景与常见数据请查看[蛋白质模态](/modalities/protein/)。
+本页列出 `glm-5.3-flash/protein-struct/psr` 的技术接口与评测参数；模态背景与常见数据请查看[蛋白质模态](/modalities/biology/protein/)。
 
 | 参数 | 值 |
 |---|---|

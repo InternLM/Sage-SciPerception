@@ -5,7 +5,7 @@ description: Checkpoint interface and evaluation parameters for glm-5.3-flash/dn
 weight: 50
 ---
 
-Technical interface and evaluation parameters for `glm-5.3-flash/dna/splice`; see [DNA](/modalities/dna/) for modality overview and datasets.
+Technical interface and evaluation parameters for `glm-5.3-flash/dna/splice`; see [DNA](/modalities/biology/dna/) for modality overview and datasets.
 
 | Field | Value |
 |---|---|

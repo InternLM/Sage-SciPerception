@@ -5,7 +5,7 @@ description: glm-5.3-flash/dna/splice checkpoint 接口规格与评测参数。
 weight: 50
 ---
 
-本页列出 `glm-5.3-flash/dna/splice` 的技术接口与评测参数；模态背景与常见数据请查看[DNA 模态](/modalities/dna/)。
+本页列出 `glm-5.3-flash/dna/splice` 的技术接口与评测参数；模态背景与常见数据请查看[DNA 模态](/modalities/biology/dna/)。
 
 | 参数 | 值 |
 |---|---|

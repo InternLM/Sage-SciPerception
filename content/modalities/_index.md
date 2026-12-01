@@ -1,9 +1,10 @@
 ---
 title: Supported Modalities
+linkTitle: Modalities
 description: Browse the scientific modalities supported by Sage-SciPerception across Chemistry, Materials, Biology, and Medicine.
 type: docs
 icon: fa-solid fa-atom
-sidebar_enabled: false
+sidebar_enabled: true
 sidebar_root_for: self
 no_list: true
 toc_enabled: false

@@ -5,6 +5,8 @@ book_kind: chapter
 book_number: 3
 weight: 30
 outputs: [HTML, print, markdown]
+linkTitle: vLLM Serving
+icon: fa-solid fa-server
 ---
 
 

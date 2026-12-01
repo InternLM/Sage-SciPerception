@@ -5,7 +5,7 @@ description: Checkpoint interface and evaluation parameters for glm-5.3-flash/xr
 weight: 80
 ---
 
-Technical interface and evaluation parameters for `glm-5.3-flash/xrd/simxrd`; see [X-ray Diffraction (XRD)](/modalities/xrd/) for modality overview and datasets.
+Technical interface and evaluation parameters for `glm-5.3-flash/xrd/simxrd`; see [X-ray Diffraction (XRD)](/modalities/materials/xrd/) for modality overview and datasets.
 
 | Field | Value |
 |---|---|

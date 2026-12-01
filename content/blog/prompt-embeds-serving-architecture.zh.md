@@ -5,6 +5,8 @@ date: 2026-11-18
 authors: [internlm]
 images:
   - https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/crystal-zh.gif
+linkTitle: 提示词嵌入推理架构
+icon: fa-solid fa-microchip
 ---
 
 

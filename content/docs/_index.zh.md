@@ -2,7 +2,7 @@
 title: 文档
 description: 加载 projector、查阅每个已发布任务，并找到推理、训练、评测指南与参考手册。
 type: docs
-icon: fa-solid fa-book
+icon: fa-solid fa-book-open
 cascade:
   type: docs
   footer_style: slim

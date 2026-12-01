@@ -5,7 +5,7 @@ description: glm-5.3-flash/eeg/neu06 checkpoint 接口规格与评测参数。
 weight: 60
 ---
 
-本页列出 `glm-5.3-flash/eeg/neu06` 的技术接口与评测参数；模态背景与常见数据请查看[脑电图模态](/modalities/eeg/)。
+本页列出 `glm-5.3-flash/eeg/neu06` 的技术接口与评测参数；模态背景与常见数据请查看[脑电图模态](/modalities/medicine/eeg/)。
 
 | 参数 | 值 |
 |---|---|

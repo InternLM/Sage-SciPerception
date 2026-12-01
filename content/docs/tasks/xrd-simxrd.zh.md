@@ -5,7 +5,7 @@ description: glm-5.3-flash/xrd/simxrd checkpoint 接口规格与评测参数。
 weight: 80
 ---
 
-本页列出 `glm-5.3-flash/xrd/simxrd` 的技术接口与评测参数；模态背景与常见数据请查看[X 射线衍射模态](/modalities/xrd/)。
+本页列出 `glm-5.3-flash/xrd/simxrd` 的技术接口与评测参数；模态背景与常见数据请查看[X 射线衍射模态](/modalities/materials/xrd/)。
 
 | 参数 | 值 |
 |---|---|

@@ -5,7 +5,7 @@ description: Checkpoint interface and evaluation parameters for glm-5.3-flash/ci
 weight: 10
 ---
 
-Technical interface and evaluation parameters for `glm-5.3-flash/cif/jarvis`; see [Crystals](/modalities/cif/) for modality overview, datasets, and demos.
+Technical interface and evaluation parameters for `glm-5.3-flash/cif/jarvis`; see [Crystals](/modalities/materials/cif/) for modality overview, datasets, and demos.
 
 | Field | Value |
 |---|---|

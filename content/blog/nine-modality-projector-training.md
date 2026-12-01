@@ -5,6 +5,8 @@ date: 2026-11-29
 authors: [internlm]
 images:
   - https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/framework-en.gif
+linkTitle: Nine-Modality Training
+icon: fa-solid fa-layer-group
 ---
 
 

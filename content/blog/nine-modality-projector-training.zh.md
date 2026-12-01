@@ -5,6 +5,8 @@ date: 2026-11-29
 authors: [internlm]
 images:
   - https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/framework-zh.gif
+linkTitle: 九模态统一训练流程
+icon: fa-solid fa-layer-group
 ---
 
 

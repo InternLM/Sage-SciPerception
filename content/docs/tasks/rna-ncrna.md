@@ -5,7 +5,7 @@ description: Checkpoint interface and evaluation parameters for glm-5.3-flash/rn
 weight: 70
 ---
 
-Technical interface and evaluation parameters for `glm-5.3-flash/rna/ncrna`; see [RNA](/modalities/rna/) for modality overview, datasets, and demos.
+Technical interface and evaluation parameters for `glm-5.3-flash/rna/ncrna`; see [RNA](/modalities/biology/rna/) for modality overview, datasets, and demos.
 
 | Field | Value |
 |---|---|

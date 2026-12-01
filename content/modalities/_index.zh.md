@@ -1,9 +1,10 @@
 ---
 title: 支持模态
+linkTitle: 模态
 description: 按化学、材料、生物与医学浏览 Sage-SciPerception 支持的科学模态、常见公开数据集与实测效果。
 type: docs
 icon: fa-solid fa-atom
-sidebar_enabled: false
+sidebar_enabled: true
 sidebar_root_for: self
 no_list: true
 toc_enabled: false

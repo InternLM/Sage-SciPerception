@@ -3,6 +3,7 @@ title: RNA (Non-coding Sequences)
 linkTitle: RNA
 description: Non-coding RNA sequence and secondary-structure overview, common datasets, and BEACON ncRNA results.
 weight: 60
+url: /modalities/rna/
 ---
 
 ![RNA family classification and interface iteration demo](https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/rna-iterations-en.gif)

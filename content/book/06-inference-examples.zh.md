@@ -5,6 +5,8 @@ book_kind: chapter
 book_number: 6
 weight: 60
 outputs: [HTML, print, markdown]
+linkTitle: 全模态推理示例
+icon: fa-solid fa-layer-group
 ---
 
 仓库的 [`examples/`](https://github.com/InternLM/Sage-SciPerception/tree/main/examples) 目录提供三类开箱即用的推理与评测示例，覆盖单任务轻量客户端、九模态统一客户端，以及从原始信号提取特征的完整基准流程：

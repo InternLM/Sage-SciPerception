@@ -5,7 +5,7 @@ description: Checkpoint interface and evaluation parameters for glm-5.3-flash/ee
 weight: 60
 ---
 
-Technical interface and evaluation parameters for `glm-5.3-flash/eeg/neu06`; see [Electroencephalogram (EEG)](/modalities/eeg/) for modality overview and datasets.
+Technical interface and evaluation parameters for `glm-5.3-flash/eeg/neu06`; see [Electroencephalogram (EEG)](/modalities/medicine/eeg/) for modality overview and datasets.
 
 | Field | Value |
 |---|---|

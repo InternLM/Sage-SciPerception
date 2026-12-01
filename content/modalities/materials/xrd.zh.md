@@ -3,6 +3,7 @@ title: X 射线衍射（XRD）
 linkTitle: X 射线衍射
 description: 粉末 X 射线衍射一维图谱模态介绍、常见数据集与 SimXRD OL 晶系分类实测效果。
 weight: 30
+url: /zh/modalities/xrd/
 ---
 
 ## 模态介绍

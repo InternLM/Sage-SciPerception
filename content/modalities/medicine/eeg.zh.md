@@ -3,6 +3,7 @@ title: 脑电图（EEG）
 linkTitle: 脑电图
 description: 头皮脑电时间序列模态介绍、常见公开数据集，以及 SciTS NEU06 睡眠分期全链路实测效果。
 weight: 80
+url: /zh/modalities/eeg/
 ---
 
 ## 模态介绍

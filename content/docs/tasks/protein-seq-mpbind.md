@@ -5,7 +5,7 @@ description: Checkpoint interface and evaluation parameters for glm-5.3-flash/pr
 weight: 20
 ---
 
-Technical interface and evaluation parameters for `glm-5.3-flash/protein-seq/mpbind`; see [Proteins](/modalities/protein/) for modality overview, datasets, and demos.
+Technical interface and evaluation parameters for `glm-5.3-flash/protein-seq/mpbind`; see [Proteins](/modalities/biology/protein/) for modality overview, datasets, and demos.
 
 | Field | Value |
 |---|---|

@@ -5,6 +5,8 @@ date: 2026-11-29
 authors: [internlm]
 images:
   - https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/spectra-en.gif
+linkTitle: Reproducible Evaluation
+icon: fa-solid fa-check-double
 ---
 
 
