@@ -19,7 +19,7 @@ TrainKit 通过 `scip-train preflight`（`neu06-preflight` 作为向后兼容别
 
 各任务的训练集均整理自对应公开科学数据集，并按受试者、蛋白 target、晶体几何或组分、或年份与 [EvalKit](/docs/guides/evaluation/) 官方保留评测集严格隔离。训练不直接输入原始信号或生物序列文本，而是读取冻结科学编码器输出（或谱图片段表征）与多轮对话行；计算语言监督损失时仅监督助手回复 token，科学载荷占位部分不参与 loss。
 
-目前已通过验证的 7 个模态 2-row 可运行训练样例发布于 [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)，采用 `sage-training-data-v1` 目录契约：
+目前已通过验证的全部 9 个模态 2-row 可运行训练样例发布于 [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)，采用 `sage-training-data-v1` 目录契约：
 
 ```text
 <export>/
@@ -31,11 +31,13 @@ TrainKit 通过 `scip-train preflight`（`neu06-preflight` 作为向后兼容别
     offsets.npy         # 逐对象特征切片偏移
     nodes.npy           # 冻结编码器状态或谱图片段数组
     modality.npy        # 可选离散通道（如 spectra/qm9s 的三路光谱索引）
-    side.npy            # 可选科学读出侧通道（如 protein-seq/mpbind 逐残基读出）
+    side.npy            # 可选科学读出侧通道（rna/ncrna 序列概率、protein-seq/mpbind 逐残基读出）
 ```
 
 | 模态 / 任务 | 样例路径与 HF 配置 | 上游数据集 | 特征表示（`nodes.npy` / 附加通道） |
 | --- | --- | --- | --- |
+| [DNA（`dna/splice`）](/docs/tasks/dna-splice/) | `samples/dna/splice`（`splice`） | MAGICS-LAB DNABERT-2 GUE（`splice/reconstructed`） | `[2, 3]` DNABERT-2 剪接读出 |
+| [RNA（`rna/ncrna`）](/docs/tasks/rna-ncrna/) | `samples/rna/ncrna`（`ncrna`） | BEACON（`NoncodingRNAFamily`） | `[238, 640]` RNA-FM 状态 + `side.npy`（`[2, 13]`） |
 | [脑电（`eeg/neu06`）](/docs/tasks/eeg-neu06/) | `samples/eeg/neu06`（`neu06`） | PhysioNet Sleep-EDF（`sleep-cassette`） | `[68, 512]` REVE-Base 片段状态 |
 | [晶体（`cif/jarvis`）](/docs/tasks/cif-jarvis/) | `samples/cif/jarvis`（`jarvis`） | JARVIS-DFT（`jdft-3d-20221212`） | `[22, 64]` CHGNet 0.3.0 原子状态 |
 | [心电（`ecg/phu01`）](/docs/tasks/ecg-phu01/) | `samples/ecg/phu01`（`phu01`） | PTB-XL（`1.0.3`） | `[720, 768]` ST-MEM 片段状态 |
