@@ -1,9 +1,12 @@
 name: Release scipkit
 
 on:
-  push:
-    tags:
-      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional version tag to verify against package versions (e.g. v0.2.2)"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -18,15 +21,19 @@ jobs:
           python-version: "3.12"
       - name: Verify tag matches package versions
         env:
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           uv run --no-project python -c '
           import os, tomllib
           tag = os.environ["RELEASE_TAG"]
+          versions = set()
           for path in ("pyproject.toml", "evalkit/pyproject.toml", "trainkit/pyproject.toml"):
               with open(path, "rb") as f:
                   ver = tomllib.load(f)["project"]["version"]
-              assert tag == f"v{ver}", f"{path} version {ver!r} != {tag!r}"
+              versions.add(ver)
+              if tag.startswith("v"):
+                  assert tag == f"v{ver}", f"{path} version {ver!r} != {tag!r}"
+          assert len(versions) == 1, f"Package versions diverge: {versions}"
           '
       - name: Run ruff check
         run: uv run --no-project --with ruff ruff check src evalkit trainkit tests load_projector.py modeling_projector.py examples
