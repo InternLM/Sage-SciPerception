@@ -1,6 +1,6 @@
 ---
 title: 全模态推理示例与通道指南
-description: 在线复用 vllm_projector.py 覆盖九种科学模态，以及 NEU06 从原始脑电到评测的完整示例。
+description: 在线复用 vllm_projector.py 覆盖十个任务（九种科学模态），以及 NEU06 与 hPancreas 完整示例。
 book_kind: chapter
 book_number: 6
 weight: 60
@@ -9,13 +9,14 @@ linkTitle: 全模态推理示例
 icon: fa-solid fa-layer-group
 ---
 
-仓库的 [`examples/`](https://github.com/InternLM/Sage-SciPerception/tree/main/examples) 目录提供三类开箱即用的推理与评测示例，覆盖单任务轻量客户端、九模态统一客户端，以及从原始信号提取特征的完整基准流程：
+仓库的 [`examples/`](https://github.com/InternLM/Sage-SciPerception/tree/main/examples) 目录提供四类开箱即用的推理与评测示例，覆盖单任务轻量客户端、十任务统一客户端，以及从原始信号/单细胞表达谱提取特征的完整基准流程：
 
 | 示例入口 | 适用范围 | 核心能力 |
 | --- | --- | --- |
 | [`examples/vllm_cif.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_cif.py) | 独立晶体（`cif/jarvis`）示例 | 仅依赖 `load_projector.py` 与 `modeling_projector.py`，无需安装 `evalkit`/`trainkit` |
-| [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py) | 全九模态统一客户端 | 封装 `GlmProjectorSession`，支持 `discrete`、`side`、`counts`、`atom_numbering`、`payload_labels`、多对象拼接与 `--sample-dir` |
+| [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py) | 全十任务统一客户端 | 封装 `GlmProjectorSession`，支持 `discrete`、`side`、`counts`、`atom_numbering`、`payload_labels`、多对象拼接与 `--sample-dir` |
 | [`examples/neu06/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/neu06/README.md) | SciTS NEU06 全量复现流程 | 原始脑电 REVE-base 提取（`reve_features.py`）、可断点续跑的批量生成（`generate_neu06.py`）与 CPU 评分 |
+| [`examples/hpancreas/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/hpancreas/README.md) | hPancreas 单细胞全量复现 | 纯 PyTorch B0 scGPT 读出特征提取（`scgpt_features.py`）、`generate_hpancreas.py` 与 CPU 评分 |
 
 ## 准备客户端环境 {#setup}
 
@@ -29,7 +30,7 @@ scip download glm-5.3-flash/spectra/qm9s --local-dir ./checkpoints
 
 ## 直接消费公开训练样例（`--sample-dir`） {#sample-dir}
 
-[`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) 为全部九个已验证模态提供两行可运行的 `sage-training-data-v1` 切片。下载任意切片后，`vllm_projector.py` 会自动读取 `nodes.npy`、`offsets.npy`、可选的 `modality.npy`（`discrete`）或 `side.npy`（`side`）、`payload_labels` 与 `question`。
+[`yuhangzang/Sage-SciPerception-Training`](https://huggingface.co/datasets/yuhangzang/Sage-SciPerception-Training)（全量 10 任务临时镜像，前 9 项同步托管于 `internlm/Sage-SciPerception-Training`）提供两行可运行的 `sage-training-data-v1` 切片。下载任意切片后，`vllm_projector.py` 会自动读取 `nodes.npy`、`offsets.npy`、可选的 `modality.npy`（`discrete`）或 `side.npy`（`side`）、`payload_labels` 与 `question`。
 
 先加 `--dry-run` 在 CPU 上完成投影前向与提示词拼接自检，无需启动 vLLM 服务：
 
@@ -57,7 +58,7 @@ python examples/vllm_projector.py \
   --model sage-sciperception
 ```
 
-## 九种模态的输入张量与附加通道 {#channels}
+## 十项任务的输入张量与附加通道 {#channels}
 
 使用 `--features` 直接传入自有数组时，请与检查点 `config.json` 声明的通道和形状保持一致：
 
@@ -72,6 +73,7 @@ python examples/vllm_projector.py \
 | 分子三谱识别 | `glm-5.3-flash/spectra/qm9s` | `[347, 50]` | `--discrete modality.npy`（`[347, 1]`，取值 `0`/`1`/`2`） |
 | RNA 家族分类 | `glm-5.3-flash/rna/ncrna` | `[len_seq, 640]` | `--side side.npy`（`[len_seq, 13]`，按核苷酸广播） |
 | 蛋白质界面位点 | `glm-5.3-flash/protein-seq/mpbind` | `[len_win, 1280]` | `--side side.npy`（`[len_win, 2]`）与可选 `--payload-labels` |
+| 单细胞注释 | `glm-5.3-flash/sc-rna/hpancreas` | `[<=33, 512]` | `--side side.npy`（`[<=33, 10]`，按细胞广播）；见 [hPancreas 示例](#hpancreas) |
 
 以下示例覆盖 `discrete`、`side`、`payload_labels` 与多对象拼接场景：
 
@@ -140,6 +142,33 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
   --references "$SCITS/meta_data.jsonl" --responses "$RUN/responses.jsonl" --out-dir "$RUN/score"
 ```
 
+## hPancreas 单细胞注释完整示例（原始 `.h5ad` → 评测） {#hpancreas}
+
+[`examples/hpancreas/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/hpancreas/README.md) 展示在官方 4,218 细胞 `demo_test.h5ad` 上运行 `glm-5.3-flash/sc-rna/hpancreas` side-only projector 与 B0 scGPT 读出编码器（`encoders/sc-rna/hpancreas/`，11 类 Macro-F1 **79.73%** / 10 见类 **87.70%** / 准确率 **94.93%**）的完整流程：
+
+```bash
+pip install "scipkit[infer,bio]"
+scip download glm-5.3-flash/sc-rna/hpancreas --repo-id yuhangzang/Sage-SciPerception --local-dir ./checkpoints
+hf download yuhangzang/Sage-SciPerception --include "encoders/sc-rna/hpancreas/*" --local-dir ./checkpoints
+
+python examples/hpancreas/scgpt_features.py \
+  --h5ad /path/to/demo_test.h5ad \
+  --encoder-dir ./checkpoints/encoders/sc-rna/hpancreas \
+  --out ./run/features \
+  --device cpu
+
+python examples/hpancreas/generate_hpancreas.py \
+  --features ./run/features \
+  --projector ./checkpoints/projectors/glm-5.3-flash/sc-rna/hpancreas \
+  --base-model /path/to/GLM-5.3-Flash-BF16 \
+  --query /path/to/demo_test.h5ad \
+  --api-base http://127.0.0.1:8000/v1 \
+  --model sage-sciperception \
+  --out ./run/responses.jsonl
+
+scip-eval score --task hpancreas --references /path/to/demo_test.h5ad --responses ./run/responses.jsonl --out-dir ./run/score
+```
+
 ### 从原始 EEG 波形重现特征、生成并评分
 
 先在 CPU 环境准备依赖、拉取固定版本资产，并用 [`reve_features.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/neu06/reve_features.py) 提取 REVE-base 特征：
@@ -203,4 +232,31 @@ python examples/neu06/generate_neu06.py --features "$RUN/features" --projector "
   --api-base http://127.0.0.1:8000/v1 --model sage-sciperception --out "$RUN/responses.jsonl"
 uv run --project evalkit scip-eval score --task scits-neu06 \
   --references "$SCITS/meta_data.jsonl" --responses "$RUN/responses.jsonl" --out-dir "$RUN/score"
+```
+
+## hPancreas 单细胞注释完整示例（原始 `.h5ad` → 评测） {#hpancreas}
+
+[`examples/hpancreas/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/hpancreas/README.md) 展示在官方 4,218 细胞 `demo_test.h5ad` 上运行 `glm-5.3-flash/sc-rna/hpancreas` side-only projector 与 B0 scGPT 读出编码器（`encoders/sc-rna/hpancreas/`，11 类 Macro-F1 **79.73%** / 10 见类 **87.70%** / 准确率 **94.93%**）的完整流程：
+
+```bash
+pip install "scipkit[infer,bio]"
+scip download glm-5.3-flash/sc-rna/hpancreas --repo-id yuhangzang/Sage-SciPerception --local-dir ./checkpoints
+hf download yuhangzang/Sage-SciPerception --include "encoders/sc-rna/hpancreas/*" --local-dir ./checkpoints
+
+python examples/hpancreas/scgpt_features.py \
+  --h5ad /path/to/demo_test.h5ad \
+  --encoder-dir ./checkpoints/encoders/sc-rna/hpancreas \
+  --out ./run/features \
+  --device cpu
+
+python examples/hpancreas/generate_hpancreas.py \
+  --features ./run/features \
+  --projector ./checkpoints/projectors/glm-5.3-flash/sc-rna/hpancreas \
+  --base-model /path/to/GLM-5.3-Flash-BF16 \
+  --query /path/to/demo_test.h5ad \
+  --api-base http://127.0.0.1:8000/v1 \
+  --model sage-sciperception \
+  --out ./run/responses.jsonl
+
+scip-eval score --task hpancreas --references /path/to/demo_test.h5ad --responses ./run/responses.jsonl --out-dir ./run/score
 ```

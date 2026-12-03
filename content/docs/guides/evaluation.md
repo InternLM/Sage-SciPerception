@@ -7,7 +7,7 @@ icon: fa-solid fa-ruler
 
 [EvalKit](https://github.com/InternLM/Sage-SciPerception/tree/main/evalkit) maintains versioned evaluation protocols, scoring, and the prediction generation loop. Scoring runs on CPU and needs neither torch, transformers, nor network access — only Python 3.12 and [uv](https://docs.astral.sh/uv/).
 
-EvalKit registers all nine published task protocols, with [SciTS NEU06](/docs/tasks/eeg-neu06/) as the worked end-to-end example below.
+EvalKit registers all ten published task protocols, with [SciTS NEU06](/docs/tasks/eeg-neu06/) as the worked end-to-end example below.
 
 ## Registered datasets {#datasets}
 
@@ -22,6 +22,7 @@ EvalKit registers all nine published task protocols, with [SciTS NEU06](/docs/ta
 | `beacon-ncrna` | [BEACON ncRNA](/docs/tasks/rna-ncrna/) | `beacon-rna-bioinstructions-v1` | none (stdlib) |
 | `mpbind-ba1` | [MPBind](/docs/tasks/protein-seq-mpbind/) | `mpbind-ppi-reconstructed-ba1-sequence-sites-v1` | none (stdlib) |
 | `simxrd-ol` | [SimXRD OL](/docs/tasks/xrd-simxrd/) | `simxrd-ol-crystal7-text-maxbin0.1deg-v1` | none (stdlib) |
+| `hpancreas` | [hPancreas](/docs/tasks/sc-rna-hpancreas/) | `scgpt-hpancreas-v1` | `h5py` (`pip install "scipkit[bio]"`) |
 
 ## Score saved predictions {#score}
 
@@ -82,7 +83,7 @@ Both runs cover all 1,024 items. They are separate runs, and per-item prediction
 | `datasets/__init__.py` | The `DATASETS` registry |
 | `contract.py`, `score.py`, `cli.py` | Prediction file reading, score dispatch, result writing, and `scip-eval score` |
 | `generation.py` | The generation loop: concurrency, OpenAI-compatible `/completions` requests recording `http_status`, run-bound appends and resume |
-| `glm_prompt_embeds.py` | The vLLM `prompt_embeds` adapters (`GlmProjectorPrompt` and reusable variable-length `GlmProjectorSession`) for GLM plus a projector payload across the nine `atom` projector modalities, with multi-object support, `atom_numbering`/`payload_labels` and optional `discrete`/`side`/`counts` passthrough; needs torch, transformers and safetensors at run time |
+| `glm_prompt_embeds.py` | The vLLM `prompt_embeds` adapters (`GlmProjectorPrompt` and reusable variable-length `GlmProjectorSession`) for GLM plus a projector payload across the ten `atom` projector tasks, with multi-object support, `atom_numbering`/`payload_labels` and optional `discrete`/`side`/`counts` passthrough; needs torch, transformers and safetensors at run time |
 
 **A new dataset or task**: implement an `EvalDataset` subclass in a suite module, register it in `datasets/__init__.py`, and add fixtures under `tests/`. Dispatch and the CLI need no change.
 

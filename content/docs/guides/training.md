@@ -8,9 +8,9 @@ icon: fa-solid fa-graduation-cap
 
 [TrainKit](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/README.md) trains a scientific projector with [XTuner](https://github.com/InternLM/xtuner). XTuner owns the trainer, FSDP, packing, the scheduler, the losses and the optimizer; TrainKit adds the projector, the prompt and supervision mask, payload injection into the packed sequence, and an export that the inference example and [EvalKit](/docs/guides/evaluation/) read unchanged.
 
-TrainKit covers all nine published `atom` projector modalities through `scip-train preflight` (`neu06-preflight` remains available as a backward-compatible alias) and [`recipes/projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/projector_sft.py), which support optional `discrete`, `side`, `readout`, `task_head`, `output_scale` and `depth` components as well as multi-object and `atom_numbering` prompts. [`recipes/neu06_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/neu06_projector.py) remains available for strict NEU06 validation.
+TrainKit covers all ten published `atom` projector tasks through `scip-train preflight` (`neu06-preflight` remains available as a backward-compatible alias) and [`recipes/projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/projector_sft.py), which support optional `discrete`, `side`, `readout`, `task_head`, `output_scale` and `depth` components, multi-object and `atom_numbering` prompts, and single-node EP8 frozen-FP8 training (`SCIP_FP8_EXPERTS`, `SCIP_TRAIN_SIDE_ONLY=1`). [`recipes/neu06_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/neu06_projector.py) remains available for strict NEU06 validation.
 
-The worked example below is [SciTS NEU06 sleep staging](/docs/tasks/eeg-neu06/), the first published recipe. Training samples are published at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training).
+The worked example below is [SciTS NEU06 sleep staging](/docs/tasks/eeg-neu06/), the first published recipe. Training samples are published in [`sage-training-data-v1`](https://huggingface.co/datasets/yuhangzang/Sage-SciPerception-Training) (temporary full 10-task mirror at `yuhangzang/Sage-SciPerception-Training`; the initial 9 tasks are also at `internlm/Sage-SciPerception-Training`).
 
 > [!NOTE] Data preparation is out of scope
 > Training reads a prepared `sage-training-data-v1` export — a manifest, the rows of a split, and the frozen encoder states a row's `array_index` names. Data preparation, signal processing and feature encoding are not part of the repository.
@@ -19,7 +19,7 @@ The worked example below is [SciTS NEU06 sleep staging](/docs/tasks/eeg-neu06/),
 
 Training splits are curated from each task's public scientific dataset and kept strictly disjoint from [EvalKit](/docs/guides/evaluation/)'s held-out evaluation sets by subject, protein target, crystal geometry or composition, or year. Rather than feeding raw signals or biological sequences into training, each export stores frozen scientific encoder outputs or spectral representations paired with multi-turn instruction rows; language supervision loss is applied only to assistant response tokens while projected scientific payload positions are masked out.
 
-Runnable two-row exports for all nine verified modalities are published at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) using the `sage-training-data-v1` layout:
+Runnable two-row exports for all ten verified tasks are published at [`yuhangzang/Sage-SciPerception-Training`](https://huggingface.co/datasets/yuhangzang/Sage-SciPerception-Training) (first 9 also at `internlm/Sage-SciPerception-Training`) using the `sage-training-data-v1` layout:
 
 ```text
 <export>/
@@ -45,6 +45,7 @@ Runnable two-row exports for all nine verified modalities are published at [`int
 | [Protein Struct (`protein-struct/psr`)](/docs/tasks/protein-struct-psr/) | `samples/protein-struct/psr` (`psr`) | ATOM3D PSR (`PSR-split-by-year`) | `[451, 384]` ProteinMPNN `v48-020` states |
 | [Protein Seq (`protein-seq/mpbind`)](/docs/tasks/protein-seq-mpbind/) | `samples/protein-seq/mpbind` (`mpbind`) | MPBind BA1 | `[136, 1280]` ESM-2 states + `side.npy` (`[136, 2]`) |
 | [XRD (`xrd/simxrd`)](/docs/tasks/xrd-simxrd/) | `samples/xrd/simxrd` (`simxrd`) | SimXRD-4M (`OLtrain`/`OLval`) | `[220, 512]` SimXRD residual CNN states |
+| [Single-Cell RNA (`sc-rna/hpancreas`)](/docs/tasks/sc-rna-hpancreas/) | `samples/sc-rna/hpancreas` (`hpancreas`) | hPancreas + curated CELLxGENE | `[66, 512]` scGPT states + `side.npy` (`[2, 10]`) |
 
 Each two-row slice preserves real `array_index` and remapped offsets so you can run `scip-train preflight` end to end before preparing or requesting a full split (see [Full training data](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training#full-training-data) or [open an issue](https://github.com/InternLM/Sage-SciPerception/issues/new)).
 
@@ -177,3 +178,7 @@ unset SCIP_PROJECTOR_SEED
 ```
 
 `SCIP_PROJECTOR_SHA256` is optional and is checked against the file about to be loaded; the value above is the one the component lists on Hugging Face.
+
+## Single-node EP8 frozen FP8 training {#ep8-fp8}
+
+To train on a single 8-GPU node instead of two 8-GPU BF16 nodes, pass a matching official FP8 checkpoint directory via `SCIP_FP8_EXPERTS` alongside `SCIP_EP_SIZE=8`, `SCIP_SP_SIZE=8`, and `SCIP_GLOBAL_BATCH_SIZE=1`. Setting `SCIP_TRAIN_SIDE_ONLY=1` freezes core state/position weights (`0.0` movement) and trains only the side-channel branch (`sc-rna/hpancreas`).

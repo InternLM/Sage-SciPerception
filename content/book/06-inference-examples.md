@@ -1,21 +1,22 @@
 ---
 title: Inference examples and channel guide
-description: Unified nine-modality inference with vllm_projector.py and the full raw-EEG-to-evaluation walkthrough for NEU06.
+description: Unified ten-task inference with vllm_projector.py and full walkthroughs for NEU06 and single-cell hPancreas.
 book_kind: chapter
 book_number: 6
 weight: 60
 outputs: [HTML, print, markdown]
-linkTitle: Nine-Modality Demos
+linkTitle: Ten-Task Demos
 icon: fa-solid fa-layer-group
 ---
 
-The [`examples/`](https://github.com/InternLM/Sage-SciPerception/tree/main/examples) directory provides three runnable client workflows covering standalone single-task serving, unified nine-modality serving, and raw-signal feature extraction plus benchmark scoring:
+The [`examples/`](https://github.com/InternLM/Sage-SciPerception/tree/main/examples) directory provides four runnable client workflows covering standalone single-task serving, unified ten-task serving, and raw-input feature extraction plus benchmark scoring:
 
 | Example | Scope | Key features |
 | --- | --- | --- |
 | [`examples/vllm_cif.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_cif.py) | Standalone crystal (`cif/jarvis`) client | Self-contained (`load_projector.py` + `modeling_projector.py`), no `evalkit`/`trainkit` install required |
-| [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py) | Unified 9-modality client | Uses `GlmProjectorSession`; supports `discrete`, `side`, `counts`, `atom_numbering`, `payload_labels`, multi-object payloads, and `--sample-dir` |
+| [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py) | Unified 10-task client | Uses `GlmProjectorSession`; supports `discrete`, `side`, `counts`, `atom_numbering`, `payload_labels`, multi-object payloads, and `--sample-dir` |
 | [`examples/neu06/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/neu06/README.md) | Full SciTS NEU06 benchmark loop | Raw EEG extraction (`reve_features.py`), resumable batched generation (`generate_neu06.py`), and CPU scoring |
+| [`examples/hpancreas/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/hpancreas/README.md) | Full hPancreas single-cell loop | Pure-PyTorch B0 scGPT readout extraction (`scgpt_features.py`), `generate_hpancreas.py`, and CPU scoring |
 
 ## Install client dependencies {#setup}
 
@@ -29,7 +30,7 @@ scip download glm-5.3-flash/spectra/qm9s --local-dir ./checkpoints
 
 ## Run directly from public training samples (`--sample-dir`) {#sample-dir}
 
-Two-row `sage-training-data-v1` slices for all nine verified modalities are hosted at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training). After downloading a slice, `vllm_projector.py` automatically loads `nodes.npy`, `offsets.npy`, optional `modality.npy` (`discrete`) or `side.npy` (`side`), `payload_labels`, and `question`.
+Two-row `sage-training-data-v1` slices for all ten verified tasks are hosted at [`yuhangzang/Sage-SciPerception-Training`](https://huggingface.co/datasets/yuhangzang/Sage-SciPerception-Training) (temporary full mirror; first 9 also at `internlm/Sage-SciPerception-Training`). After downloading a slice, `vllm_projector.py` automatically loads `nodes.npy`, `offsets.npy`, optional `modality.npy` (`discrete`) or `side.npy` (`side`), `payload_labels`, and `question`.
 
 Run `--dry-run` first to verify projector loading, channel shapes, and prompt assembly on CPU without starting vLLM:
 
@@ -57,7 +58,7 @@ python examples/vllm_projector.py \
   --model sage-sciperception
 ```
 
-## Input shapes and extra channels across all 9 modalities {#channels}
+## Input shapes and extra channels across all 10 tasks {#channels}
 
 When supplying your own prepared arrays with `--features`, match the input channels declared in the checkpoint's `config.json`:
 
@@ -72,6 +73,7 @@ When supplying your own prepared arrays with `--features`, match the input chann
 | Molecular spectra | `glm-5.3-flash/spectra/qm9s` | `[347, 50]` | `--discrete modality.npy` (`[347, 1]`, values `0`/`1`/`2`) |
 | RNA family classification | `glm-5.3-flash/rna/ncrna` | `[len_seq, 640]` | `--side side.npy` (`[len_seq, 13]` broadcast per nucleotide) |
 | Protein interface sites | `glm-5.3-flash/protein-seq/mpbind` | `[len_win, 1280]` | `--side side.npy` (`[len_win, 2]`) and optional `--payload-labels` |
+| Single-cell annotation | `glm-5.3-flash/sc-rna/hpancreas` | `[<=33, 512]` | `--side side.npy` (`[<=33, 10]` broadcast per cell); see [hPancreas walkthrough](#hpancreas) |
 
 The examples below cover `discrete`, `side`, `payload_labels`, and multi-object inputs:
 
@@ -140,6 +142,33 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
   --references "$SCITS/meta_data.jsonl" --responses "$RUN/responses.jsonl" --out-dir "$RUN/score"
 ```
 
+## hPancreas Single-Cell Full Example (Raw `.h5ad` → Evaluation) {#hpancreas}
+
+[`examples/hpancreas/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/hpancreas/README.md) runs the `glm-5.3-flash/sc-rna/hpancreas` side-only projector and B0 scGPT readout encoder (`encoders/sc-rna/hpancreas/`) on the 4,218-cell `demo_test.h5ad` query split (**79.73%** 11-class Macro-F1, **87.70%** 10-seen Macro-F1, **94.93%** accuracy) in pure PyTorch with zero `scgpt` package dependency:
+
+```bash
+pip install "scipkit[infer,bio]"
+scip download glm-5.3-flash/sc-rna/hpancreas --repo-id yuhangzang/Sage-SciPerception --local-dir ./checkpoints
+hf download yuhangzang/Sage-SciPerception --include "encoders/sc-rna/hpancreas/*" --local-dir ./checkpoints
+
+python examples/hpancreas/scgpt_features.py \
+  --h5ad /path/to/demo_test.h5ad \
+  --encoder-dir ./checkpoints/encoders/sc-rna/hpancreas \
+  --out ./run/features \
+  --device cpu
+
+python examples/hpancreas/generate_hpancreas.py \
+  --features ./run/features \
+  --projector ./checkpoints/projectors/glm-5.3-flash/sc-rna/hpancreas \
+  --base-model /path/to/GLM-5.3-Flash-BF16 \
+  --query /path/to/demo_test.h5ad \
+  --api-base http://127.0.0.1:8000/v1 \
+  --model sage-sciperception \
+  --out ./run/responses.jsonl
+
+scip-eval score --task hpancreas --references /path/to/demo_test.h5ad --responses ./run/responses.jsonl --out-dir ./run/score
+```
+
 ### Extract REVE features, serve, generate, and score
 
 Prepare the client environment on CPU, download the pinned inputs, and extract features with [`reve_features.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/neu06/reve_features.py):
@@ -203,4 +232,31 @@ python examples/neu06/generate_neu06.py --features "$RUN/features" --projector "
   --api-base http://127.0.0.1:8000/v1 --model sage-sciperception --out "$RUN/responses.jsonl"
 uv run --project evalkit scip-eval score --task scits-neu06 \
   --references "$SCITS/meta_data.jsonl" --responses "$RUN/responses.jsonl" --out-dir "$RUN/score"
+```
+
+## hPancreas Single-Cell Full Example (Raw `.h5ad` → Evaluation) {#hpancreas}
+
+[`examples/hpancreas/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/hpancreas/README.md) runs the `glm-5.3-flash/sc-rna/hpancreas` side-only projector and B0 scGPT readout encoder (`encoders/sc-rna/hpancreas/`) on the 4,218-cell `demo_test.h5ad` query split (**79.73%** 11-class Macro-F1, **87.70%** 10-seen Macro-F1, **94.93%** accuracy) in pure PyTorch with zero `scgpt` package dependency:
+
+```bash
+pip install "scipkit[infer,bio]"
+scip download glm-5.3-flash/sc-rna/hpancreas --repo-id yuhangzang/Sage-SciPerception --local-dir ./checkpoints
+hf download yuhangzang/Sage-SciPerception --include "encoders/sc-rna/hpancreas/*" --local-dir ./checkpoints
+
+python examples/hpancreas/scgpt_features.py \
+  --h5ad /path/to/demo_test.h5ad \
+  --encoder-dir ./checkpoints/encoders/sc-rna/hpancreas \
+  --out ./run/features \
+  --device cpu
+
+python examples/hpancreas/generate_hpancreas.py \
+  --features ./run/features \
+  --projector ./checkpoints/projectors/glm-5.3-flash/sc-rna/hpancreas \
+  --base-model /path/to/GLM-5.3-Flash-BF16 \
+  --query /path/to/demo_test.h5ad \
+  --api-base http://127.0.0.1:8000/v1 \
+  --model sage-sciperception \
+  --out ./run/responses.jsonl
+
+scip-eval score --task hpancreas --references /path/to/demo_test.h5ad --responses ./run/responses.jsonl --out-dir ./run/score
 ```

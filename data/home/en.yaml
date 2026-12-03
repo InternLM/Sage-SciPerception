@@ -52,7 +52,7 @@ cards:
       icon: fa-solid fa-book-open
       url: docs/
     - title: Tasks & scores
-      desc: Nine released projectors with encoders, metrics, and checkpoint links.
+      desc: Ten released projectors across nine modalities with encoders, metrics, and checkpoint links.
       icon: fa-solid fa-table
       url: docs/tasks/
     - title: Tutorial

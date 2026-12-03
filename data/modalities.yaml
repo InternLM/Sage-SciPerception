@@ -170,8 +170,7 @@ modalities:
       format_label: m/z 峰列表
   - slug: singlecell
     domain: bio
-    status: wanted
-    issue_url: https://github.com/InternLM/Sage-SciPerception/issues/new?labels=help+wanted&title=feat(modality):+support+single-cell+transcriptomics
+    status: released
     en:
       title: Single-Cell
       subtitle: Reading tens of thousands of genes per cell

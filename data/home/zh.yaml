@@ -52,7 +52,7 @@ cards:
       icon: fa-solid fa-book-open
       url: docs/
     - title: 任务与得分
-      desc: 九个已发布投影模块的编码器、指标、得分与权重入口。
+      desc: 九类模态、十个已发布投影模块的编码器、指标、得分与权重入口。
       icon: fa-solid fa-table
       url: docs/tasks/
     - title: 教程

@@ -7,7 +7,7 @@ icon: fa-solid fa-ruler
 
 [EvalKit](https://github.com/InternLM/Sage-SciPerception/tree/main/evalkit) 维护版本化评测协议、评分和预测生成循环。评分在 CPU 上运行，不需要 torch、transformers 或网络，只需 Python 3.12 和 [uv](https://docs.astral.sh/uv/)。
 
-EvalKit 已注册全部九个已发布任务的评测协议，下文以 [SciTS NEU06](/docs/tasks/eeg-neu06/) 作为端到端示例。
+EvalKit 已注册全部十个已发布任务的评测协议，下文以 [SciTS NEU06](/docs/tasks/eeg-neu06/) 作为端到端示例。
 
 ## 已注册数据集 {#datasets}
 
@@ -22,6 +22,7 @@ EvalKit 已注册全部九个已发布任务的评测协议，下文以 [SciTS N
 | `beacon-ncrna` | [BEACON ncRNA](/docs/tasks/rna-ncrna/) | `beacon-rna-bioinstructions-v1` | 无（仅标准库） |
 | `mpbind-ba1` | [MPBind](/docs/tasks/protein-seq-mpbind/) | `mpbind-ppi-reconstructed-ba1-sequence-sites-v1` | 无（仅标准库） |
 | `simxrd-ol` | [SimXRD OL](/docs/tasks/xrd-simxrd/) | `simxrd-ol-crystal7-text-maxbin0.1deg-v1` | 无（仅标准库） |
+| `hpancreas` | [hPancreas](/docs/tasks/sc-rna-hpancreas/) | `scgpt-hpancreas-v1` | `h5py`（`pip install "scipkit[bio]"`） |
 
 ## 为已保存的预测评分 {#score}
 
@@ -82,7 +83,7 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
 | `datasets/__init__.py` | 注册表 `DATASETS` |
 | `contract.py`、`score.py`、`cli.py` | 预测文件读取、评分调度、结果写出和 `scip-eval score` |
 | `generation.py` | 生成循环：并发、记录 `http_status` 的 OpenAI 兼容 `/completions` 请求、运行绑定的追加与续跑 |
-| `glm_prompt_embeds.py` | GLM 加 projector 载荷的 vLLM `prompt_embeds` 适配器（`GlmProjectorPrompt` 与可复用的变长 `GlmProjectorSession`），覆盖九个 `atom` 投影模块模态（支持多对象、`atom_numbering`/`payload_labels` 及可选的 `discrete`/`side`/`counts` 透传），运行时需要 torch、transformers、safetensors |
+| `glm_prompt_embeds.py` | GLM 加 projector 载荷的 vLLM `prompt_embeds` 适配器（`GlmProjectorPrompt` 与可复用的变长 `GlmProjectorSession`），覆盖十个 `atom` 投影模块任务（支持多对象、`atom_numbering`/`payload_labels` 及可选的 `discrete`/`side`/`counts` 透传），运行时需要 torch、transformers、safetensors |
 
 **新增数据集或任务**：在套件模块中实现一个 `EvalDataset` 子类，在 `datasets/__init__.py` 登记，并在 `tests/` 加固定样例。调度和 CLI 不需要改动。
 
