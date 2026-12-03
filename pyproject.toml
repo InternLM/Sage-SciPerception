@@ -1,6 +1,6 @@
 [project]
 name = "scipkit"
-version = "0.2.1"
+version = "0.2.2"
 description = "Scientific perception for language models: unified evaluation, projector loading, and training."
 readme = "README.md"
 license = "Apache-2.0"
@@ -13,9 +13,9 @@ dependencies = [
 
 [project.optional-dependencies]
 infer = ["torch>=2.2", "transformers>=4.45"]
-bio = ["scipy>=1.13"]
+bio = ["h5py>=3.10", "scipy>=1.13"]
 chem = ["rdkit", "myopic-mces", "pulp"]
-all = ["torch>=2.2", "transformers>=4.45", "scipy>=1.13", "rdkit", "myopic-mces", "pulp"]
+all = ["torch>=2.2", "transformers>=4.45", "h5py>=3.10", "scipy>=1.13", "rdkit", "myopic-mces", "pulp"]
 
 [project.urls]
 Homepage = "https://internlm.github.io/Sage-SciPerception/"

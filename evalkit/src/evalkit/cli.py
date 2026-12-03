@@ -12,6 +12,7 @@ from evalkit.datasets import DATASETS
 from evalkit.score import score_files, write_outputs
 
 _OPTIONAL_MODULES = (
+    "h5py",
     "numpy",
     "torch",
     "transformers",

@@ -28,6 +28,7 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
 | `beacon-ncrna` | `beacon-rna-bioinstructions-v1` | none (stdlib) |
 | `mpbind-ba1` | `mpbind-ppi-reconstructed-ba1-sequence-sites-v1` | none (stdlib) |
 | `simxrd-ol` | `simxrd-ol-crystal7-text-maxbin0.1deg-v1` | none (stdlib) |
+| `hpancreas` | `scgpt-hpancreas-v1` | `h5py` (`pip install "scipkit[bio]"`) |
 
 ## Extending
 
@@ -63,4 +64,4 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
 | Macro-F1 | Mean F1 over the reference classes that occur in the scored rows, with TP/FP/FN counted by label-set membership |
 | Accuracy | The predicted label set equals the reference set |
 
-Parsing and scoring follow the rules used for the published Sage-SciPerception v0.1.0 scores.
+Parsing and scoring follow the rules used for the published Sage-SciPerception scores. For `hpancreas` (`scgpt-hpancreas-v1`), `scip-eval score` verifies the frozen 4,218-cell `demo_test.h5ad` digest (`d637cc52…6d2b`), parses case-insensitive 11-class labels in `<answer>...</answer>`, and reports unweighted 11-class Macro-F1 and accuracy.

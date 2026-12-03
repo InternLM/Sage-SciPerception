@@ -1,6 +1,6 @@
 [project]
 name = "trainkit"
-version = "0.2.1"
+version = "0.2.2"
 description = "Train scientific projectors with XTuner"
 readme = "README.md"
 license = "Apache-2.0"

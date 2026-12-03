@@ -1,4 +1,7 @@
+import importlib.util
 from pathlib import Path
+import sys
+from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pytest
@@ -102,3 +105,159 @@ def test_unsupported_architectures_fail_explicitly() -> None:
     for field in ("graph_layers", "context_layers", "stem_dims", "tokens"):
         with pytest.raises(ValueError, match=field):
             projector.build({**base, field: 1}, 16)
+
+
+def test_hpancreas_side_only_freezes_core() -> None:
+    model = projector.build({
+        "kind": "atom", "feature_dim": 512, "index_dim": 32, "max_atoms": 33,
+        "hidden_dim": 1024, "side_dim": 10, "side_hidden_dim": 128,
+    }, output_dim=4096, train_side_only=True)
+    frozen = {name for name, param in model.named_parameters() if not param.requires_grad}
+    assert frozen == {
+        "atom_index.weight", "layers.0.weight", "layers.0.bias", "layers.1.weight",
+        "layers.1.bias", "layers.3.weight", "layers.3.bias",
+    }
+    trainable = {name: param for name, param in model.named_parameters() if param.requires_grad}
+    assert trainable.keys() == {"side.0.weight", "side.2.weight"}
+    assert sum(param.numel() for param in trainable.values()) == 525_568
+
+
+@pytest.fixture
+def frozen_fp8(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    def init_grouped_linear(
+        self: Any, parts: int = 1, *, tp_enabled: bool = False, moe_bias: bool = False,
+        inputs: int = 128, width: int | None = None,
+    ) -> None:
+        torch.nn.Module.__init__(self)
+        self.tp_enabled = tp_enabled
+        self.moe_bias = moe_bias
+        self.num_routed_experts = 4
+        self.local_expert_start, self.local_expert_end = 1, 3
+        self.local_num_routed_experts = 2
+        self.local_in_features = inputs
+        self.local_out_features = parts * 128 if width is None else width
+
+    def stub(name: str, **attrs: Any) -> None:
+        module = ModuleType(name)
+        module.__dict__.update(attrs)
+        monkeypatch.setitem(sys.modules, name, module)
+
+    stub("xtuner.v1.engine.train_engine", HFCheckpointLoader=object)
+    stub("xtuner.v1.float8", float8_gmm_tile_wise=ModuleType("float8_gmm_tile_wise"))
+    grouped_linear = type("GroupedLinear", (torch.nn.Module,), {"__init__": init_grouped_linear})
+    stub("xtuner.v1.module.grouped_linear.moe_group_linear", GroupedLinear=grouped_linear)
+    stub("xtuner.v1.model.base", BaseModel=type("BaseModel", (torch.nn.Module,), {}))
+    spec = importlib.util.find_spec("trainkit.xtuner_ext.frozen_fp8")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize("option", ["tp_enabled", "moe_bias"])
+def test_frozen_experts_reject_tp_and_bias(frozen_fp8: ModuleType, option: str) -> None:
+    with pytest.raises(ValueError, match="without expert TP or bias"):
+        frozen_fp8.FrozenExperts(frozen_fp8.GroupedLinear(**{option: True}), ["weight"] * 4)
+
+
+@pytest.mark.parametrize("num_keys", [0, 5, 12])
+def test_frozen_experts_reject_bad_key_mapping(frozen_fp8: ModuleType, num_keys: int) -> None:
+    with pytest.raises(ValueError, match="unexpected Hugging Face projection mapping"):
+        frozen_fp8.FrozenExperts(frozen_fp8.GroupedLinear(), ["weight"] * num_keys)
+
+
+@pytest.mark.parametrize("parts", [1, 2])
+def test_frozen_experts_load_rank_local_blocks(frozen_fp8: ModuleType, parts: int) -> None:
+    keys = [f"expert.{i}.part.{j}.weight" for i in range(4) for j in range(parts)]
+    experts = frozen_fp8.FrozenExperts(frozen_fp8.GroupedLinear(parts), keys)
+    local_keys = keys[parts:3 * parts]
+    assert experts.parts == parts
+    assert experts.keys == local_keys
+    tensors = {}
+    for i, key in enumerate(local_keys, start=1):
+        tensors[key] = torch.full((128, 128), i).to(torch.float8_e4m3fn)
+        tensors[key + "_scale_inv"] = torch.tensor([[i / 2]], dtype=torch.float32)
+    experts.load(SimpleNamespace(load=tensors.__getitem__), torch.device("cpu"))
+
+    assert experts.weight.dtype == torch.float8_e4m3fn
+    assert experts.scale.dtype == torch.float32
+    assert experts.weight.shape == (2, parts * 128, 128)
+    assert experts.scale.shape == (2, parts, 1)
+    for i, key in enumerate(local_keys):
+        expert, part = divmod(i, parts)
+        torch.testing.assert_close(
+            experts.weight[expert, part * 128:(part + 1) * 128].float(), tensors[key].float(),
+        )
+        torch.testing.assert_close(experts.scale[expert, part:part + 1], tensors[key + "_scale_inv"])
+
+
+@pytest.mark.parametrize(("inputs", "width"), [(127, 256), (128, 254), (128, 257)])
+def test_frozen_experts_reject_unaligned_load(frozen_fp8: ModuleType, inputs: int, width: int) -> None:
+    original = frozen_fp8.GroupedLinear(parts=2, inputs=inputs, width=width)
+    experts = frozen_fp8.FrozenExperts(original, ["weight"] * 8)
+    with pytest.raises(ValueError, match="do not align to 128-element blocks"):
+        experts.load(SimpleNamespace(), torch.device("cpu"))
+
+
+@pytest.mark.parametrize(("field", "problem"), [
+    ("weight", "missing"), ("weight", "shape"), ("weight", "dtype"),
+    ("weight_scale_inv", "missing"), ("weight_scale_inv", "shape"), ("weight_scale_inv", "dtype"),
+])
+def test_frozen_experts_reject_invalid_checkpoint_tensors(frozen_fp8: ModuleType, field: str, problem: str) -> None:
+    experts = frozen_fp8.FrozenExperts(frozen_fp8.GroupedLinear(), ["weight"] * 4)
+    tensors = {
+        "weight": torch.zeros(128, 128).to(torch.float8_e4m3fn),
+        "weight_scale_inv": torch.ones(1, 1, dtype=torch.float32),
+    }
+    if problem == "missing":
+        del tensors[field]
+    elif problem == "shape":
+        tensors[field] = tensors[field].flatten()
+    else:
+        tensors[field] = tensors[field].to(torch.bfloat16)
+    with pytest.raises(ValueError, match="checkpoint tensor or block scales do not match weight"):
+        experts.load(SimpleNamespace(load=tensors.get), torch.device("cpu"))
+
+
+def test_empty_frozen_grouped_gemm_returns_bfloat16(frozen_fp8: ModuleType) -> None:
+    inputs = torch.empty(0, 128, dtype=torch.float32)
+    weights = torch.empty(2, 256, 128, dtype=torch.float8_e4m3fn)
+    scales = torch.ones(2, 2, 1)
+    counts = torch.zeros(2, dtype=torch.int32)
+    op = frozen_fp8.FrozenGroupedGemm
+    output = op.apply(inputs, weights, scales, counts)
+    assert output.shape == (0, 256) and output.dtype == torch.bfloat16
+    ctx = SimpleNamespace(saved_tensors=(weights, scales, counts))
+    grad_input, *unused = op.backward(ctx, output.float())
+    assert grad_input.shape == inputs.shape and grad_input.dtype == torch.bfloat16
+    assert unused == [None, None, None]
+
+
+def test_replace_experts_preserves_module_structure(frozen_fp8: ModuleType) -> None:
+    original = frozen_fp8.GroupedLinear()
+    untouched = torch.nn.Identity()
+    block = torch.nn.ModuleDict({"experts": original, "keep": untouched})
+    model = torch.nn.Sequential(block)
+    keys = {"0.experts.weight": [f"expert.{i}.weight" for i in range(4)]}
+    replacements = frozen_fp8.replace_experts(model, keys.__getitem__)
+    assert model[0] is block and list(block) == ["experts", "keep"] and block["keep"] is untouched
+    assert replacements == [block["experts"]]
+    assert isinstance(block["experts"], frozen_fp8.FrozenExperts)
+    assert block["experts"].keys == ["expert.1.weight", "expert.2.weight"]
+
+
+def test_bf16_frozen_weights_preserves_trainable_pinned_and_gate_weights(frozen_fp8: ModuleType) -> None:
+    base = sys.modules["xtuner.v1.model.base"].BaseModel()
+    base.precision = SimpleNamespace(param_names=("weight", "pinned.weight"))
+    base.register_parameter("weight", torch.nn.Parameter(torch.ones(1), requires_grad=False))
+    for name in ("ordinary", "trainable", "pinned", "gate"):
+        base.add_module(name, torch.nn.Linear(2, 2, bias=False).requires_grad_(name == "trainable"))
+    original = dict(base.named_parameters())
+    frozen_fp8.bf16_frozen_weights(base)
+    assert base.ordinary.weight.dtype == torch.bfloat16
+    assert not base.ordinary.weight.requires_grad
+    torch.testing.assert_close(base.ordinary.weight, original["ordinary.weight"].to(torch.bfloat16))
+    for name in ("weight", "trainable.weight", "pinned.weight", "gate.weight"):
+        param = base.get_parameter(name)
+        assert param is original[name] and param.dtype == torch.float32
+    assert base.trainable.weight.requires_grad

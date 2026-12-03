@@ -4,13 +4,13 @@ TrainKit trains a scientific projector with [XTuner](https://github.com/InternLM
 
 Training reads a prepared `sage-training-data-v1` export — a manifest, the rows of a split, and the frozen encoder states a row's `array_index` names — through [`dataset.py`](src/trainkit/dataset.py). Data preparation, signal processing and feature encoding are not part of this repository.
 
-For all nine published `atom` projector modalities, use `scip-train preflight` (`neu06-preflight` remains available as an alias) and [`recipes/projector_sft.py`](recipes/projector_sft.py), which support optional `discrete`, `side`, `readout`, `task_head`, `output_scale`, `depth`, and multi-object / `atom_numbering` prompts.
+For all ten published `atom` projector modalities and tasks, use `scip-train preflight` (`neu06-preflight` remains available as an alias) and [`recipes/projector_sft.py`](recipes/projector_sft.py), which support optional `discrete`, `side`, `readout`, `task_head`, `output_scale`, `depth`, and multi-object / `atom_numbering` prompts. Both 2-node 16-GPU BF16 training and single-node 8-GPU EP8 frozen-FP8 training are supported.
 
 ## Training data
 
 Training splits are curated from each task's public scientific dataset and kept strictly disjoint from EvalKit's held-out evaluation splits by subject, protein target, crystal geometry or composition, or year. Rather than feeding raw signals or biological sequences into training, each export stores frozen scientific encoder outputs or spectral representations paired with multi-turn instruction rows; language supervision loss is applied only to assistant response tokens while projected scientific payload positions are masked out.
 
-Runnable two-row exports for all nine verified modalities are published at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) using the `sage-training-data-v1` layout:
+Runnable two-row exports for all ten verified tasks are published in [`sage-training-data-v1`](https://huggingface.co/datasets/yuhangzang/Sage-SciPerception-Training) (temporary full 10-task mirror on `yuhangzang/Sage-SciPerception-Training`; the initial 9 tasks are also at `internlm/Sage-SciPerception-Training`):
 
 ```text
 <export>/
@@ -36,6 +36,7 @@ Runnable two-row exports for all nine verified modalities are published at [`int
 | Protein Struct (`protein-struct/psr`) | `samples/protein-struct/psr` (`psr`) | ATOM3D PSR (`PSR-split-by-year`) | `[451, 384]` ProteinMPNN `v48-020` states |
 | Protein Seq (`protein-seq/mpbind`) | `samples/protein-seq/mpbind` (`mpbind`) | MPBind BA1 | `[136, 1280]` ESM-2 states + `side.npy` (`[136, 2]`) |
 | XRD (`xrd/simxrd`) | `samples/xrd/simxrd` (`simxrd`) | SimXRD-4M (`OLtrain`/`OLval`) | `[220, 512]` SimXRD residual CNN states |
+| Single-cell RNA (`sc-rna/hpancreas`) | `samples/sc-rna/hpancreas` (`hpancreas`) | hPancreas + curated human pancreas cohorts | `[66, 512]` scGPT states + `side.npy` (`[2, 10]`) |
 
 Each two-row slice preserves real `array_index` and remapped offsets so you can run `scip-train preflight` end to end before preparing or requesting a full split (see [Full training data](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training#full-training-data) or [open an issue](https://github.com/InternLM/Sage-SciPerception/issues/new)).
 
@@ -80,7 +81,7 @@ hf download internlm/Sage-SciPerception-Training --repo-type dataset \
   --include "samples/eeg/neu06/*" --local-dir "$WORK/training-samples"
 ```
 
-Replace `$DATA` with any of the nine published sample directories above (matching `--include` and `$PROJECTOR`), or point it at your own export to train on your own data.
+Replace `$DATA` with any of the ten published sample directories above (matching `--include` and `$PROJECTOR`, passing `--repo-id yuhangzang/Sage-SciPerception` / `yuhangzang/Sage-SciPerception-Training` for `sc-rna/hpancreas`), or point it at your own export to train on your own data.
 
 ## Preflight
 
@@ -167,3 +168,23 @@ unset SCIP_PROJECTOR_SEED
 ```
 
 `SCIP_PROJECTOR_SHA256` is optional and is checked against the file about to be loaded; the value above is the one the component lists on Hugging Face.
+
+## Single-node EP8 frozen FP8 training
+
+[`recipes/projector_sft.py`](recipes/projector_sft.py) also runs on a single 8-GPU node by loading frozen MoE routed experts in FP8 (with blockwise scales and BF16 activations/attention) across `SP=8, EP=8`:
+
+```bash
+export SCIP_MODEL_PATH=/path/to/GLM-5.3-Flash-BF16
+export SCIP_FP8_EXPERTS=/path/to/GLM-5.3-Flash-FP8
+export SCIP_MANIFEST="$DATA/dataset.json"
+export SCIP_PROJECTOR="$PROJECTOR"
+export SCIP_EP_SIZE=8 SCIP_SP_SIZE=8 SCIP_GLOBAL_BATCH_SIZE=1
+# Optional for side-channel-only projectors (such as sc-rna/hpancreas):
+export SCIP_TRAIN_SIDE_ONLY=1
+
+python -m torch.distributed.run --standalone --nproc-per-node 8 \
+  "$XTUNER/xtuner/v1/train/cli/sft.py" \
+  --config "$REPO/trainkit/recipes/projector_sft.py"
+```
+
+When `SCIP_TRAIN_SIDE_ONLY=1` is set, all core state/position projection tensors remain frozen (`0.0` gradient norm) and only the side-channel branch and head are updated.

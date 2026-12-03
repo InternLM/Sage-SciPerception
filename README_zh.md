@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://pypi.org/project/scipkit/"><img src="https://img.shields.io/pypi/v/scipkit?style=flat&amp;labelColor=4B5563&amp;color=00866F" alt="PyPI scipkit"></a>
-  <a href="https://internlm.github.io/Sage-SciPerception/zh/modalities/"><img src="https://img.shields.io/badge/%E6%A8%A1%E6%80%81-8%20%E7%B1%BB%20(9%20%E4%BB%BB%E5%8A%A1)-00866F?style=flat&amp;labelColor=4B5563" alt="支持模态"></a>
+  <a href="https://internlm.github.io/Sage-SciPerception/zh/modalities/"><img src="https://img.shields.io/badge/%E6%A8%A1%E6%80%81-9%20%E7%B1%BB%20(10%20%E4%BB%BB%E5%8A%A1)-00866F?style=flat&amp;labelColor=4B5563" alt="支持模态"></a>
   <a href="https://internlm.github.io/Sage-SciPerception/zh/"><img src="https://img.shields.io/badge/%E6%96%87%E6%A1%A3-%E5%AE%98%E7%BD%91-00866F?style=flat&amp;labelColor=4B5563" alt="文档站"></a>
   <a href="https://huggingface.co/internlm/Sage-SciPerception"><img src="https://img.shields.io/badge/%F0%9F%A4%97-%E6%A8%A1%E5%9E%8B%E6%9D%83%E9%87%8D-00866F?style=flat&amp;labelColor=4B5563" alt="Hugging Face 权重"></a>
   <a href="https://huggingface.co/datasets/internlm/Sage-SciPerception-Training"><img src="https://img.shields.io/badge/%F0%9F%A4%97-%E8%AE%AD%E7%BB%83%E6%A0%B7%E4%BE%8B-00866F?style=flat&amp;labelColor=4B5563" alt="训练样例"></a>
@@ -38,6 +38,7 @@
 
 ## 最新动态
 
+- **2026-12（`v0.2.2`）**：新增第 10 项任务 / 第 9 类模态 **`sc-rna/hpancreas`**（B0 scGPT 读出与 side-only 投影模块：11 类 Macro-F1 **79.73%**、准确率 **94.93%**）、纯 PyTorch 客户端 [`examples/hpancreas/`](examples/hpancreas/README.md) 及单节点 EP8 冻结 FP8 训练配方（`trainkit`）；全量 10 模态镜像与 B0 编码器权重暂托管于 [`yuhangzang/Sage-SciPerception`](https://huggingface.co/yuhangzang/Sage-SciPerception)。
 - **2026-12（`v0.2.1`）**：发布 PyPI 包 **`scipkit`**（`pip install scipkit`、统一 `scip` 命令入口）、泛化支持非 GLM 底座的 **`ProjectorSession`**、全九模态通用示例 [`examples/vllm_projector.py`](examples/vllm_projector.py) 与官网[支持模态总览](https://internlm.github.io/Sage-SciPerception/zh/modalities/)。
 - **2026-11**：公开全部 9 项 `EvalKit` 基准评测、统一 `TrainKit` 配方及 [Hugging Face 训练样例切片](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)。
 
@@ -96,7 +97,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 
 | 主题 | 文档站页面 | 仓库入口 |
 |---|---|---|
-| 支持模态 | [模态总览](https://internlm.github.io/Sage-SciPerception/zh/modalities/) | 按学科浏览 8 类模态介绍、常见数据与实测效果 |
+| 支持模态 | [模态总览](https://internlm.github.io/Sage-SciPerception/zh/modalities/) | 按学科浏览 9 类模态介绍、常见数据与实测效果（10 项任务） |
 | 快速开始 | [快速开始](https://internlm.github.io/Sage-SciPerception/zh/docs/start/) | [`load_projector.py`](load_projector.py)、[`modeling_projector.py`](modeling_projector.py) |
 | 通过 vLLM 推理 | [推理指南](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/inference/) | [`examples/README.md`](examples/README.md)、[`examples/vllm_projector.py`](examples/vllm_projector.py)、[`examples/vllm_cif.py`](examples/vllm_cif.py) |
 | 训练投影模块 | [训练指南](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/training/) | [`trainkit/README.md`](trainkit/README.md) · [训练样例](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) |
@@ -118,8 +119,9 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 | [BEACON ncRNA](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/rna-ncrna/)<br>RNA 家族分类 | 准确率（%） | **97.35** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/rna/ncrna) | [`beacon-ncrna`](evalkit/README.md#registered-datasets) |
 | [SimXRD OL](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/xrd-simxrd/)<br>晶系分类 | 准确率（%） | **63.60** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/xrd/simxrd) | [`simxrd-ol`](evalkit/README.md#registered-datasets) |
 | [ATOM3D PSR](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/protein-struct-psr/)<br>蛋白质结构排序 | Spearman（%） | **35.36** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/protein-struct/psr) | [`atom3d-psr`](evalkit/README.md#registered-datasets) |
+| [hPancreas](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/sc-rna-hpancreas/)<br>单细胞注释 | 宏平均 F1（%） | **79.73** | [文件](https://huggingface.co/yuhangzang/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/sc-rna/hpancreas) | [`hpancreas`](evalkit/README.md#registered-datasets) · [hPancreas 指南](examples/hpancreas/README.md) |
 
-不同任务的指标不能直接比较：**MAD/MAE 是越高越好的比值。** MPBind 使用 assembly-1 重建评测集及逐蛋白平均 F1；PSR 使用平均 Spearman。表中成绩来自分别训练的任务模块。
+不同任务的指标不能直接比较：**MAD/MAE 是越高越好的比值。** MPBind 使用 assembly-1 重建评测集及逐蛋白平均 F1；PSR 使用平均 Spearman；下载 `sc-rna/hpancreas` 与 `encoders/sc-rna/hpancreas/` 请加 `--repo-id yuhangzang/Sage-SciPerception`。表中成绩来自分别训练的任务模块。
 
 ## 参与贡献与 Roadmap
 
@@ -150,7 +152,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 @misc{sage_sciperception,
   author       = {{InternLM}},
   title        = {{Sage-SciPerception}},
-  version      = {0.2.1},
+  version      = {0.2.2},
   note         = {GitHub repository},
   year         = {2026},
   url          = {https://github.com/InternLM/Sage-SciPerception}

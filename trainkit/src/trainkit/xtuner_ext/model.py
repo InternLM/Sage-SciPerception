@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 import torch
 import torch.distributed as dist
 from xtuner.v1.data_proto import SequenceContext
+from xtuner.v1.engine.train_engine import HFCheckpointLoader
 from xtuner.v1.model.compose.glm53 import Glm53BaseConfig
 from xtuner.v1.model.compose.glm53.modeling_glm53 import Glm53ForConditionalGeneration
 from xtuner.v1.utils import log_rank0
@@ -15,6 +16,7 @@ from xtuner.v1.utils import log_rank0
 from evalkit.glm_prompt_embeds import file_sha256
 from trainkit.xtuner_ext import XTUNER_REVISION, projector
 from trainkit.xtuner_ext.data import PAYLOAD_MODALITY
+from trainkit.xtuner_ext.frozen_fp8 import FrozenExperts, bf16_frozen_weights, replace_experts
 
 INIT_ALIASES = {"released": "released", "warm-start": "released", "random": "random"}
 
@@ -44,12 +46,19 @@ class SciProjectorSettings(BaseModel):
 class SciGlm53Config(Glm53BaseConfig):
     model_config = ConfigDict(title="GLM-5.3-Flash with a scientific projector", extra="forbid")
     sci_projector: SciProjectorSettings
+    fp8_expert_checkpoint: Path | None = None
 
     def build(self) -> "SciGlm53":
         if not (self.freeze_vision and self.freeze_projector and self.freeze_language):
             raise ValueError("scientific-projector SFT freezes the whole GLM base")
         if self.only_llm_forward:
             raise ValueError("only_llm_forward rewrites the freeze flags; this config sets them explicitly")
+        if self.fp8_expert_checkpoint is not None and (
+            not dist.is_initialized() or dist.get_world_size() != 8 or self.text_config.ep_size != 8
+            or self.text_config.expert_tp_size != 1 or self.text_config.float8_cfg is not None
+            or not self.dcp_ignore_frozen_params
+        ):
+            raise ValueError("frozen FP8 experts require one EP8 group, BF16 compute config and frozen-weight reload")
         return SciGlm53(self)
 
     @classmethod
@@ -85,6 +94,13 @@ class SciGlm53(Glm53ForConditionalGeneration):
         self.sci_projector.fp32_param_names = tuple(
             name for name, _ in self.sci_projector.named_parameters()
         )
+        self._frozen_experts: list[FrozenExperts] = []
+        if config.fp8_expert_checkpoint is not None:
+            lm = self.language_model
+            self._frozen_experts = replace_experts(lm, lm.to_hf_key_list)
+            if not self._frozen_experts:
+                raise ValueError("the GLM checkpoint has no routed experts")
+            bf16_frozen_weights(self)
 
     def fully_shard(self, fsdp_config: Any) -> Any:
         """Shard natively, then re-assert the base freeze and projector trainability policy."""
@@ -186,6 +202,12 @@ class SciGlm53(Glm53ForConditionalGeneration):
         if not strict:
             raise ValueError("the frozen GLM base must load strictly")
         result = super().from_hf(hf_path, strict=True)
+        if self.config.fp8_expert_checkpoint is not None:
+            loader = HFCheckpointLoader(self.config.fp8_expert_checkpoint)
+            for expert in self._frozen_experts:
+                expert.load(loader, torch.device(self.device))
+            expert_gib = sum(expert.weight.numel() for expert in self._frozen_experts) / (2**30)
+            log_rank0.info(f"Loaded {expert_gib:.2f} GiB of frozen FP8 expert values per rank")
         settings = self.config.sci_projector
         if settings.random_init:
             self._initialize_projector()

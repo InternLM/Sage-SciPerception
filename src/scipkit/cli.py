@@ -13,7 +13,7 @@ def _version() -> str:
     try:
         return version("scipkit")
     except PackageNotFoundError:
-        return "0.2.1"
+        return "0.2.2"
 
 
 def _build_parser() -> argparse.ArgumentParser:
