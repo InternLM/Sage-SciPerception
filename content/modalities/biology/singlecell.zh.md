@@ -23,6 +23,6 @@ url: /zh/modalities/singlecell/
 
 | 榜单 / 任务 | 指标 ↑ | 得分 | 权重与编码器 |
 | --- | --- | ---: | --- |
-| [`hpancreas`](/zh/docs/tasks/sc-rna-hpancreas/)<br>人类胰腺细胞注释 | 11 类宏平均 F1（%） | **79.73** | [HF projector 与 B0 编码器（`yuhangzang/Sage-SciPerception`）](https://huggingface.co/yuhangzang/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/sc-rna/hpancreas) |
+| [`hpancreas`](/docs/tasks/sc-rna-hpancreas/)<br>人类胰腺细胞注释 | 11 类宏平均 F1（%） | **79.73** | [HF projector 与 B0 编码器（`yuhangzang/Sage-SciPerception`）](https://huggingface.co/yuhangzang/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/sc-rna/hpancreas) |
 
 在官方 4,218 细胞冻结测试集上，B0 `side-only` projector（`hf-858`）取得 **79.73%** 11 类 Macro-F1、**87.70%** 10 见类 Macro-F1 与 **94.93%** 准确率。完整纯 PyTorch 特征提取与 vLLM 推理步骤见 [`examples/hpancreas/README.md`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/hpancreas/README.md)。

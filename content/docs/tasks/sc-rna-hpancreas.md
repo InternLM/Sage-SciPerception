@@ -5,7 +5,7 @@ description: Checkpoint interface and evaluation parameters for glm-5.3-flash/sc
 weight: 100
 ---
 
-Technical interface and evaluation parameters for `glm-5.3-flash/sc-rna/hpancreas`; see [Single-Cell](/modalities/singlecell/) for modality background and datasets.
+Technical interface and evaluation parameters for `glm-5.3-flash/sc-rna/hpancreas`; see [Single-Cell](/modalities/biology/singlecell/) for modality background and datasets.
 
 | Field | Value |
 |---|---|
