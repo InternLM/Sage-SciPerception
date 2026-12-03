@@ -6,6 +6,7 @@ from evalkit.datasets.atom3d import Atom3dPsr
 from evalkit.datasets.base import EvalDataset
 from evalkit.datasets.beacon import BeaconNcRna
 from evalkit.datasets.gue import GueSplice
+from evalkit.datasets.hpancreas import HPancreas
 from evalkit.datasets.llm4mat import Llm4MatJarvis
 from evalkit.datasets.mpbind import MpbindBa1
 from evalkit.datasets.qm9s import Qm9sAllSpectra
@@ -24,5 +25,6 @@ DATASETS: dict[str, EvalDataset[Any]] = {
         BeaconNcRna(),
         MpbindBa1(),
         SimXrdOl(),
+        HPancreas(),
     )
 }

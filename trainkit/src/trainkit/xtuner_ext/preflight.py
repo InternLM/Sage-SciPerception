@@ -97,6 +97,7 @@ def collate_check(
                 "samples": len(seq_ctx.num_img_tokens or []),
                 "payload_placeholders": int(mask.sum()),
                 "payload_states": int(seq_ctx.pixel_values.shape[0]),
+                "payload_feature_width": int(seq_ctx.pixel_values.shape[-1]),
                 "supervised_tokens": int((labels != prompt_lib.IGNORE_INDEX).sum()),
                 "supervised_payload_positions": int(((labels != prompt_lib.IGNORE_INDEX) & mask).sum()),
                 "padding": int(seq_ctx.num_padding),

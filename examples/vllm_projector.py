@@ -1,8 +1,9 @@
 """Send any Sage-SciPerception projector's scientific inputs to a matching vLLM server.
 
-Supports all nine published task configurations via `evalkit.glm_prompt_embeds.GlmProjectorSession`:
+Supports all ten published task configurations via `evalkit.glm_prompt_embeds.GlmProjectorSession`:
 single or multi-object payloads, `atom_numbering` / `payload_labels`, `discrete` channels
-(e.g. `spectra/qm9s`), and `side` / `counts` channels (e.g. `rna/ncrna`, `protein-seq/mpbind`).
+(e.g. `spectra/qm9s`), and `side` / `counts` channels (e.g. `rna/ncrna`, `protein-seq/mpbind`,
+`sc-rna/hpancreas`).
 
 Inputs can be passed either as prepared tensor files (`--features`, optional `--discrete` and
 `--side`) or directly from a `sage-training-data-v1` directory (`--sample-dir`, such as a slice

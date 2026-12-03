@@ -41,6 +41,22 @@ SPECS = [
         },
         4096,
     ),
+    (
+        "sc_rna_hpancreas",
+        {
+            "id": "hpancreas-scgpt-readout",
+            "kind": "atom",
+            "modality": "sc-rna",
+            "feature_dim": 512,
+            "tokens": None,
+            "hidden_dim": 1024,
+            "index_dim": 32,
+            "max_atoms": 33,
+            "side_dim": 10,
+            "side_hidden_dim": 128,
+        },
+        4096,
+    ),
 ]
 
 
@@ -73,10 +89,11 @@ def test_load_projector_returns_frozen_eval_model_and_enforces_strict_keys(
         if spec.get("discrete_sizes")
         else None
     )
+    side = torch.zeros((3, spec["side_dim"]), dtype=torch.float32) if spec.get("side_dim") else None
     with torch.inference_mode():
         assert torch.allclose(
-            loaded(values, atom_indices, discrete),
-            ref_model(values, atom_indices, discrete),
+            loaded(values, atom_indices, discrete, side=side),
+            ref_model(values, atom_indices, discrete, side=side),
         )
 
     state = dict(ref_model.state_dict())

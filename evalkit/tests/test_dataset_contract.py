@@ -85,7 +85,7 @@ def test_cli_lists_registered_datasets(toy: tuple[Path, Path], tmp_path: Path,
 def test_scoring_path_does_not_import_generation_dependencies() -> None:
     code = ("import sys, evalkit.cli, evalkit.score; "
             "print(sorted(m for m in ('torch', 'transformers', 'safetensors', 'evalkit.glm_prompt_embeds', "
-            "'lmdb', 'scipy', 'rdkit', 'myopic_mces', 'pulp') "
+            "'h5py', 'lmdb', 'scipy', 'rdkit', 'myopic_mces', 'pulp') "
             "if m in sys.modules))")
     result = subprocess.run([sys.executable, "-c", code], check=True, capture_output=True, text=True)
     assert result.stdout.strip() == "[]"

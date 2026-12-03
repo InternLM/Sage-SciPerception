@@ -16,12 +16,13 @@ def test_console_entry_help() -> None:
 def test_cli_list_and_doctor_json(capsys: pytest.CaptureFixture[str]) -> None:
     cli.main(["list", "--json"])
     listed = json.loads(capsys.readouterr().out)
-    assert len(listed) == 9
+    assert len(listed) == 10
     assert any(item["task"] == "scits-neu06" for item in listed)
+    assert {"task": "hpancreas", "protocol": "scgpt-hpancreas-v1"} in listed
 
     cli.main(["doctor", "--json"])
     report = json.loads(capsys.readouterr().out)
-    assert report["datasets"] == 9
+    assert report["datasets"] == 10
     assert report["packages"]["evalkit"] or report["packages"]["scipkit"]
     assert "optional_modules" in report
 

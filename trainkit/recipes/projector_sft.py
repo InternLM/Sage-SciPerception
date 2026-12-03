@@ -1,4 +1,4 @@
-"""General scientific-projector SFT recipe on 2x8 GPUs (supports all 9 atom modalities).
+"""SFT for all 10 scientific atom modalities on 2x8 GPUs or single-node EP8 with frozen FP8 experts.
 
 Environment: `SCIP_MODEL_PATH`, `SCIP_MANIFEST`, `SCIP_PROJECTOR`, `SCIP_PACK_MAX_LENGTH`,
 `SCIP_GLOBAL_BATCH_SIZE`, `XTUNER_WORK_DIR`, and optionally `SCIP_PROJECTOR_SHA256`,
@@ -6,7 +6,8 @@ Environment: `SCIP_MODEL_PATH`, `SCIP_MANIFEST`, `SCIP_PROJECTOR`, `SCIP_PACK_MA
 when random), `SCIP_TRAIN_CORE`, `SCIP_TRAIN_SIDE_ONLY`, `SCIP_PACK_CHUNK_SIZE` (default 100000),
 `SCIP_SP_SIZE`, `SCIP_EP_SIZE`, `SCIP_CHECKPOINT_INTERVAL`, `SCIP_HF_INTERVAL`,
 `SCIP_SNAPSHOT_INTERVAL`, `SCIP_SPLIT`, `SCIP_LR` (default 8e-6), `SCIP_EXPERIMENT`,
-`SCIP_TOTAL_EPOCH` (default 1), and `SCIP_SOURCE_{REPO,REVISION,PATH}`.
+`SCIP_TOTAL_EPOCH` (default 1), `SCIP_FP8_EXPERTS` (enables single-node EP8),
+and `SCIP_SOURCE_{REPO,REVISION,PATH}`.
 """
 
 import json
@@ -18,6 +19,8 @@ from xtuner.v1.config import FSDPConfig, LRConfig, MuonConfig
 from xtuner.v1.engine.train_engine import TrainStepInfo
 from xtuner.v1.float8.config import Float8Config, ScalingGranularity
 from xtuner.v1.loss import CELossConfig
+from xtuner.v1.model.moe.glm53.glm53 import GLM53_MOE_EP_COMPILE_CFG
+from xtuner.v1.model.moe.moe import MOE_BLOCK_FORWARD
 from xtuner.v1.module.mtp import MTPConfig
 from xtuner.v1.train import TrainerConfig
 from xtuner.v1.train.trainer import HooksConfig, LoadCheckpointConfig
@@ -85,14 +88,24 @@ settings = released_settings(
 )
 
 model_cfg = SciGlm53Config.from_hf(model_path, sci_projector=settings)
+fp8_experts = os.environ.get("SCIP_FP8_EXPERTS")
+if fp8_experts:
+    model_cfg.fp8_expert_checkpoint = Path(fp8_experts).resolve(strict=True)
 text_config = model_cfg.text_config
 text_config.dispatcher = "deepep"
 text_config.ep_size = ep_size
-text_config.compile_cfg = True
-text_config.float8_cfg = Float8Config(
-    scaling_granularity_gemm=ScalingGranularity.TILEWISE,
-    scaling_granularity_grouped_gemm=ScalingGranularity.TILEWISE,
-)
+if fp8_experts:
+    # Keep native attention/router compilation and run the resident expert GEMMs eagerly.
+    text_config.compile_cfg = {
+        key: value for key, value in GLM53_MOE_EP_COMPILE_CFG.items() if key != MOE_BLOCK_FORWARD
+    }
+    text_config.float8_cfg = None
+else:
+    text_config.compile_cfg = True
+    text_config.float8_cfg = Float8Config(
+        scaling_granularity_gemm=ScalingGranularity.TILEWISE,
+        scaling_granularity_grouped_gemm=ScalingGranularity.TILEWISE,
+    )
 text_config.lm_loss_cfg = loss_cfg
 text_config.attention.sparse_mla_backend = "flash_mla_cudnn"
 text_config.attention.indexer_backend = "tilelang_deepselect"
@@ -135,6 +148,8 @@ settings.provenance = {
     "packing_seed": packing.SEED,
     "sp_size": sp_size,
 }
+if model_cfg.fp8_expert_checkpoint is not None:
+    settings.provenance["fp8_expert_revision"] = model_cfg.fp8_expert_checkpoint.name
 
 optim_cfg = MuonConfig(lr=learning_rate, weight_decay=0.1, swap_optimizer=True)
 lr_cfg = LRConfig(lr_type="constant", warmup_ratio=packing.WARMUP_RATIO)

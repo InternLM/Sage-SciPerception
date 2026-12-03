@@ -5,8 +5,9 @@ This directory contains runnable client examples for serving and evaluating `Sag
 | Example | Scope | Key features |
 | --- | --- | --- |
 | [`vllm_cif.py`](vllm_cif.py) | Standalone crystal (`cif/jarvis`) client | Self-contained (`load_projector` + `modeling_projector`), no `evalkit`/`trainkit` install required |
-| [`vllm_projector.py`](vllm_projector.py) | Unified 9-modality client | Uses `GlmProjectorSession`; supports `discrete`, `side`, `counts`, `atom_numbering`, `payload_labels`, multi-object payloads, and `--sample-dir` |
+| [`vllm_projector.py`](vllm_projector.py) | Unified 10-task client | Uses `GlmProjectorSession`; supports `discrete`, `side`, `counts`, `atom_numbering`, `payload_labels`, multi-object payloads, and `--sample-dir` |
 | [`neu06/`](neu06/README.md) | Full SciTS NEU06 benchmark loop | Raw EEG extraction (`reve_features.py`), resumable batched generation (`generate_neu06.py`), and CPU scoring (`scip-eval`) |
+| [`hpancreas/`](hpancreas/README.md) | Full hPancreas single-cell loop | Pure-PyTorch B0 scGPT readout extraction (`scgpt_features.py`), `generate_hpancreas.py`, and CPU scoring (`scip-eval --task hpancreas`) |
 
 ## Prerequisites
 
@@ -36,7 +37,7 @@ vllm serve /path/to/GLM-5.3-Flash-BF16 \
 
 ## Run with public training samples (`--sample-dir`)
 
-Two-row `sage-training-data-v1` slices for all nine verified modalities are hosted at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training). After downloading a slice, `vllm_projector.py` automatically reads `nodes.npy`, `offsets.npy`, optional `modality.npy` (`discrete`) / `side.npy` (`side`), `payload_labels`, and `question`.
+Two-row `sage-training-data-v1` slices for all ten verified tasks are hosted at [`yuhangzang/Sage-SciPerception-Training`](https://huggingface.co/datasets/yuhangzang/Sage-SciPerception-Training) (temporary mirror including `sc-rna/hpancreas` while `internlm` HF LFS quota resets; the first 9 tasks are also at `internlm/Sage-SciPerception-Training`). After downloading a slice, `vllm_projector.py` automatically reads `nodes.npy`, `offsets.npy`, optional `modality.npy` (`discrete`) / `side.npy` (`side`), `payload_labels`, and `question`.
 
 Use `--dry-run` first to verify projector loading, channel shapes, and prompt assembly on CPU without starting vLLM:
 
@@ -64,7 +65,7 @@ python examples/vllm_projector.py \
   --model sage-sciperception
 ```
 
-## Task-specific feature channels across all 9 modalities
+## Task-specific feature channels across all 10 tasks
 
 When passing your own prepared arrays with `--features` instead of `--sample-dir`, match the input channels declared by the checkpoint's `config.json`:
 
@@ -79,6 +80,7 @@ When passing your own prepared arrays with `--features` instead of `--sample-dir
 | Molecular spectra | `glm-5.3-flash/spectra/qm9s` | `[347, 50]` | `--discrete modality.npy` (`[347, 1]`, values `0`/`1`/`2`) |
 | RNA family classification | `glm-5.3-flash/rna/ncrna` | `[len_seq, 640]` | `--side side.npy` (`[len_seq, 13]` broadcast per nucleotide) |
 | Protein interface sites | `glm-5.3-flash/protein-seq/mpbind` | `[len_win, 1280]` | `--side side.npy` (`[len_win, 2]`) and optional `--payload-labels` |
+| Single-cell annotation | `glm-5.3-flash/sc-rna/hpancreas` | `[<=33, 512]` | `--side side.npy` (`[<=33, 10]` broadcast per cell); see [`hpancreas/`](hpancreas/README.md) |
 
 ### Examples with `discrete`, `side`, `payload_labels`, and multi-object inputs
 

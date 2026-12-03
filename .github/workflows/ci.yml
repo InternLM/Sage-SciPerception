@@ -33,7 +33,7 @@ jobs:
         run: |
           uv venv --clear --python 3.12
           uv pip install --index-url https://download.pytorch.org/whl/cpu torch
-          uv pip install safetensors huggingface_hub transformers numpy scipy rdkit myopic-mces pulp pytest
+          uv pip install safetensors huggingface_hub transformers numpy h5py scipy rdkit myopic-mces pulp pytest
           uv pip install --no-deps -e .
       - name: Verify torch import and CLI
         run: |
