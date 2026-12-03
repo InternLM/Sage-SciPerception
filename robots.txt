@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://internlm.github.io/Sage-SciPerception/sitemap.xml

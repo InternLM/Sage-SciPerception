@@ -1,0 +1,42 @@
+# 书生 元征
+
+> 通过投影模块，将晶体、谱图、生物序列与生理信号接入语言模型。
+
+## Site index
+
+- [Home page](https://internlm.github.io/Sage-SciPerception/zh/index.md)
+- [文档](https://internlm.github.io/Sage-SciPerception/zh/docs/index.md): 加载 projector、查阅每个已发布任务，并找到推理、训练、评测指南与参考手册。
+- [模态](https://internlm.github.io/Sage-SciPerception/zh/modalities/index.md): 按化学、材料、生物与医学浏览 Sage-SciPerception 支持的科学模态、常见公开数据集与实测效果。
+- [教程](https://internlm.github.io/Sage-SciPerception/zh/book/index.md): 逐步加载、部署、评测和训练 Sage-SciPerception 投影模块。
+- [博客](https://internlm.github.io/Sage-SciPerception/zh/blog/index.md): Sage-SciPerception 的项目公告与工程笔记。
+- [发布](https://internlm.github.io/Sage-SciPerception/zh/release/index.md): 版本源码、固定投影模块快照与发布后的项目里程碑。
+
+## Documentation index
+
+- [快速开始](https://internlm.github.io/Sage-SciPerception/zh/docs/start/index.md): 下载任务专用 projector，并在 CPU 上检查加载。
+- [任务](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/index.md): 已发布 projector 的指标、得分与 checkpoint 文件。
+  - [cif/jarvis](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/cif-jarvis/index.md): glm-5.3-flash/cif/jarvis checkpoint 接口规格与评测参数。
+  - [protein-seq/mpbind](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/protein-seq-mpbind/index.md): glm-5.3-flash/protein-seq/mpbind checkpoint 接口规格与评测参数。
+  - [spectra/qm9s](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/spectra-qm9s/index.md): glm-5.3-flash/spectra/qm9s checkpoint 接口规格与评测参数。
+  - [ecg/phu01](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/ecg-phu01/index.md): glm-5.3-flash/ecg/phu01 checkpoint 接口规格与评测参数。
+  - [dna/splice](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/dna-splice/index.md): glm-5.3-flash/dna/splice checkpoint 接口规格与评测参数。
+  - [eeg/neu06](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/eeg-neu06/index.md): glm-5.3-flash/eeg/neu06 checkpoint 接口规格与评测参数。
+  - [rna/ncrna](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/rna-ncrna/index.md): glm-5.3-flash/rna/ncrna checkpoint 接口规格与评测参数。
+  - [xrd/simxrd](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/xrd-simxrd/index.md): glm-5.3-flash/xrd/simxrd checkpoint 接口规格与评测参数。
+  - [protein-struct/psr](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/protein-struct-psr/index.md): glm-5.3-flash/protein-struct/psr checkpoint 接口规格与评测参数。
+  - [sc-rna/hpancreas](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/sc-rna-hpancreas/index.md): glm-5.3-flash/sc-rna/hpancreas checkpoint 接口规格与评测参数。
+- [指南](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/index.md): 通过 vLLM 推理、训练投影模块，以及为已保存的预测评分。
+  - [推理](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/inference/index.md): 将投影后的科学向量插入提示词嵌入，并通过 vLLM 生成答案。
+  - [训练](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/training/index.md): 用 XTuner 训练任务专用投影模块，科学编码器与语言模型全程冻结。
+  - [评测](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/evaluation/index.md): 用 EvalKit 在 CPU 上为已保存的预测评分。
+- [参考手册](https://internlm.github.io/Sage-SciPerception/zh/docs/reference/index.md): 配置格式说明、Python 下载与加载接口、评测命令行、许可证与引用信息。
+  - [config.json](https://internlm.github.io/Sage-SciPerception/zh/docs/reference/config-json/index.md): 已发布 sage-projector-v1 checkpoint 配置与 TrainKit 导出配置的字段说明。
+  - [load_projector](https://internlm.github.io/Sage-SciPerception/zh/docs/reference/load-projector/index.md): 仓库根目录 load_projector.py 与 modeling_projector.py 提供的命令行和 Python 接口。
+  - [scip-eval](https://internlm.github.io/Sage-SciPerception/zh/docs/reference/scip-eval/index.md): EvalKit 评测命令行参数、输出 JSON 结构与 Python 评分接口说明。
+  - [许可证与引用](https://internlm.github.io/Sage-SciPerception/zh/docs/reference/license-citation/index.md): Apache License 2.0 许可条款、上游依赖说明与 BibTeX 引用格式。
+- [整体框架](https://internlm.github.io/Sage-SciPerception/zh/docs/framework/index.md): 任务专用投影模块如何把科学表示接入语言模型。
+
+## Site locales
+
+- [English](https://internlm.github.io/Sage-SciPerception/index.md)
+- [简体中文](https://internlm.github.io/Sage-SciPerception/zh/index.md)

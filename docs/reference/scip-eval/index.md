@@ -1,0 +1,66 @@
+# scip-eval CLI
+
+> Command-line flags, output schemas, and Python scoring entry points for EvalKit.
+
+---
+
+LLMS index: [llms.txt](/Sage-SciPerception/llms.txt)
+
+---
+
+`scip-eval` is the console entry point of [EvalKit](https://github.com/InternLM/Sage-SciPerception/tree/main/evalkit). Scoring runs on CPU with Python 3.12+ and [uv](https://docs.astral.sh/uv/), and needs neither `torch`, `transformers`, nor network access.
+
+## Global usage {#usage}
+
+Install via `pip install scipkit` (providing both `scip` and `scip-eval`), or run directly from a repository checkout:
+
+```bash
+scip --version
+scip list --json
+scip doctor --json
+scip eval score --task <TASK> --references <PATH> --responses <PATH> [--out-dir <PATH>] [--only-responded] [--workers <N>] [--format {json,markdown}]
+```
+
+`scip-eval` (or `scip eval`) exposes `list`, `doctor`, and `score`, and accepts `--dataset` as an alias for `--task`. The current `scipkit` version is `0.2.1`.
+
+## `scip-eval score` options {#score}
+
+| Option | Required | Description |
+|---|---|---|
+| `--task`, `--dataset` | Yes | Registered dataset task ID from `evalkit.datasets.DATASETS`: `atom3d-psr`, `beacon-ncrna`, `gue-splice`, `llm4mat-jarvis`, `mpbind-ba1`, `qm9s-allspectra`, `scits-neu06`, `scits-phu01`, `simxrd-ol`. See [Registered datasets](/docs/guides/evaluation/#datasets). |
+| `--references` | Yes | Path to the frozen dataset reference file or directory (e.g., SciTS `meta_data.jsonl`). |
+| `--responses` | Yes | Path to predictions JSONL containing `eval_id`, `content`, and optional `status` / `run_id`. |
+| `--out-dir` | No | Directory where `summary.json` and `scores.jsonl` are written. |
+| `--only-responded` | No | Score only frozen IDs that appear in `--responses`, marking `scope` as a subset. By default all frozen IDs are scored, with absent IDs treated as empty content. |
+| `--workers` | No | Worker processes for datasets with parallel metrics such as `qm9s-allspectra` (default: `1`). |
+| `--format` | No | Stdout output format: `json` (default) or `markdown` summary table. |
+
+Most datasets require only the Python 3.12 standard library on CPU; optional runtime extras apply to `atom3d-psr` (`scipy`, with `lmdb` only for raw LMDB input extraction) and `qm9s-allspectra` (`rdkit`, `myopic-mces`, `pulp`). The command prints `summary.json` to stdout.
+
+## Output files {#outputs}
+
+When `--out-dir` is given, `evalkit.score.write_outputs` writes two files. Envelope fields (`task`, `dataset`, `protocol`, `source`, `references_sha256`, `scope`, `responses`, `run`) are shared, while metric keys and per-item fields follow the selected dataset protocol (for `scits-neu06`, shown below):
+
+- **`summary.json`**: contains `task`, `dataset`, `protocol`, `source`, `classes`, `references_sha256`, `rules`, `scope`, `responses` (`path`, `unique_ids`, `superseded_records`, `unexpected_ids`), `run` (`bound`, `run_id`, `unbound_records`), `rows`, `macro_f1`, `accuracy`, `correct`, `invalid`, `missing`, `statuses`, and `per_class`.
+- **`scores.jsonl`**: one JSON object per scored item with `eval_id`, `reference`, `prediction`, `valid`, `correct`, and `status`.
+
+## Python API {#python}
+
+```python
+from pathlib import Path
+from evalkit.score import score_files, write_outputs
+
+result = score_files(
+    "scits-neu06",
+    Path("/path/to/SciTS/meta_data.jsonl"),
+    Path("/path/to/run/responses.jsonl"),
+    only_responded=False,
+    workers=1,
+)
+write_outputs(result, Path("/path/to/run/score"))
+```
+
+`evalkit.contract.read_predictions` enforces run consistency: if a JSONL file mixes records from multiple `run_id` values, or mixes bound and unbound records, scoring fails instead of aggregating across runs.
+
+> [!TIP] Training preflight CLI
+> TrainKit also exposes `scip-train preflight` for measuring token counts, XTuner packing, and collator alignment on CPU before training (`scip-train neu06-preflight` remains available as an alias). See the [Training guide](/docs/guides/training/#preflight).

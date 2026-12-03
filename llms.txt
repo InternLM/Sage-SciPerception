@@ -1,0 +1,42 @@
+# Sage-SciPerception
+
+> Connect crystals, spectra, biological sequences, and biosignals to language models through trained projectors.
+
+## Site index
+
+- [Home page](https://internlm.github.io/Sage-SciPerception/index.md)
+- [Docs](https://internlm.github.io/Sage-SciPerception/docs/index.md): Load a projector, look up each released task, and find the guides and technical references.
+- [Modalities](https://internlm.github.io/Sage-SciPerception/modalities/index.md): Browse the scientific modalities supported by Sage-SciPerception across Chemistry, Materials, Biology, and Medicine.
+- [Tutorial](https://internlm.github.io/Sage-SciPerception/book/index.md): Load, serve, evaluate, and train a Sage-SciPerception projector.
+- [Blog](https://internlm.github.io/Sage-SciPerception/blog/index.md): Project announcements and engineering notes from Sage-SciPerception.
+- [Releases](https://internlm.github.io/Sage-SciPerception/release/index.md): Tagged source, pinned projector snapshots, and milestones after release.
+
+## Documentation index
+
+- [Get started](https://internlm.github.io/Sage-SciPerception/docs/start/index.md): Download a task-specific projector and verify it on CPU.
+- [Tasks](https://internlm.github.io/Sage-SciPerception/docs/tasks/index.md): Released projectors with their metrics, scores, and checkpoint files.
+  - [cif/jarvis](https://internlm.github.io/Sage-SciPerception/docs/tasks/cif-jarvis/index.md): Checkpoint interface and evaluation parameters for glm-5.3-flash/cif/jarvis.
+  - [protein-seq/mpbind](https://internlm.github.io/Sage-SciPerception/docs/tasks/protein-seq-mpbind/index.md): Checkpoint interface and evaluation parameters for glm-5.3-flash/protein-seq/mpbind.
+  - [spectra/qm9s](https://internlm.github.io/Sage-SciPerception/docs/tasks/spectra-qm9s/index.md): Checkpoint interface and evaluation parameters for glm-5.3-flash/spectra/qm9s.
+  - [ecg/phu01](https://internlm.github.io/Sage-SciPerception/docs/tasks/ecg-phu01/index.md): Checkpoint interface and evaluation parameters for glm-5.3-flash/ecg/phu01.
+  - [dna/splice](https://internlm.github.io/Sage-SciPerception/docs/tasks/dna-splice/index.md): Checkpoint interface and evaluation parameters for glm-5.3-flash/dna/splice.
+  - [eeg/neu06](https://internlm.github.io/Sage-SciPerception/docs/tasks/eeg-neu06/index.md): Checkpoint interface and evaluation parameters for glm-5.3-flash/eeg/neu06.
+  - [rna/ncrna](https://internlm.github.io/Sage-SciPerception/docs/tasks/rna-ncrna/index.md): Checkpoint interface and evaluation parameters for glm-5.3-flash/rna/ncrna.
+  - [xrd/simxrd](https://internlm.github.io/Sage-SciPerception/docs/tasks/xrd-simxrd/index.md): Checkpoint interface and evaluation parameters for glm-5.3-flash/xrd/simxrd.
+  - [protein-struct/psr](https://internlm.github.io/Sage-SciPerception/docs/tasks/protein-struct-psr/index.md): Checkpoint interface and evaluation parameters for glm-5.3-flash/protein-struct/psr.
+  - [sc-rna/hpancreas](https://internlm.github.io/Sage-SciPerception/docs/tasks/sc-rna-hpancreas/index.md): Checkpoint interface and evaluation parameters for glm-5.3-flash/sc-rna/hpancreas.
+- [Guides](https://internlm.github.io/Sage-SciPerception/docs/guides/index.md): Run inference through vLLM, train a projector, and score saved predictions.
+  - [Inference](https://internlm.github.io/Sage-SciPerception/docs/guides/inference/index.md): Insert projected scientific vectors into prompt embeddings and generate with vLLM.
+  - [Training](https://internlm.github.io/Sage-SciPerception/docs/guides/training/index.md): Train one task-specific projector with XTuner while the encoder and the language model stay frozen.
+  - [Evaluation](https://internlm.github.io/Sage-SciPerception/docs/guides/evaluation/index.md): Score saved predictions on CPU with EvalKit.
+- [Reference](https://internlm.github.io/Sage-SciPerception/docs/reference/index.md): Configuration schema, Python download/load API, evaluation CLI, license, and citation.
+  - [config.json](https://internlm.github.io/Sage-SciPerception/docs/reference/config-json/index.md): Schema for released sage-projector-v1 checkpoint configurations and TrainKit exports.
+  - [load_projector](https://internlm.github.io/Sage-SciPerception/docs/reference/load-projector/index.md): CLI and Python helpers in load_projector.py and modeling_projector.py.
+  - [scip-eval](https://internlm.github.io/Sage-SciPerception/docs/reference/scip-eval/index.md): Command-line flags, output schemas, and Python scoring entry points for EvalKit.
+  - [License & citation](https://internlm.github.io/Sage-SciPerception/docs/reference/license-citation/index.md): Apache License 2.0 terms, upstream notices, and BibTeX citation.
+- [Framework](https://internlm.github.io/Sage-SciPerception/docs/framework/index.md): How a task-specific projector connects a scientific representation to a language model.
+
+## Site locales
+
+- [English](https://internlm.github.io/Sage-SciPerception/index.md)
+- [简体中文](https://internlm.github.io/Sage-SciPerception/zh/index.md)
