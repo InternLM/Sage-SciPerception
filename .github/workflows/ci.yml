@@ -16,9 +16,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
       - name: Run evalkit tests
         run: uv run --no-project --with pytest --with scipy --with ./evalkit pytest evalkit/tests -rs
       - name: Run trainkit tests
@@ -30,9 +32,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
       - name: Install CPU test dependencies
         run: |
           uv venv --clear --python 3.12
