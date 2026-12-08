@@ -15,11 +15,11 @@ uv pip install safetensors huggingface_hub transformers numpy scipy rdkit myopic
 uv pip install --no-deps -e .
 ```
 
-Run the full local suite before opening a PR:
+Run local checks before opening a PR (use `changed` to run only checks affected by your diff, or `all` for the full suite):
 
 ```bash
-ruff check src evalkit trainkit tests load_projector.py modeling_projector.py examples
-pytest tests evalkit/tests trainkit/tests
+bash scripts/check.sh changed
+bash scripts/check.sh
 scip doctor --json
 ```
 
