@@ -6,6 +6,7 @@ from typing import Any
 
 from trainkit import dataset as scip_dataset
 from trainkit import prompt as prompt_lib
+from trainkit.scits import RAW_SCHEMA
 from trainkit.xtuner_ext import packing
 from trainkit.xtuner_ext.data import PAYLOAD_MODALITY
 
@@ -263,6 +264,24 @@ def run(
     pack_chunk_size: int = packing.PACK_CHUNK_SIZE,
 ) -> dict[str, Any]:
     """Measure the candidates, then resolve the configured sizing and collate under that sizing."""
+    if json.loads(Path(manifest).read_text(encoding="utf-8")).get("schema") == RAW_SCHEMA:
+        from trainkit.xtuner_ext.preflight_raw import run as raw_run
+
+        return raw_run(
+            manifest,
+            split,
+            model_path,
+            projector_config,
+            work_dir,
+            pack_max_lengths,
+            global_batch_sizes,
+            pack_max_length,
+            global_batch_size,
+            total_epoch,
+            sp_size,
+            pack_chunk_size,
+        )
+
     from transformers import AutoTokenizer
 
     work_dir = Path(work_dir)

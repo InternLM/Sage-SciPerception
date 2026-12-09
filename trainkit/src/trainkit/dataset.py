@@ -15,6 +15,12 @@ from numpy.typing import NDArray
 SCHEMA = "sage-training-data-v1"
 
 
+def _load_array(path: Path) -> NDArray[Any]:
+    """Load without mmap: GPFS does not provide reliable mmap support for these feature files."""
+
+    return np.load(path, allow_pickle=False)
+
+
 def read_rows(path: Path) -> Iterator[dict[str, Any]]:
     with Path(path).open(encoding="utf-8") as stream:
         for line in stream:
@@ -59,7 +65,7 @@ class FeatureCache:
         self.side_zero = side_zero
         self._side: NDArray[Any] | None = None
         if self.side_path is not None:
-            side = np.load(self.side_path, mmap_mode="r")
+            side = _load_array(self.side_path)
             expected = self.rows if self.side_per_object else int(self.offsets[-1])
             if side.ndim != 2 or side.shape[0] != expected:
                 raise ValueError(f"side features shape {side.shape} does not match expected rows {expected}")
@@ -79,8 +85,8 @@ class FeatureCache:
     @property
     def nodes(self) -> NDArray[Any]:
         if self._nodes is None:
-            # Memory-mapped so dataloader workers share the cache instead of each holding a copy.
-            self._nodes = np.load(self.directory / "nodes.npy", mmap_mode="r")
+            # GPFS uses ordinary reads; workers do not share a fragile mmap page cache.
+            self._nodes = _load_array(self.directory / "nodes.npy")
         return self._nodes
 
     def length(self, index: int) -> int:
@@ -97,7 +103,7 @@ class FeatureCache:
         if not self.has_discrete:
             raise ValueError(f"{self.directory}: feature export has no discrete atom columns")
         if self._discrete is None:
-            arr = np.load(self.directory / str(self.spec["discrete"]), mmap_mode="r")
+            arr = _load_array(self.directory / str(self.spec["discrete"]))
             if arr.shape[0] != int(self.offsets[-1]):
                 raise ValueError(f"discrete rows {arr.shape[0]} != expected node count {int(self.offsets[-1])}")
             self._discrete = arr
@@ -108,7 +114,7 @@ class FeatureCache:
         if self.side_path is None:
             raise ValueError(f"{self.directory}: no side features configured")
         if self._side is None:
-            self._side = np.load(self.side_path, mmap_mode="r")
+            self._side = _load_array(self.side_path)
         count = self.length(index)
         if self.side_zero:
             return np.zeros((count, self._side.shape[1]), dtype=np.float32)

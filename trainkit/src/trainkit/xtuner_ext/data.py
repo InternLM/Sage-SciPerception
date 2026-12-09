@@ -26,7 +26,8 @@ from trainkit import prompt as prompt_lib
 from trainkit.dataset import FeatureCache
 
 PAYLOAD_MODALITY = 1
-TRANSPORT_DTYPE = torch.float16
+# Keep frozen FP32 features lossless through collation; _payload passes FP32 to the projector.
+TRANSPORT_DTYPE = torch.float32
 
 
 class SciPayloadTokenizeFunction(CachableTokenizeFunction[Glm53VLDataItem]):
@@ -55,7 +56,7 @@ class SciPayloadTokenizeFunction(CachableTokenizeFunction[Glm53VLDataItem]):
 
     @property
     def features(self) -> FeatureCache:
-        # Opened lazily so forked dataloader workers map the cache themselves.
+        # Opened lazily so forked dataloader workers load the cache themselves.
         if self._cache is None:
             self._cache = FeatureCache(
                 self.features_path,
