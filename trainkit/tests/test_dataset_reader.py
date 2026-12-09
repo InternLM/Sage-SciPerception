@@ -81,6 +81,25 @@ def test_one_reader_feeds_training_samples_and_a_held_out_split(tmp_path: Path) 
     assert dataset.read_manifest(manifest)["revision"] == "trainkit-reader-test"
 
 
+def test_feature_reads_never_request_mmap(tmp_path: Path, monkeypatch: Any) -> None:
+    manifest = write_export(tmp_path)
+    cache = dataset.feature_cache(manifest)
+    expected = cache.states(0).copy()
+    cache._nodes = None
+    original_load = np.load
+    calls: list[dict[str, Any]] = []
+
+    def ordinary_load(path: Path, **kwargs: Any) -> Any:
+        calls.append(kwargs)
+        assert "mmap_mode" not in kwargs
+        return original_load(path, **kwargs)
+
+    monkeypatch.setattr(np, "load", ordinary_load)
+    actual = cache.states(0)
+    assert np.array_equal(actual, expected)
+    assert calls == [{"allow_pickle": False}]
+
+
 def test_a_manifest_of_another_schema_is_rejected(tmp_path: Path) -> None:
     write_json(tmp_path / "dataset.json", {"schema": "something-else", "splits": {}})
     try:

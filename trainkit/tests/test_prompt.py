@@ -95,6 +95,30 @@ def test_encode_rejects_bad_payload_labels_and_dialogue() -> None:
         )
 
 
+def test_existing_eos_is_not_duplicated_and_trailing_newline_is_masked() -> None:
+    class TrailingNewlineTokenizer(NumberingTokenizer):
+        def __call__(self, text: str, add_special_tokens: bool = True) -> dict[str, list[int]]:
+            mapping = {"<eos>": self.eos_token_id, "\\n": 198}
+            return {"input_ids": [mapping.get(token, 100 + index) for index, token in enumerate(text.split())]}
+
+        def apply_chat_template(self, conversation: Any, **options: Any) -> str:
+            rendered = super().apply_chat_template(conversation, **options)
+            if not options.get("add_generation_prompt", False):
+                rendered += " <eos> \\n"
+            return rendered
+
+    encoded = prompt.encode(
+        TrailingNewlineTokenizer(),
+        {"question": "Q", "answer": "A"},
+        {**NUMBERED_PROMPT, "atom_numbering": False},
+        [1],
+    )
+    assert encoded["input_ids"][-2:] == [NumberingTokenizer.eos_token_id, 198]
+    assert encoded["input_ids"].count(NumberingTokenizer.eos_token_id) == 1
+    assert encoded["labels"][-2:] == [NumberingTokenizer.eos_token_id, prompt.IGNORE_INDEX]
+    assert encoded["target_tokens"] == sum(value != prompt.IGNORE_INDEX for value in encoded["labels"])
+
+
 def test_neu06_reexports_prompt_symbols() -> None:
     assert neu06.encode is prompt.encode
     assert neu06.step_plan is prompt.step_plan
