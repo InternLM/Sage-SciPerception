@@ -1,4 +1,6 @@
 checkpoints/
+work_dirs
+artifacts/
 .venv/
 var/
 output/

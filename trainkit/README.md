@@ -63,6 +63,12 @@ CPU-only tests need neither XTuner nor GPUs:
 uv run --no-project --with pytest --with ./evalkit --with ./trainkit --python 3.12 pytest trainkit/tests -q
 ```
 
+Full XTuner integration tests (FSDP/DCP/MoE/MTP/Qwen3/GLM-5.3 raw training) live under `trainkit/tests_xtuner/` and run with XTuner on `PYTHONPATH`:
+
+```bash
+PYTHONPATH="$XTUNER" pytest trainkit/tests_xtuner -v
+```
+
 ## Inputs
 
 The default run reads **no projector weights**: only the component's `config.json`, for the architecture, the output width and the prompt layout.
@@ -188,3 +194,40 @@ python -m torch.distributed.run --standalone --nproc-per-node 8 \
 ```
 
 When `SCIP_TRAIN_SIDE_ONLY=1` is set, all core state/position projection tensors remain frozen (`0.0` gradient norm) and only the side-channel branch and head are updated.
+
+## Pure-raw time-series joint training (SciTS)
+
+In addition to frozen `sage-training-data-v1` feature caches, TrainKit supports pure-raw time-series joint SFT (`sage-training-raw-v1`), where the FP32 time-series encoder (`trainkit.ts_encoder`) runs online and trains jointly with the FP32 scientific projector while the LLM backbone stays frozen. Both **GLM-5.3-Flash** ([`recipes/projector_sft.py`](recipes/projector_sft.py)) and **Qwen3-8B** ([`recipes/qwen3_projector_sft.py`](recipes/qwen3_projector_sft.py)) support pure-raw mode (`SCIP_INPUT_MODE=raw`, `SCIP_TRAIN_ENCODER=1`, with independent encoder learning rate via `SCIP_ENCODER_LR`, cosine/constant LR schedules via `SCIP_LR_TYPE`/`SCIP_LR_MIN`/`SCIP_WARMUP_RATIO`, and checkpoint retention via `SCIP_CHECKPOINT_MAXKEEP`).
+
+1. **Build a pure-raw manifest** (`dataset.json` with `schema: "sage-training-raw-v1"`):
+   ```bash
+   python tools/build_scits_raw.py \
+     --input /path/to/train_en.jsonl --input /path/to/train_zh.jsonl \
+     --output /path/to/raw-export \
+     --time-series-root /path/to/signals \
+     --encoder-package /path/to/ts_encoder
+   ```
+2. **Run CPU preflight** (`scip-train preflight` automatically dispatches `sage-training-raw-v1` manifests to `preflight_raw`):
+   ```bash
+   PYTHONPATH="$XTUNER" scip-train preflight \
+     --manifest /path/to/raw-export/dataset.json \
+     --model /path/to/GLM-5.3-Flash-BF16 \
+     --projector-config trainkit/configs/scits_glm53/config.json \
+     --work-dir /path/to/preflight \
+     --pack-max-length 8192 --global-batch-size 2 --sp-size 8
+   ```
+3. **Train jointly in pure-raw mode**:
+   - **GLM-5.3-Flash** (`trainkit/recipes/projector_sft.py`, 2×8 BF16 or 1×8 with `SCIP_FP8_EXPERTS`):
+     ```bash
+     export SCIP_MODEL_PATH=/path/to/GLM-5.3-Flash-BF16
+     export SCIP_MANIFEST=/path/to/raw-export/dataset.json
+     export SCIP_PROJECTOR=trainkit/configs/scits_glm53
+     export SCIP_INPUT_MODE=raw SCIP_TRAIN_ENCODER=1
+     export SCIP_PROJECTOR_INIT=random SCIP_PROJECTOR_SEED=20261202
+     export SCIP_PACK_MAX_LENGTH=8192 SCIP_GLOBAL_BATCH_SIZE=2 SCIP_SP_SIZE=8 SCIP_EP_SIZE=8
+     export SCIP_LR_TYPE=cosine SCIP_LR=5e-5 SCIP_ENCODER_LR=2e-5 SCIP_LR_MIN=5e-6
+     export XTUNER_WORK_DIR=/path/to/work_dir
+     ```
+   - **Qwen3-8B** (`trainkit/recipes/qwen3_projector_sft.py`, single-node 4–8 GPUs):
+     set `SCIP_MODEL_PATH=/path/to/Qwen3-8B`, `SCIP_PROJECTOR=trainkit/configs/scits_qwen3_8b`, `SCIP_SP_SIZE=1`, `SCIP_EP_SIZE=1`, and launch `sft.py --config trainkit/recipes/qwen3_projector_sft.py`.
+4. **Export & evaluate**: each `hf-N` export writes both `projector.safetensors` and `encoder/model.safetensors` in FP32 with full provenance. Evaluate exported raw checkpoints via `tools/eval_scits_glm53_checkpoint.py` (`--backend hf` or `--backend vllm` using `GlmRawTimeSeriesSession`) or `tools/eval_scits_qwen3_checkpoint.py`, and compute SciTS metrics with `tools/compute_scits_benchmark_metrics.py`. For low-GPU pipeline QA of GLM-5.3-Flash, `tools/build_mini_glm53_qa_checkpoint.py` builds a reduced-depth/reduced-expert checkpoint that retains every architectural component and kernel width.

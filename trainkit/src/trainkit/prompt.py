@@ -90,14 +90,23 @@ def encode(
     target = list(tokenizer(full[len(prefix) :], add_special_tokens=False)["input_ids"])
     if tokenizer.eos_token_id is None:
         raise ValueError("the tokenizer has no EOS token; the supervised span would never terminate")
-    if not target or target[-1] != tokenizer.eos_token_id:
+    if not target or tokenizer.eos_token_id not in target:
         target.append(tokenizer.eos_token_id)
+        target_labels = list(target)
+    else:
+        # Qwen places a newline after <|im_end|>.  Keep that input token but do
+        # not supervise it, and never append a second EOS after the newline.
+        first_eos = target.index(tokenizer.eos_token_id)
+        target_labels = [
+            value if index <= first_eos else IGNORE_INDEX
+            for index, value in enumerate(target)
+        ]
     return {
         "input_ids": [*ids, *target],
-        "labels": [IGNORE_INDEX] * len(ids) + target,
+        "labels": [IGNORE_INDEX] * len(ids) + target_labels,
         "payload_spans": spans,
         "prompt_tokens": len(ids),
-        "target_tokens": len(target),
+        "target_tokens": sum(value != IGNORE_INDEX for value in target_labels),
     }
 
 
