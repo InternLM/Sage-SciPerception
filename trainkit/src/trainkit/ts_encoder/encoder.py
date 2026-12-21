@@ -145,6 +145,13 @@ class TimeSeriesEncoderOutput:
         return self
 
 
+torch.utils._pytree.register_pytree_node(
+    TimeSeriesEncoderOutput,
+    lambda output: ([output.encoder_features, output.pad_mask, output.lengths], None),
+    lambda children, _: TimeSeriesEncoderOutput(*children),
+)
+
+
 class TimeSeriesAttention(nn.Module):
     def __init__(self, config: TimeSeriesEncoderConfig) -> None:
         super().__init__()
