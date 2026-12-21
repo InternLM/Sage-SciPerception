@@ -81,22 +81,27 @@ def test_one_reader_feeds_training_samples_and_a_held_out_split(tmp_path: Path) 
     assert dataset.read_manifest(manifest)["revision"] == "trainkit-reader-test"
 
 
-def test_feature_reads_never_request_mmap(tmp_path: Path, monkeypatch: Any) -> None:
+def test_feature_reads_default_to_mmap_and_honor_disable_flag(tmp_path: Path, monkeypatch: Any) -> None:
     manifest = write_export(tmp_path)
     cache = dataset.feature_cache(manifest)
     expected = cache.states(0).copy()
-    cache._nodes = None
     original_load = np.load
     calls: list[dict[str, Any]] = []
 
-    def ordinary_load(path: Path, **kwargs: Any) -> Any:
+    def tracking_load(path: Path, **kwargs: Any) -> Any:
         calls.append(kwargs)
-        assert "mmap_mode" not in kwargs
         return original_load(path, **kwargs)
 
-    monkeypatch.setattr(np, "load", ordinary_load)
-    actual = cache.states(0)
-    assert np.array_equal(actual, expected)
+    monkeypatch.setattr(np, "load", tracking_load)
+    monkeypatch.delenv("SCIP_DISABLE_MMAP", raising=False)
+    cache._nodes = None
+    assert np.array_equal(cache.states(0), expected)
+    assert calls == [{"mmap_mode": "r", "allow_pickle": False}]
+
+    calls.clear()
+    monkeypatch.setenv("SCIP_DISABLE_MMAP", "1")
+    cache._nodes = None
+    assert np.array_equal(cache.states(0), expected)
     assert calls == [{"allow_pickle": False}]
 
 

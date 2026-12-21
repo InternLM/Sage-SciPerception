@@ -6,6 +6,7 @@ See [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/int
 
 from collections.abc import Iterator
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -16,9 +17,12 @@ SCHEMA = "sage-training-data-v1"
 
 
 def _load_array(path: Path) -> NDArray[Any]:
-    """Load without mmap: GPFS does not provide reliable mmap support for these feature files."""
+    """Load feature arrays with mmap by default; opt out via ``SCIP_DISABLE_MMAP=1``."""
 
-    return np.load(path, allow_pickle=False)
+    disable_mmap = os.environ.get("SCIP_DISABLE_MMAP", "").strip().lower() in ("1", "true", "yes")
+    if disable_mmap:
+        return np.load(path, allow_pickle=False)
+    return np.load(path, mmap_mode="r", allow_pickle=False)
 
 
 def read_rows(path: Path) -> Iterator[dict[str, Any]]:
@@ -69,6 +73,7 @@ class FeatureCache:
             expected = self.rows if self.side_per_object else int(self.offsets[-1])
             if side.ndim != 2 or side.shape[0] != expected:
                 raise ValueError(f"side features shape {side.shape} does not match expected rows {expected}")
+            self._side = side
 
     @property
     def rows(self) -> int:
@@ -85,7 +90,6 @@ class FeatureCache:
     @property
     def nodes(self) -> NDArray[Any]:
         if self._nodes is None:
-            # GPFS uses ordinary reads; workers do not share a fragile mmap page cache.
             self._nodes = _load_array(self.directory / "nodes.npy")
         return self._nodes
 

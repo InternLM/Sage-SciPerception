@@ -86,3 +86,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     keys = ("manifest_revision", "tokens", "packing", "sizing", "collate")
     print(json.dumps({key: report[key] for key in keys}, indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

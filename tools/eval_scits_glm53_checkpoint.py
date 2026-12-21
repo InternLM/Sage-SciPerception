@@ -21,7 +21,6 @@ from typing import Any
 import torch
 import torch.distributed as dist
 from torch.utils.data import DataLoader, Dataset
-from torch.utils.data.distributed import DistributedSampler
 
 from evalkit import generation
 from trainkit.ts_encoder.inference import GlmRawTimeSeriesSession, resolve_stop_token_ids
@@ -166,16 +165,12 @@ def _run_hf(args: argparse.Namespace) -> None:
             samples = [json.loads(line) for line in handle if line.strip()]
         if args.limit is not None:
             samples = samples[: args.limit]
-        dataset = BenchmarkDataset(samples, session.max_time_points)
-        sampler = (
-            DistributedSampler(dataset, num_replicas=world_size, rank=rank, shuffle=False)
-            if world_size > 1
-            else None
-        )
+        indexed_samples = list(enumerate(samples))
+        shard = indexed_samples[rank::world_size] if world_size > 1 else indexed_samples
+        dataset = BenchmarkDataset([sample for _, sample in shard], session.max_time_points)
         loader = DataLoader(
             dataset,
             batch_size=args.batch_size,
-            sampler=sampler,
             shuffle=False,
             num_workers=args.num_workers,
             collate_fn=raw_collate,
@@ -183,6 +178,7 @@ def _run_hf(args: argparse.Namespace) -> None:
             persistent_workers=args.num_workers > 0,
         )
         rank_rows: list[dict[str, Any]] = []
+        offset = 0
         for batch_samples, signals in loader:
             questions = [sample["conversations"][0]["value"] for sample in batch_samples]
             input_ids, attention_mask, inputs_embeds, width = session.build_hf_batch(
@@ -208,23 +204,29 @@ def _run_hf(args: argparse.Namespace) -> None:
                 skip_special_tokens=True,
                 clean_up_tokenization_spaces=False,
             )
-            rank_rows.extend(
-                prediction_record(sample, text.strip())
-                for sample, text in zip(batch_samples, texts, strict=True)
-            )
+            for sample, text in zip(batch_samples, texts, strict=True):
+                orig_idx = shard[offset][0]
+                offset += 1
+                record = prediction_record(sample, text.strip())
+                rank_rows.append({"_order": orig_idx, "record": record})
 
         final = args.output_folder / data_file.name
         partial = args.output_folder / ".partial" / data_file.stem
-        write_jsonl(partial / f"rank-{rank}.jsonl", rank_rows)
+        write_jsonl(partial / f"rank-{rank:04d}.jsonl", rank_rows)
         if world_size > 1:
             dist.barrier()
         if rank == 0:
             if final.exists():
                 raise FileExistsError(f"refusing to overwrite existing benchmark predictions: {final}")
-            rows = []
+            merged: list[tuple[int, dict[str, Any]]] = []
             for path in sorted(partial.glob("rank-*.jsonl")):
                 with path.open(encoding="utf-8") as handle:
-                    rows.extend(json.loads(line) for line in handle if line.strip())
+                    for line in handle:
+                        if line.strip():
+                            entry = json.loads(line)
+                            merged.append((int(entry["_order"]), entry["record"]))
+            merged.sort(key=lambda item: item[0])
+            rows = [record for _, record in merged]
             write_jsonl(final, rows)
             shutil.rmtree(partial)
             print(f"Wrote {len(rows)} predictions to {final}", flush=True)

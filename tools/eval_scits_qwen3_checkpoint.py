@@ -18,7 +18,6 @@ from typing import Any
 import torch
 import torch.distributed as dist
 from torch.utils.data import DataLoader, Dataset
-from torch.utils.data.distributed import DistributedSampler
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from evalkit.glm_prompt_embeds import tokenize_payload_prefix
@@ -36,6 +35,7 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--max-new-tokens", type=int, default=200)
     result.add_argument("--num-workers", type=int, default=8)
     result.add_argument("--max-time-points", type=int, default=None)
+    result.add_argument("--limit", type=int, default=None, help="optional cap on samples per JSONL file")
     return result
 
 
@@ -226,7 +226,7 @@ def data_files(path: Path) -> list[Path]:
     if path.is_file():
         return [path]
     if path.is_dir():
-        return sorted(item for item in path.iterdir() if item.is_file())
+        return sorted(item for item in path.iterdir() if item.is_file() and item.suffix == ".jsonl")
     raise FileNotFoundError(path)
 
 
@@ -248,42 +248,46 @@ def main(argv: list[str] | None = None) -> None:
     for data_file in data_files(args.data_file_folder):
         with data_file.open(encoding="utf-8") as handle:
             samples = [json.loads(line) for line in handle if line.strip()]
-        dataset = BenchmarkDataset(samples, max_time_points)
-        sampler = (
-            DistributedSampler(dataset, num_replicas=world_size, rank=rank, shuffle=False)
-            if world_size > 1
-            else None
-        )
+        if args.limit is not None:
+            samples = samples[: args.limit]
+        indexed_samples = list(enumerate(samples))
+        shard = indexed_samples[rank::world_size] if world_size > 1 else indexed_samples
+        dataset = BenchmarkDataset([sample for _, sample in shard], max_time_points)
         loader = DataLoader(
             dataset,
             batch_size=args.batch_size,
-            sampler=sampler,
-            shuffle=sampler is None,
+            shuffle=False,
             num_workers=args.num_workers,
             collate_fn=raw_collate,
             pin_memory=True,
             persistent_workers=args.num_workers > 0,
         )
         rank_rows: list[dict[str, Any]] = []
+        offset = 0
         for batch_samples, signals in loader:
             generated = generate_batch(batch_samples, signals, components, device, args.max_new_tokens)
-            rank_rows.extend(
-                prediction_record(sample, text)
-                for sample, text in zip(batch_samples, generated, strict=True)
-            )
+            for sample, text in zip(batch_samples, generated, strict=True):
+                orig_idx = shard[offset][0]
+                offset += 1
+                rank_rows.append({"_order": orig_idx, "record": prediction_record(sample, text)})
 
         final = args.output_folder / data_file.name
         partial = args.output_folder / ".partial" / data_file.stem
-        write_jsonl(partial / f"rank-{rank}.jsonl", rank_rows)
+        write_jsonl(partial / f"rank-{rank:04d}.jsonl", rank_rows)
         if world_size > 1:
             dist.barrier()
         if rank == 0:
             if final.exists():
                 raise FileExistsError(f"refusing to overwrite existing benchmark predictions: {final}")
-            rows = []
+            merged: list[tuple[int, dict[str, Any]]] = []
             for path in sorted(partial.glob("rank-*.jsonl")):
                 with path.open(encoding="utf-8") as handle:
-                    rows.extend(json.loads(line) for line in handle if line.strip())
+                    for line in handle:
+                        if line.strip():
+                            entry = json.loads(line)
+                            merged.append((int(entry["_order"]), entry["record"]))
+            merged.sort(key=lambda item: item[0])
+            rows = [record for _, record in merged]
             write_jsonl(final, rows)
             shutil.rmtree(partial)
             print(f"Wrote {len(rows)} predictions to {final}", flush=True)

@@ -36,7 +36,9 @@ def classification_eval(data_list: list[dict[str, Any]]) -> dict[str, float]:
         return {}
 
     # 检查数据格式，确定是分类任务还是QA任务
-    first_item = data_list[0]
+    first_item = next((item for item in data_list if isinstance(item.get('gt_result'), dict)), None)
+    if first_item is None:
+        return {}
     gt_result = first_item['gt_result']
 
     # 统一处理：将QA任务转换为分类任务的格式
@@ -62,7 +64,9 @@ def classification_eval(data_list: list[dict[str, Any]]) -> dict[str, float]:
 
     # 先遍历一遍收集所有类别
     for item in data_list:
-        gt_result = item['gt_result']
+        gt_result = item.get('gt_result')
+        if not isinstance(gt_result, dict):
+            continue
 
         # 统一处理QA和分类任务的数据格式
         if is_qa_task and 'answer' in gt_result:
@@ -88,7 +92,9 @@ def classification_eval(data_list: list[dict[str, Any]]) -> dict[str, float]:
     # 遍历每个样本
     for item in data_list:
         generated_text = item.get('generated_text', '').lower()  # 转小写便于比较
-        gt_result = item['gt_result']
+        gt_result = item.get('gt_result')
+        if not isinstance(gt_result, dict):
+            continue
 
         # 统一处理QA和分类任务的数据格式
         if is_qa_task and 'answer' in gt_result:
@@ -335,7 +341,7 @@ def detection_eval(data_list: list[dict[str, Any]], dataset_name: str, task: str
             if gt_time_fields and predicted_times:
                 # 按顺序匹配：第一个gt时间对应第一个预测数字，以此类推
                 for i, (_, gt_time) in enumerate(gt_time_fields):
-                    if i < len(predicted_times):
+                    if i < len(predicted_times) and gt_time != 0:
                         predicted_time = predicted_times[i]
                         # 计算相对误差
                         relative_error = abs(predicted_time - gt_time) / abs(gt_time)
@@ -422,7 +428,9 @@ def save_results_to_csv(results: list[dict[str, Any]], output_csv: str):
             except (TypeError, ValueError):
                 average_row[col] = ''
 
-    os.makedirs(os.path.dirname(output_csv), exist_ok=True)
+    output_dir = os.path.dirname(output_csv)
+    if output_dir:
+        os.makedirs(output_dir, exist_ok=True)
     with open(output_csv, 'w', newline='', encoding='utf-8') as csvfile:
         writer = csv.DictWriter(csvfile, fieldnames=columns)
         writer.writeheader()

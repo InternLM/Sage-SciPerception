@@ -36,12 +36,14 @@ class SciRawSequenceContext(SequenceContext):
     def split(self, sequence_parallel_mesh: Any = None) -> "SciRawSequenceContext":
         result = super().split(sequence_parallel_mesh=sequence_parallel_mesh)
         if result is not self:
+            result.__class__ = type(self)
             result.raw_signals = self.raw_signals  # type: ignore[attr-defined]
         return result  # type: ignore[return-value]
 
     def copy(self, **overrides: Any) -> "SciRawSequenceContext":
         raw_signals = overrides.pop("raw_signals", self.raw_signals)
         result = super().copy(**overrides)
+        result.__class__ = type(self)
         result.raw_signals = raw_signals  # type: ignore[attr-defined]
         return result  # type: ignore[return-value]
 
