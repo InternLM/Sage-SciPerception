@@ -137,6 +137,9 @@ We are actively building out support for additional language backbones (Qwen, In
     <td align="center">
       <a href="https://github.com/yuhangzang"><img src="https://github.com/yuhangzang.png?size=128" width="64" height="64" alt="yuhangzang"><br><sub><b>yuhangzang</b></sub></a>
     </td>
+    <td align="center">
+      <a href="https://github.com/zxzx818"><img src="https://github.com/zxzx818.png?size=128" width="64" height="64" alt="zxzx818"><br><sub><b>zxzx818</b></sub></a>
+    </td>
   </tr>
 </table>
 
