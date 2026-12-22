@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://pypi.org/project/scipkit/"><img src="https://img.shields.io/pypi/v/scipkit?style=flat&amp;labelColor=4B5563&amp;color=00866F" alt="PyPI scipkit"></a>
-  <a href="https://internlm.github.io/Sage-SciPerception/modalities/"><img src="https://img.shields.io/badge/Modalities-9%20(10%20tasks)-00866F?style=flat&amp;labelColor=4B5563" alt="9 Modalities"></a>
+  <a href="https://internlm.github.io/Sage-SciPerception/modalities/"><img src="https://img.shields.io/badge/Modalities-15%20(31%20benchmarks)-00866F?style=flat&amp;labelColor=4B5563" alt="15 Modalities"></a>
   <a href="https://internlm.github.io/Sage-SciPerception/"><img src="https://img.shields.io/badge/Docs-Website-00866F?style=flat&amp;labelColor=4B5563" alt="Documentation"></a>
   <a href="https://huggingface.co/internlm/Sage-SciPerception"><img src="https://img.shields.io/badge/%F0%9F%A4%97-Weights-00866F?style=flat&amp;labelColor=4B5563" alt="Hugging Face Weights"></a>
   <a href="https://huggingface.co/datasets/internlm/Sage-SciPerception-Training"><img src="https://img.shields.io/badge/%F0%9F%A4%97-Training_Samples-00866F?style=flat&amp;labelColor=4B5563" alt="Training Samples"></a>
@@ -38,7 +38,8 @@ Sage-SciPerception standardizes the four orthogonal seams between scientific rep
 
 ## News
 
-- **2026-12 (`v0.2.2`)**: Added the 10th task / 9th modality **`sc-rna/hpancreas`** (B0 scGPT readout + side-only projector: **79.73%** 11-class Macro-F1, **94.93%** accuracy), pure-PyTorch [`examples/hpancreas/`](examples/hpancreas/README.md), and single-node EP8 frozen-FP8 training (`trainkit`); mirrored all 10 checkpoints and B0 encoder weights to [`yuhangzang/Sage-SciPerception`](https://huggingface.co/yuhangzang/Sage-SciPerception).
+- **2026-12 (`v0.2.3`)**: Released the unified pure-raw scientific time-series checkpoint **`timeseries/scits`** (jointly trained encoder + projector on 2.52M bilingual raw signals: **82.77%** EN / **79.70%** ZH 20-dataset average accuracy, **98.75% / 100.00%** CWRU bearing fault accuracy), unlocking 6 new scientific modalities (**Astronomy**, **Seismology**, **Meteorology**, **Bioacoustics**, **Radar**, and **Industrial Vibration**, bringing total coverage to **15 modalities / 31 benchmarks**) alongside optional encoder gradient checkpointing (`SCIP_ENCODER_GRAD_CKPT=1`). All checkpoints including `sc-rna/hpancreas` and `timeseries/scits` are now hosted directly under [`internlm/Sage-SciPerception`](https://huggingface.co/internlm/Sage-SciPerception).
+- **2026-12 (`v0.2.2`)**: Added the 10th task / 9th modality **`sc-rna/hpancreas`** (B0 scGPT readout + side-only projector: **79.73%** 11-class Macro-F1, **94.93%** accuracy), pure-PyTorch [`examples/hpancreas/`](examples/hpancreas/README.md), and single-node EP8 frozen-FP8 training (`trainkit`).
 - **2026-12 (`v0.2.1`)**: Published **`scipkit`** (`pip install scipkit`, unified `scip` CLI), generalized **`ProjectorSession`** for non-GLM backbones, unified 9-modality client [`examples/vllm_projector.py`](examples/vllm_projector.py), and the [Modalities showcase](https://internlm.github.io/Sage-SciPerception/modalities/).
 - **2026-11**: Published all 9 `EvalKit` benchmark datasets, `TrainKit` recipes, and 2-row training slices on [Hugging Face Datasets](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training).
 
@@ -97,7 +98,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 
 | Topic | Documentation | Repository entry points |
 |---|---|---|
-| Modalities | [Supported modalities](https://internlm.github.io/Sage-SciPerception/modalities/) | Overview, common datasets, and demos across 9 modalities (10 tasks) |
+| Modalities | [Supported modalities](https://internlm.github.io/Sage-SciPerception/modalities/) | Overview, common datasets, and demos across 15 modalities (31 benchmarks) |
 | Quick start | [Get started](https://internlm.github.io/Sage-SciPerception/docs/start/) | [`load_projector.py`](load_projector.py), [`modeling_projector.py`](modeling_projector.py) |
 | Inference with vLLM | [Inference guide](https://internlm.github.io/Sage-SciPerception/docs/guides/inference/) | [`examples/README.md`](examples/README.md), [`examples/vllm_projector.py`](examples/vllm_projector.py), [`examples/vllm_cif.py`](examples/vllm_cif.py) |
 | Training a projector | [Training guide](https://internlm.github.io/Sage-SciPerception/docs/guides/training/) | [`trainkit/README.md`](trainkit/README.md) · [Training samples](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) |
@@ -119,13 +120,14 @@ Scores from generated answers using selected task-specific checkpoints. Each tas
 | [BEACON ncRNA](https://internlm.github.io/Sage-SciPerception/docs/tasks/rna-ncrna/)<br>RNA family classification | Accuracy (%) | **97.35** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/rna/ncrna) | [`beacon-ncrna`](evalkit/README.md#registered-datasets) |
 | [SimXRD OL](https://internlm.github.io/Sage-SciPerception/docs/tasks/xrd-simxrd/)<br>Crystal-system classification | Accuracy (%) | **63.60** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/xrd/simxrd) | [`simxrd-ol`](evalkit/README.md#registered-datasets) |
 | [ATOM3D PSR](https://internlm.github.io/Sage-SciPerception/docs/tasks/protein-struct-psr/)<br>Protein structure ranking | Spearman (%) | **35.36** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/protein-struct/psr) | [`atom3d-psr`](evalkit/README.md#registered-datasets) |
-| [hPancreas](https://internlm.github.io/Sage-SciPerception/docs/tasks/sc-rna-hpancreas/)<br>Single-cell annotation | Macro-F1 (%) | **79.73** | [Files](https://huggingface.co/yuhangzang/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/sc-rna/hpancreas) | [`hpancreas`](evalkit/README.md#registered-datasets) · [hPancreas guide](examples/hpancreas/README.md) |
+| [hPancreas](https://internlm.github.io/Sage-SciPerception/docs/tasks/sc-rna-hpancreas/)<br>Single-cell annotation | Macro-F1 (%) | **79.73** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/sc-rna/hpancreas) | [`hpancreas`](evalkit/README.md#registered-datasets) · [hPancreas guide](examples/hpancreas/README.md) |
+| [SciTS Unified (20+1 sets)](https://internlm.github.io/Sage-SciPerception/modalities/)<br>Astronomy · Seismic · Weather · Bioacoustics · Radar · Vibration · ECG/EEG | EN / ZH Avg Acc (%) | **82.77 / 79.70** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/timeseries/scits) | [`tools/eval_scits_glm53_checkpoint.py`](tools/eval_scits_glm53_checkpoint.py) · CWRU **98.75 / 100.00** |
 
-Metrics differ across rows: **MAD/MAE is a ratio where higher is better.** MPBind uses the assembly-1 reconstructed evaluation set and mean per-protein F1; PSR uses mean Spearman. While the `internlm` organization HF PRO LFS quota is pending renewal, use `--repo-id yuhangzang/Sage-SciPerception` to download `sc-rna/hpancreas` and `encoders/sc-rna/hpancreas/`. These scores do not describe a jointly trained model.
+Metrics differ across rows: **MAD/MAE is a ratio where higher is better.** MPBind uses the assembly-1 reconstructed evaluation set and mean per-protein F1; PSR uses mean Spearman. `SciTS Unified` is a single jointly trained pure-raw time-series encoder + projector checkpoint evaluated across 20 bilingual benchmarks (plus CWRU bearing fault diameter/position); the other 10 rows are task-specific checkpoints.
 
 ## Contributing & Roadmap
 
-We are actively building out support for additional language backbones (Qwen, InternLM, Llama), open-source end-to-end scientific encoders, and new frontier modalities (molecules, NMR, mass spectrometry, single-cell, microscopy, astronomy, weather & climate).
+We are actively building out support for additional language backbones (Qwen, InternLM, Llama), open-source end-to-end scientific encoders, and new frontier modalities (molecules, NMR, mass spectrometry, microscopy).
 
 - Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`tests/test_contributor_fixtures.py`](tests/test_contributor_fixtures.py) to add a dataset, encoder, or backbone in a few lines.
 - Pick up a [`good first issue`](https://github.com/InternLM/Sage-SciPerception/issues?q=is%3Aopen+label%3A%22good+first+issue%22) or comment on our [open issues](https://github.com/InternLM/Sage-SciPerception/issues) to claim a task.

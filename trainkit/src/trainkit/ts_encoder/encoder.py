@@ -11,12 +11,14 @@ from collections.abc import Iterator, Sequence
 from dataclasses import asdict, dataclass, fields
 import json
 import math
+import os
 from pathlib import Path
 from typing import Any
 
 import torch
 from torch import nn
 from torch.nn import functional as F
+from torch.utils.checkpoint import checkpoint as _grad_checkpoint
 
 from .subsampling import (
     ChunkQFormerSubsampling,
@@ -292,7 +294,17 @@ class WhisperStyleTimeSeriesEncoder(nn.Module):
             if self.training:
                 to_drop = bool(torch.rand([]) < self.layerdrop)
             if not to_drop:
-                hidden_states, _ = layer(hidden_states, attention_mask)
+                use_ckpt = (
+                    self.gradient_checkpointing
+                    or os.environ.get("SCIP_ENCODER_GRAD_CKPT", "").strip().lower()
+                    in ("1", "true", "yes")
+                )
+                if use_ckpt and self.training and torch.is_grad_enabled():
+                    hidden_states, _ = _grad_checkpoint(
+                        layer, hidden_states, attention_mask, use_reentrant=False
+                    )
+                else:
+                    hidden_states, _ = layer(hidden_states, attention_mask)
         hidden_states = hidden_states.permute(1, 0, 2)
         hidden_states = self.layer_norm(hidden_states)
         hidden_states = self.adapt_out(hidden_states)
@@ -439,7 +451,17 @@ class TimeSeriesEncoder(nn.Module):
         for signal, length in zip(batch_iter, lengths, strict=True):
             chunks, mask = self.chunk_tensor(signal)
             subrate = dynamic_subrate(length)
-            chunk_output, chunk_lens, _, _, _ = self.encoder_embed(chunks, mask, subrate)
+            use_ckpt = os.environ.get("SCIP_ENCODER_GRAD_CKPT", "").strip().lower() in (
+                "1",
+                "true",
+                "yes",
+            )
+            if use_ckpt and self.training and torch.is_grad_enabled():
+                chunk_output, chunk_lens, _, _, _ = _grad_checkpoint(
+                    self.encoder_embed, chunks, mask, subrate, use_reentrant=False
+                )
+            else:
+                chunk_output, chunk_lens, _, _, _ = self.encoder_embed(chunks, mask, subrate)
             outputs.append(chunk_output)
             output_lens.append(chunk_lens)
             output_chunks.append(chunk_output.shape[0])
