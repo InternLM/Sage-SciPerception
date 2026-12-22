@@ -4,13 +4,13 @@ TrainKit trains a scientific projector with [XTuner](https://github.com/InternLM
 
 Training reads a prepared `sage-training-data-v1` export — a manifest, the rows of a split, and the frozen encoder states a row's `array_index` names — through [`dataset.py`](src/trainkit/dataset.py). Data preparation, signal processing and feature encoding are not part of this repository.
 
-For all ten published `atom` projector modalities and tasks, use `scip-train preflight` (`neu06-preflight` remains available as an alias) and [`recipes/projector_sft.py`](recipes/projector_sft.py), which support optional `discrete`, `side`, `readout`, `task_head`, `output_scale`, `depth`, and multi-object / `atom_numbering` prompts. Both 2-node 16-GPU BF16 training and single-node 8-GPU EP8 frozen-FP8 training are supported.
+For all published `atom` projector modalities and tasks, use `scip-train preflight` (`neu06-preflight` remains available as an alias) and [`recipes/projector_sft.py`](recipes/projector_sft.py), which support optional `discrete`, `side`, `readout`, `task_head`, `output_scale`, `depth`, multi-object / `atom_numbering` prompts, and pure-raw joint `TimeSeriesEncoder` + projector training (`sage-training-raw-v1`, with optional `SCIP_ENCODER_GRAD_CKPT=1` activation checkpointing for 8K packing). Both multi-node BF16 training and single-node 8-GPU EP8 frozen-FP8 training are supported.
 
 ## Training data
 
 Training splits are curated from each task's public scientific dataset and kept strictly disjoint from EvalKit's held-out evaluation splits by subject, protein target, crystal geometry or composition, or year. Rather than feeding raw signals or biological sequences into training, each export stores frozen scientific encoder outputs or spectral representations paired with multi-turn instruction rows; language supervision loss is applied only to assistant response tokens while projected scientific payload positions are masked out.
 
-Runnable two-row exports for all ten verified tasks are published in [`sage-training-data-v1`](https://huggingface.co/datasets/yuhangzang/Sage-SciPerception-Training) (temporary full 10-task mirror on `yuhangzang/Sage-SciPerception-Training`; the initial 9 tasks are also at `internlm/Sage-SciPerception-Training`):
+Runnable two-row exports for all eleven verified releases are published at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) (`sage-training-data-v1` cached states for the 10 task-specific checkpoints, and `sage-training-raw-v1` pure-raw waveforms for `timeseries/scits`):
 
 ```text
 <export>/
@@ -37,6 +37,7 @@ Runnable two-row exports for all ten verified tasks are published in [`sage-trai
 | Protein Seq (`protein-seq/mpbind`) | `samples/protein-seq/mpbind` (`mpbind`) | MPBind BA1 | `[136, 1280]` ESM-2 states + `side.npy` (`[136, 2]`) |
 | XRD (`xrd/simxrd`) | `samples/xrd/simxrd` (`simxrd`) | SimXRD-4M (`OLtrain`/`OLval`) | `[220, 512]` SimXRD residual CNN states |
 | Single-cell RNA (`sc-rna/hpancreas`) | `samples/sc-rna/hpancreas` (`hpancreas`) | hPancreas + curated human pancreas cohorts | `[66, 512]` scGPT states + `side.npy` (`[2, 10]`) |
+| Scientific Time Series (`timeseries/scits`) | `samples/timeseries/scits` (`scits`) | SciTS bilingual raw corpus (CWRU + LEAVES sample) | Pure-raw `sage-training-raw-v1` (`raw_signals/` + online `TimeSeriesEncoder`) |
 
 Each two-row slice preserves real `array_index` and remapped offsets so you can run `scip-train preflight` end to end before preparing or requesting a full split (see [Full training data](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training#full-training-data) or [open an issue](https://github.com/InternLM/Sage-SciPerception/issues/new)).
 
@@ -87,7 +88,7 @@ hf download internlm/Sage-SciPerception-Training --repo-type dataset \
   --include "samples/eeg/neu06/*" --local-dir "$WORK/training-samples"
 ```
 
-Replace `$DATA` with any of the ten published sample directories above (matching `--include` and `$PROJECTOR`, passing `--repo-id yuhangzang/Sage-SciPerception` / `yuhangzang/Sage-SciPerception-Training` for `sc-rna/hpancreas`), or point it at your own export to train on your own data.
+Replace `$DATA` with any of the eleven published sample directories above (matching `--include` and `$PROJECTOR`), or point it at your own export to train on your own data.
 
 ## Preflight
 

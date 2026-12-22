@@ -37,7 +37,7 @@ vllm serve /path/to/GLM-5.3-Flash-BF16 \
 
 ## Run with public training samples (`--sample-dir`)
 
-Two-row `sage-training-data-v1` slices for all ten verified tasks are hosted at [`yuhangzang/Sage-SciPerception-Training`](https://huggingface.co/datasets/yuhangzang/Sage-SciPerception-Training) (temporary mirror including `sc-rna/hpancreas` while `internlm` HF LFS quota resets; the first 9 tasks are also at `internlm/Sage-SciPerception-Training`). After downloading a slice, `vllm_projector.py` automatically reads `nodes.npy`, `offsets.npy`, optional `modality.npy` (`discrete`) / `side.npy` (`side`), `payload_labels`, and `question`.
+Two-row training slices for all eleven verified releases are hosted at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training). After downloading a `sage-training-data-v1` slice, `vllm_projector.py` automatically reads `nodes.npy`, `offsets.npy`, optional `modality.npy` (`discrete`) / `side.npy` (`side`), `payload_labels`, and `question`. For pure-raw `timeseries/scits` (`sage-training-raw-v1`), use `tools/eval_scits_glm53_checkpoint.py`.
 
 Use `--dry-run` first to verify projector loading, channel shapes, and prompt assembly on CPU without starting vLLM:
 
@@ -65,7 +65,7 @@ python examples/vllm_projector.py \
   --model sage-sciperception
 ```
 
-## Task-specific feature channels across all 10 tasks
+## Task-specific feature channels across all 11 checkpoints
 
 When passing your own prepared arrays with `--features` instead of `--sample-dir`, match the input channels declared by the checkpoint's `config.json`:
 
@@ -81,6 +81,7 @@ When passing your own prepared arrays with `--features` instead of `--sample-dir
 | RNA family classification | `glm-5.3-flash/rna/ncrna` | `[len_seq, 640]` | `--side side.npy` (`[len_seq, 13]` broadcast per nucleotide) |
 | Protein interface sites | `glm-5.3-flash/protein-seq/mpbind` | `[len_win, 1280]` | `--side side.npy` (`[len_win, 2]`) and optional `--payload-labels` |
 | Single-cell annotation | `glm-5.3-flash/sc-rna/hpancreas` | `[<=33, 512]` | `--side side.npy` (`[<=33, 10]` broadcast per cell); see [`hpancreas/`](hpancreas/README.md) |
+| Unified scientific time series | `glm-5.3-flash/timeseries/scits` | Raw `[T, C]` waveforms | Online `TimeSeriesEncoder` bundled under `encoder/`; see [`tools/eval_scits_glm53_checkpoint.py`](../tools/eval_scits_glm53_checkpoint.py) |
 
 ### Examples with `discrete`, `side`, `payload_labels`, and multi-object inputs
 
