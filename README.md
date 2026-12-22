@@ -130,6 +130,7 @@ Metrics differ across rows: **MAD/MAE is a ratio where higher is better.** MPBin
 We are actively building out support for additional language backbones (Qwen, InternLM, Llama), open-source end-to-end scientific encoders, and new frontier modalities (molecules, NMR, mass spectrometry, microscopy).
 
 - Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`tests/test_contributor_fixtures.py`](tests/test_contributor_fixtures.py) to add a dataset, encoder, or backbone in a few lines.
+- Submit reproducible EvalKit benchmark results via PR using [`scorecards/README.md`](scorecards/README.md) (`scip eval score --format markdown` + `scip scorecard`).
 - Pick up a [`good first issue`](https://github.com/InternLM/Sage-SciPerception/issues?q=is%3Aopen+label%3A%22good+first+issue%22) or comment on our [open issues](https://github.com/InternLM/Sage-SciPerception/issues) to claim a task.
 
 ## Contributors

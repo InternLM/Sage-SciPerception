@@ -25,9 +25,38 @@ _OPTIONAL_MODULES = (
 )
 
 
+_PRIMARY_METRICS: dict[str, tuple[str, tuple[str, ...]]] = {
+    "atom3d-psr": ("Mean Spearman", ("mean_spearman",)),
+    "beacon-ncrna": ("Acc", ("score", "exact")),
+    "gue-splice": ("MCC", ("mcc",)),
+    "hpancreas": ("Macro-F1", ("score", "macro_f1")),
+    "llm4mat-jarvis": ("MAD/MAE", ("mad_mae",)),
+    "mpbind-ba1": ("Per-protein F1", ("protein_mean_f1",)),
+    "qm9s-allspectra": ("Acc@1 (%)", ("overall", "acc@1")),
+    "scits-neu06": ("Macro-F1", ("macro_f1",)),
+    "scits-phu01": ("Macro-F1", ("macro_f1",)),
+    "simxrd-ol": ("Accuracy", ("accuracy",)),
+}
+
+
+def primary_metric(summary: dict[str, Any]) -> tuple[str, Any]:
+    """Return `(metric_name, score_value)` for any EvalKit summary dict."""
+    if "metric" in summary and "score" in summary:
+        return str(summary["metric"]), summary["score"]
+    spec = _PRIMARY_METRICS.get(str(summary.get("task", "")))
+    if spec is None:
+        return str(summary.get("metric", "")), summary.get("score", "")
+    label, path = spec
+    current: Any = summary
+    for key in path:
+        if not isinstance(current, dict) or key not in current:
+            return label, ""
+        current = current[key]
+    return label, "" if current is None else current
+
+
 def _format_markdown(summary: dict[str, Any]) -> str:
-    metric = summary.get("metric", "")
-    score = summary.get("score", "")
+    metric, score = primary_metric(summary)
     score_str = f"{score:.4f}" if isinstance(score, float) else str(score)
     rows = [
         "| Task | Protocol | Metric | Score | Scope |",

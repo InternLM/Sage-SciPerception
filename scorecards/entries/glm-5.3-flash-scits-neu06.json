@@ -1,0 +1,15 @@
+{
+  "schema": "scip-scorecard-v1",
+  "task": "scits-neu06",
+  "protocol": "scits-neu06-v1",
+  "metric": "Macro-F1",
+  "score": 0.7201,
+  "scope": "full frozen test set",
+  "model": "Sage-SciPerception (eeg/neu06)",
+  "backbone": "zai-org/GLM-5.3-Flash-BF16",
+  "encoder": "REVE-Base",
+  "projector": "glm-5.3-flash/eeg/neu06",
+  "url": "https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/eeg/neu06",
+  "submitted_by": "InternLM",
+  "date": "2026-12-01"
+}

@@ -49,5 +49,6 @@ Use `scipkit.ProjectorSession` (or `evalkit.glm_prompt_embeds.ProjectorSession`)
 
 ## Submitting PRs and benchmark results
 
-- Check open [`good first issue`](https://github.com/InternLM/Sage-SciPerception/issues?q=is%3Aopen+label%3A%22good+first+issue%22) and [`help wanted`](https://github.com/InternLM/Sage-SciPerception/issues?q=is%3Aopen+label%3A%22help+wanted%22) items or the pinned Roadmap issue.
+- **Community benchmark scorecards**: score predictions on the full frozen split with `scip eval score --task <task> --out-dir ./score --format markdown`, generate a sanitized entry via `scip scorecard add --summary ./score/summary.json --out scorecards/entries/<slug>.json --markdown`, validate with `scip scorecard validate`, and open a PR pasting the Markdown table. See [`scorecards/README.md`](scorecards/README.md).
+- Check open [`good first issue`](https://github.com/InternLM/Sage-SciPerception/issues?q=is%3Aopen+label%3A%22good+first+issue%22) and [`help wanted`](https://github.com/InternLM/Sage-SciPerception/issues?q=is%3Aopen+label%3A%22help+wanted%22) items to claim a task.
 - Never commit credentials, private keys, absolute local or cluster paths, or large raw datasets (`tests/test_public_sanitization.py` enforces this in CI).

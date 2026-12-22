@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 from evalkit import cli as eval_cli
+from scipkit import scorecard as scorecard_cli
 from trainkit import cli as train_cli
 
 
@@ -27,6 +28,7 @@ def _build_parser() -> argparse.ArgumentParser:
     sub.add_parser("train", add_help=False, help="preflight and training helpers (forwards to scip-train)")
     sub.add_parser("list", add_help=False, help="list registered benchmark datasets and protocols")
     sub.add_parser("doctor", add_help=False, help="check installed packages and optional runtime dependencies")
+    sub.add_parser("scorecard", add_help=False, help="build, validate, and render community benchmark scorecards")
     dl = sub.add_parser("download", help="download a projector checkpoint from Hugging Face")
     dl.add_argument("projector_id", help="backbone/modality/task, e.g. glm-5.3-flash/cif/jarvis")
     dl.add_argument("--repo-id", default="internlm/Sage-SciPerception")
@@ -42,6 +44,9 @@ def main(argv: list[str] | None = None) -> None:
         return
     if raw and raw[0] == "train":
         train_cli.main(raw[1:])
+        return
+    if raw and raw[0] == "scorecard":
+        scorecard_cli.main(raw[1:])
         return
 
     args = _build_parser().parse_args(raw)
