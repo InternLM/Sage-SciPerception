@@ -46,6 +46,27 @@ class SciTSRawTokenizeFunction(CachableTokenizeFunction[Glm53VLDataItem]):
 
     @with_proxy_attention_flops
     def __call__(self, item: dict[str, Any], **kwargs: Any) -> Glm53VLDataItem | CacheItem:
+        if self.state == "cache":
+            raw_length = int(item["raw_length"])
+            if (
+                raw_length <= 0
+                or int(item["source_raw_length"]) < raw_length
+                or int(item["channels"]) <= 0
+                or self._encoder_output_length(
+                    raw_length,
+                    chunk_size=self._length_config.chunk_size,
+                    chunk_step=self._length_config.chunk_step,
+                    max_length=self.max_time_points,
+                )
+                != int(item["num_encoder_states"])
+            ):
+                raise ValueError(
+                    f"raw metadata does not match encoder length contract: {item.get('source_path')}"
+                )
+            lengths = [int(item["num_encoder_states"])]
+            encoded = prompt_lib.encode(self.tokenizer, item, self.prompt, lengths)
+            return CacheItem(num_tokens=len(encoded["input_ids"]), num_img_tokens=lengths)
+
         from trainkit.ts_encoder.signals import load_signal
 
         path = raw_signal_path(self.manifest, item)
@@ -73,8 +94,6 @@ class SciTSRawTokenizeFunction(CachableTokenizeFunction[Glm53VLDataItem]):
         lengths = [expected_states]
         encoded = prompt_lib.encode(self.tokenizer, item, self.prompt, lengths)
         num_tokens = len(encoded["input_ids"])
-        if self.state == "cache":
-            return CacheItem(num_tokens=num_tokens, num_img_tokens=lengths)
 
         modality = torch.zeros((1, num_tokens), dtype=torch.long)
         for start, length in encoded["payload_spans"]:

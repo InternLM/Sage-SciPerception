@@ -23,6 +23,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from tools.build_mini_glm53_qa_checkpoint import build_mini_config  # noqa: E402
 from tools.build_scits_raw import main as build_scits_raw  # noqa: E402
+from tools.compute_scits_benchmark_metrics import classification_eval  # noqa: E402
 import tools.eval_scits_glm53_checkpoint as eval_glm_mod  # noqa: E402
 from trainkit import dataset  # noqa: E402
 from trainkit.scits import (  # noqa: E402
@@ -435,3 +436,114 @@ def test_glm_raw_inference_and_eval_without_xtuner(tmp_path: Path, monkeypatch: 
         json.loads(line) for line in (out_vllm / "STEAD.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()
     ]
     assert len(vllm_rows) == 1 and vllm_rows[0]["generated_text"] == "No event detected."
+
+
+def test_classification_eval_single_choice_longest_first_and_multilabel_list() -> None:
+    single_en = [
+        {
+            "generated_text": "The segment is abnormal due to abrupt amplitude spikes.",
+            "gt_result": {"gt_class": {"default": "abnormal"}},
+        },
+        {
+            "generated_text": "The segment remains normal across the observation window.",
+            "gt_result": {"gt_class": {"default": "normal"}},
+        },
+    ]
+    res_en = classification_eval(single_en)
+    assert res_en["accuracy"] == pytest.approx(1.0)
+    assert res_en["uar"] == pytest.approx(1.0)
+    assert res_en["f1_score"] == pytest.approx(1.0)
+
+    single_zh = [
+        {
+            "generated_text": "该段生理信号表现为非正常波动。",
+            "gt_result": {"gt_class": {"default": "非正常"}},
+        },
+        {
+            "generated_text": "该段生理信号整体正常。",
+            "gt_result": {"gt_class": {"default": "正常"}},
+        },
+    ]
+    res_zh = classification_eval(single_zh)
+    assert res_zh["accuracy"] == pytest.approx(1.0)
+    assert res_zh["uar"] == pytest.approx(1.0)
+    assert res_zh["f1_score"] == pytest.approx(1.0)
+
+    # Multi-label list gt_class preserves direct substring matching without blanking shorter labels.
+    multilabel_rows = [
+        {
+            "generated_text": "Detected phase code modulation.",
+            "gt_result": {"gt_class": {"default": ["code", "phase code"]}},
+        },
+        {
+            "generated_text": "Detected code modulation.",
+            "gt_result": {"gt_class": {"default": ["code"]}},
+        },
+    ]
+    res_multi = classification_eval(multilabel_rows)
+    assert res_multi["accuracy"] == pytest.approx(1.0)
+    assert res_multi["uar"] == pytest.approx(1.0)
+    assert res_multi["f1_score"] == pytest.approx(1.0)
+
+
+def test_raw_tokenize_cache_fast_path_skips_disk_and_validates_metadata(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("xtuner")
+    from trainkit.ts_encoder import signals as signals_mod
+    from trainkit.xtuner_ext.data_raw import SciTSRawTokenizeFunction
+
+    encoder_package = tmp_path / "encoder"
+    _write_tiny_encoder_package(encoder_package)
+    ts_root = tmp_path / "signals"
+    ts_root.mkdir()
+    np.save(ts_root / "ecg.npy", np.arange(65 * 2, dtype=np.float32).reshape(65, 2) / 100.0)
+    source_jsonl = tmp_path / "train_understanding_en.jsonl"
+    source_jsonl.write_text(
+        json.dumps(_legacy_record(f"{LEGACY_ROOT}/ecg.npy")) + "\n",
+        encoding="utf-8",
+    )
+    output = tmp_path / "raw-export"
+    build_scits_raw(
+        [
+            "--input",
+            str(source_jsonl),
+            "--output",
+            str(output),
+            "--time-series-root",
+            str(ts_root),
+            "--legacy-ts-root",
+            LEGACY_ROOT,
+            "--encoder-package",
+            str(encoder_package),
+            "--num-samples",
+            "1",
+            "--workers",
+            "1",
+        ]
+    )
+    row = json.loads((output / "train_understanding_en.jsonl").read_text(encoding="utf-8"))
+    fn = SciTSRawTokenizeFunction(Tokenizer(), output / "dataset.json", PROMPT, tokenizer_hash="deadbeefcafebabe")
+
+    runtime_item = fn(row)
+    assert runtime_item["num_imgs"] == [1]
+    assert runtime_item["raw_values"].dtype == torch.float32
+
+    def _forbid_disk_read(*args: Any, **kwargs: Any) -> Any:
+        raise AssertionError("load_signal should not be called while building tokenizer cache")
+
+    monkeypatch.setattr(signals_mod, "load_signal", _forbid_disk_read)
+    fn.set_state("cache")
+    cache_item = fn(row)
+    assert cache_item["num_tokens"] == runtime_item["num_tokens"]
+    assert cache_item["num_img_tokens"] == runtime_item["num_img_tokens"]
+    assert "proxy_attn_flops" in cache_item and cache_item["proxy_attn_flops"] >= 0
+
+    for bad_patch in (
+        {"num_encoder_states": row["num_encoder_states"] + 1},
+        {"raw_length": 0},
+        {"source_raw_length": row["raw_length"] - 1},
+        {"channels": 0},
+    ):
+        with pytest.raises(ValueError, match="raw metadata does not match"):
+            fn({**row, **bad_patch})

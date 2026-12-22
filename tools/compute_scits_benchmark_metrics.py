@@ -20,6 +20,17 @@ DETECTION_DICT = {
 }
 
 
+def _match_labels_in_text(generated_text: str, labels: set[str]) -> set[str]:
+    """Match candidate labels longest-first so longer labels (e.g. 'abnormal') mask shorter substrings ('normal')."""
+    predicted_labels: set[str] = set()
+    remaining_text = generated_text
+    for label in sorted(labels, key=len, reverse=True):
+        if label and label in remaining_text:
+            predicted_labels.add(label)
+            remaining_text = remaining_text.replace(label, " ")
+    return predicted_labels
+
+
 def classification_eval(data_list: list[dict[str, Any]]) -> dict[str, float]:
     """
     评估分类任务和QA任务的准确率、UAR和F1分数，支持单选和多选分类
@@ -141,12 +152,9 @@ def classification_eval(data_list: list[dict[str, Any]]) -> dict[str, float]:
                     partial_score = correct_labels / total_labels
                     correct_counts[key] += partial_score
             else:
-                # 单选情况：检查ground truth值是否在generated_text中
+                # 单选情况：按候选标签长度降序匹配并遮盖（避免 "abnormal" 等长标签误触发 "normal" 子串）
                 gt_label_lower = gt_value.lower()
-                predicted_labels = set()
-                for label in all_labels[key]:
-                    if label in generated_text:
-                        predicted_labels.add(label)
+                predicted_labels = _match_labels_in_text(generated_text, all_labels[key])
 
                 if gt_label_lower in predicted_labels:
                     correct_counts[key] += 1
