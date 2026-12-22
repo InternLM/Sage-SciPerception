@@ -35,6 +35,39 @@ vllm serve /path/to/GLM-5.3-Flash-BF16 \
   --host 127.0.0.1 --port 8000
 ```
 
+## Qwen3.8-27B backbone smoke check
+
+Use a projector trained for [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B/tree/37561816e66b5b9153b1b64c10968c18c1e6f4a0)
+with output width 5120. The GLM checkpoints above are not interchangeable with it.
+From the repository root, given a local snapshot, a matching component and a
+two-dimensional feature tensor for one object:
+
+```python
+from pathlib import Path
+from scipkit import ProjectorSession
+
+session = ProjectorSession(
+    Path("Qwen3.8-27B"), Path("qwen-projector"), Path("modeling_projector.py").resolve(),
+    embed_key="model.language_model.embed_tokens.weight",
+    template_kwargs={"enable_thinking": False},
+)
+body = session.body(features, question="Predict energy.")
+assert body["stop_token_ids"] == [248044]
+```
+
+The snapshot index maps this key to `model-00003-of-00018.safetensors`.
+The session reads `text_config.eos_token_id` from `config.json`. The separate
+`generation_config.json` lists both 248046 (end of message) and 248044
+(end of text). To use both for generation, set
+`body["stop_token_ids"] = [248046, 248044]` before sending the request.
+
+For a CLI smoke check use `examples/vllm_projector.py --base-model Qwen3.8-27B
+--component qwen-projector --features features.npy --question "Predict energy." --dry-run`.
+The CLI auto-detects the embedding key and reads `prompt.template_kwargs` from the
+component config. Set that field to `{"enable_thinking": false}` to match the Python example.
+Serve with `--enable-prompt-embeds` for inference. To check assembly offline without
+model weights, run `pytest tests/test_contributor_fixtures.py -k qwen` (tiny CPU stubs).
+
 ## Run with public training samples (`--sample-dir`)
 
 Two-row training slices for all eleven verified releases are hosted at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training). After downloading a `sage-training-data-v1` slice, `vllm_projector.py` automatically reads `nodes.npy`, `offsets.npy`, optional `modality.npy` (`discrete`) / `side.npy` (`side`), `payload_labels`, and `question`. For pure-raw `timeseries/scits` (`sage-training-raw-v1`), use `tools/eval_scits_glm53_checkpoint.py`.
