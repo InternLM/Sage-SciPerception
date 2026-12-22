@@ -8,6 +8,6 @@ icon: fa-solid fa-dna
 - [Proteins](/modalities/biology/protein/) — Sequence & 3D backbone ranking (MPBind and ATOM3D PSR).
 - [DNA](/modalities/biology/dna/) — Genomic DNA sequences and GUE splice-site classification.
 - [RNA](/modalities/biology/rna/) — Non-coding RNA sequences and BEACON ncRNA classification.
-- [Single-Cell](/modalities/singlecell/) — Single-cell transcriptomics and hPancreas annotation.
-- [Bioacoustics](/modalities/bioacoustics/) — Wildlife vocalizations and acoustic ecology classification.
+- [Single-Cell](/modalities/biology/singlecell/) — Single-cell transcriptomics and hPancreas annotation.
+- [Bioacoustics](/modalities/biology/bioacoustics/) — Wildlife vocalizations and acoustic ecology classification.
 {.cards}

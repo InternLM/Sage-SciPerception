@@ -23,6 +23,6 @@ For `sc-rna/hpancreas`, Sage-SciPerception extracts 33 contextualized token stat
 
 | Benchmark / task | Metric ↑ | Score | Checkpoint & files |
 | --- | --- | ---: | --- |
-| [`hpancreas`](/docs/tasks/sc-rna-hpancreas/)<br>Human pancreas cell-type annotation | 11-class Macro-F1 (%) | **79.73** | [HF projector & B0 encoder (`yuhangzang/Sage-SciPerception`)](https://huggingface.co/yuhangzang/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/sc-rna/hpancreas) |
+| [`hpancreas`](/docs/tasks/sc-rna-hpancreas/)<br>Human pancreas cell-type annotation | 11-class Macro-F1 (%) | **79.73** | [HF projector & B0 encoder (`internlm/Sage-SciPerception`)](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/sc-rna/hpancreas) |
 
 On the frozen 4,218-cell query split, the side-only B0 checkpoint reaches **79.73%** 11-class Macro-F1, **87.70%** 10-seen Macro-F1, and **94.93%** accuracy (`4,210 / 4,218` valid outputs). See the [`examples/hpancreas/` guide](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/hpancreas/README.md) for end-to-end pure-PyTorch feature extraction and vLLM inference.

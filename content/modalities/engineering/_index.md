@@ -5,6 +5,6 @@ weight: 60
 icon: fa-solid fa-wave-square
 ---
 
-- [Radar Signals](/modalities/radar/) — Radar echo segment and modulation classification (RadSeg, RadarCom).
-- [Industrial Vibration](/modalities/vibration/) — Rotating machinery bearing fault diagnosis (CWRU).
+- [Radar Signals](/modalities/engineering/radar/) — Radar echo segment and modulation classification (RadSeg, RadarCom).
+- [Industrial Vibration](/modalities/engineering/vibration/) — Rotating machinery bearing fault diagnosis (CWRU).
 {.cards}
