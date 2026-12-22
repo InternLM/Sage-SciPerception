@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://pypi.org/project/scipkit/"><img src="https://img.shields.io/pypi/v/scipkit?style=flat&amp;labelColor=4B5563&amp;color=00866F" alt="PyPI scipkit"></a>
-  <a href="https://internlm.github.io/Sage-SciPerception/modalities/"><img src="https://img.shields.io/badge/Modalities-15%20(31%20benchmarks)-00866F?style=flat&amp;labelColor=4B5563" alt="15 Modalities"></a>
+  <a href="https://internlm.github.io/Sage-SciPerception/modalities/"><img src="https://img.shields.io/badge/Modalities-21%20(37%20benchmarks)-00866F?style=flat&amp;labelColor=4B5563" alt="21 Modalities"></a>
   <a href="https://internlm.github.io/Sage-SciPerception/"><img src="https://img.shields.io/badge/Docs-Website-00866F?style=flat&amp;labelColor=4B5563" alt="Documentation"></a>
   <a href="https://huggingface.co/internlm/Sage-SciPerception"><img src="https://img.shields.io/badge/%F0%9F%A4%97-Weights-00866F?style=flat&amp;labelColor=4B5563" alt="Hugging Face Weights"></a>
   <a href="https://huggingface.co/datasets/internlm/Sage-SciPerception-Training"><img src="https://img.shields.io/badge/%F0%9F%A4%97-Training_Samples-00866F?style=flat&amp;labelColor=4B5563" alt="Training Samples"></a>
@@ -38,6 +38,7 @@ Sage-SciPerception standardizes the four orthogonal seams between scientific rep
 
 ## News
 
+- **2026-12 (`v0.3.0`)**: Shipped **6 new frontier scientific modalities** end-to-end—**3D Molecules** (`mol3d-qm9`, **8.58** MAD/MAE / **0.1245 eV** MAE), **1H+13C NMR** (`nmr-elucidation`, **56.75%** Acc@1 / **0.7372** Tanimoto), **Tandem MS/MS** (`msms-massspecgym`, **36.08%** Acc@1), **Fluorescence Microscopy** (`micro-bbbc021`, **65.33%** Macro-F1 / **68.62%** Acc), **Astronomy Optical Spectra** (`astro-desi`, **19.94** MAD/MAE / **0.0196** MAE), and **WeatherBench2 ERA5 3D Grids** (`weather-era5`, **71.11%** Macro-F1 / **73.76%** Acc)—bringing total coverage to **21 representation modalities (19 disciplines), 37 benchmarks, and 17 checkpoints**, alongside community benchmark scorecards (`scip scorecard`).
 - **2026-12 (`v0.2.3`)**: Released the unified pure-raw scientific time-series checkpoint **`timeseries/scits`** (jointly trained encoder + projector on 2.52M bilingual raw signals: **82.77%** EN / **79.70%** ZH 20-dataset average accuracy, **98.75% / 100.00%** CWRU bearing fault accuracy), unlocking 6 new scientific modalities (**Astronomy**, **Seismology**, **Meteorology**, **Bioacoustics**, **Radar**, and **Industrial Vibration**, bringing total coverage to **15 modalities / 31 benchmarks**) alongside optional encoder gradient checkpointing (`SCIP_ENCODER_GRAD_CKPT=1`). All checkpoints including `sc-rna/hpancreas` and `timeseries/scits` are now hosted directly under [`internlm/Sage-SciPerception`](https://huggingface.co/internlm/Sage-SciPerception).
 - **2026-12 (`v0.2.2`)**: Added the 10th task / 9th modality **`sc-rna/hpancreas`** (B0 scGPT readout + side-only projector: **79.73%** 11-class Macro-F1, **94.93%** accuracy), pure-PyTorch [`examples/hpancreas/`](examples/hpancreas/README.md), and single-node EP8 frozen-FP8 training (`trainkit`).
 - **2026-12 (`v0.2.1`)**: Published **`scipkit`** (`pip install scipkit`, unified `scip` CLI), generalized **`ProjectorSession`** for non-GLM backbones, unified 9-modality client [`examples/vllm_projector.py`](examples/vllm_projector.py), and the [Modalities showcase](https://internlm.github.io/Sage-SciPerception/modalities/).
@@ -98,7 +99,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 
 | Topic | Documentation | Repository entry points |
 |---|---|---|
-| Modalities | [Supported modalities](https://internlm.github.io/Sage-SciPerception/modalities/) | Overview, common datasets, and demos across 15 modalities (31 benchmarks) |
+| Modalities | [Supported modalities](https://internlm.github.io/Sage-SciPerception/modalities/) | Overview, common datasets, and demos across 21 modalities (37 benchmarks) |
 | Quick start | [Get started](https://internlm.github.io/Sage-SciPerception/docs/start/) | [`load_projector.py`](load_projector.py), [`modeling_projector.py`](modeling_projector.py) |
 | Inference with vLLM | [Inference guide](https://internlm.github.io/Sage-SciPerception/docs/guides/inference/) | [`examples/README.md`](examples/README.md), [`examples/vllm_projector.py`](examples/vllm_projector.py), [`examples/vllm_cif.py`](examples/vllm_cif.py) |
 | Training a projector | [Training guide](https://internlm.github.io/Sage-SciPerception/docs/guides/training/) | [`trainkit/README.md`](trainkit/README.md) · [Training samples](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) |
@@ -129,7 +130,7 @@ Scores from generated answers using selected task-specific checkpoints. Each tas
 | [WeatherBench2 ERA5](examples/weather_era5/README.md)<br>3D synoptic regime forecast | Macro-F1 (%) | **71.11** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/weather/weather-era5) | [`weather-era5`](evalkit/README.md#registered-datasets) · [ERA5 guide](examples/weather_era5/README.md) |
 | [MassSpecGym MS/MS](examples/msms_massspecgym/README.md)<br>Tandem mass spec retrieval | Acc@1 (%) | **36.08** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/msms/msms-massspecgym) | [`msms-massspecgym`](evalkit/README.md#registered-datasets) · [MS/MS guide](examples/msms_massspecgym/README.md) |
 
-Metrics differ across rows: **MAD/MAE is a ratio where higher is better.** MPBind uses the assembly-1 reconstructed evaluation set and mean per-protein F1; PSR uses mean Spearman. `SciTS Unified` is a single jointly trained pure-raw time-series encoder + projector checkpoint evaluated across 20 bilingual benchmarks (plus CWRU bearing fault diameter/position); the other 10 rows are task-specific checkpoints.
+Metrics differ across rows: **MAD/MAE is a ratio where higher is better.** MPBind uses the assembly-1 reconstructed evaluation set and mean per-protein F1; PSR uses mean Spearman. `SciTS Unified` is a single jointly trained pure-raw time-series encoder + projector checkpoint evaluated across 20 bilingual benchmarks (plus CWRU bearing fault diameter/position); the other 16 rows are task-specific checkpoints.
 
 ## Contributing & Roadmap
 
