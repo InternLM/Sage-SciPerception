@@ -44,7 +44,7 @@ cards:
   columns: 3
   items:
     - title: 支持模态
-      desc: 按化学、材料、生物、医学、地球与宇宙、物理与工程浏览 15 类科学模态与实测效果。
+      desc: 按化学、材料、生物、医学、地球与宇宙、物理与工程浏览 21 类科学模态（19 学科）与实测效果。
       icon: fa-solid fa-atom
       url: modalities/
     - title: 文档
@@ -52,7 +52,7 @@ cards:
       icon: fa-solid fa-book-open
       url: docs/
     - title: 任务与得分
-      desc: 15 类模态（31 项基准）、11 个已发布权重的编码器、指标、得分与权重入口。
+      desc: 21 类模态（37 项基准）、17 个已发布权重的编码器、指标、得分与权重入口。
       icon: fa-solid fa-table
       url: docs/tasks/
     - title: 教程

@@ -1,7 +1,7 @@
 ---
 title: 支持模态
 linkTitle: 模态
-description: 按化学、材料、生物、医学、地球与宇宙、物理与工程浏览 Sage-SciPerception 支持的 15 类科学模态、常见公开数据集与实测效果。
+description: 按化学、材料、生物、医学、地球与宇宙、物理与工程浏览 Sage-SciPerception 支持的 21 类科学模态、常见公开数据集与实测效果。
 type: docs
 icon: fa-solid fa-atom
 sidebar_enabled: true
@@ -14,6 +14,6 @@ cascade:
   sidebar_enabled: true
 ---
 
-书生·元征（Sage-SciPerception）将连续谱图、晶体图、衍射指纹、生物序列、单细胞表达谱、生理信号以及天文/地震/气象/生物声学/雷达/工业振动等物理波形通过投影模块映射到语言模型嵌入空间。点击已支持模态卡片查看**模态简介**、**领域常见数据集**与 **Sage-SciPerception 实测效果**；点击虚线「社区征集」卡片可在 GitHub Issue 直接认领前沿模态共建。
+书生·元征（Sage-SciPerception）将三维分子构象、核磁共振（NMR）、串联质谱（MS/MS）、红外/拉曼/紫外光谱、晶体图、衍射指纹、生物序列、单细胞表达谱、多通道荧光显微图像、生理信号、天文光学光谱、全球三维大气网格以及物理时间序列波形映射到语言模型嵌入空间。点击任意模态卡片查看**模态简介**、**领域常见数据集**与 **Sage-SciPerception 实测效果**。
 
 {{< modality-gallery >}}

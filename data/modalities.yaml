@@ -131,22 +131,20 @@ modalities:
       format_label: 多通道时间序列
   - slug: molecule
     domain: chem
-    status: wanted
-    issue_url: https://github.com/InternLM/Sage-SciPerception/issues/new?labels=help+wanted&title=feat(modality):+support+3D+molecules+(SMILES+/+Graph)
+    status: released
     en:
-      title: Molecules
-      subtitle: Atoms, chemical bonds, and 3D conformers
+      title: 3D Molecules
+      subtitle: 3D atomic coordinates, chemical bonds, and quantum properties
       domain_label: Chemistry
-      format_label: SMILES · Graph · 3D
+      format_label: 3D Conformer · XYZ
     zh:
-      title: 分子
-      subtitle: 原子、化学键与三维构象
+      title: 3D 分子
+      subtitle: 三维原子构象、化学键与量子化学性质
       domain_label: 化学
-      format_label: SMILES · 分子图 · 三维
+      format_label: 三维构象 · XYZ
   - slug: nmr
     domain: chem
-    status: wanted
-    issue_url: https://github.com/InternLM/Sage-SciPerception/issues/new?labels=help+wanted&title=feat(modality):+support+NMR+spectra
+    status: released
     en:
       title: NMR
       subtitle: Atomic nuclei acting as tiny local magnets
@@ -159,18 +157,17 @@ modalities:
       format_label: 1H · 13C · ppm
   - slug: ms
     domain: chem
-    status: wanted
-    issue_url: https://github.com/InternLM/Sage-SciPerception/issues/new?labels=help+wanted&title=feat(modality):+support+mass+spectrometry
+    status: released
     en:
       title: Mass Spectrometry
       subtitle: Weighing molecular fragments by mass-to-charge
       domain_label: Chemistry
-      format_label: m/z Peak List
+      format_label: MS/MS · m/z Peak List
     zh:
       title: 质谱
       subtitle: 把分子打碎来称重
       domain_label: 化学
-      format_label: m/z 峰列表
+      format_label: MS/MS · m/z 峰列表
   - slug: singlecell
     domain: bio
     status: released
@@ -202,14 +199,14 @@ modalities:
     status: released
     en:
       title: Astronomy
-      subtitle: Gravitational-wave strains and stellar light curves
+      subtitle: Optical galaxy spectra, gravitational-wave strains, and light curves
       domain_label: Earth & Space
-      format_label: Gravitational Wave · Light Curve
+      format_label: DESI Spectra · GW · Light Curve
     zh:
-      title: 天文信号
-      subtitle: 引力波应变波形与恒星光变曲线
+      title: 天文信号与光谱
+      subtitle: 河外光学光谱、引力波应变波形与恒星光变曲线
       domain_label: 地球与宇宙
-      format_label: 引力波 · 光变曲线
+      format_label: DESI 光谱 · 引力波 · 光变曲线
   - slug: seismic
     domain: earth
     status: released
@@ -227,15 +224,15 @@ modalities:
     domain: earth
     status: released
     en:
-      title: Meteorology
-      subtitle: Temperature, rainfall, and weather station time series
+      title: Weather & Climate
+      subtitle: Global 3D atmospheric grids and meteorological station series
       domain_label: Earth & Space
-      format_label: Temperature · Rainfall · Weather
+      format_label: ERA5 3D Grid · Weather Series
     zh:
-      title: 气象时序
-      subtitle: 温度、降水与气象站观测时间序列
+      title: 气象与大气网格
+      subtitle: 全球三维大气网格场与气象站观测时间序列
       domain_label: 地球与宇宙
-      format_label: 温度 · 降水 · 气象时序
+      format_label: ERA5 三维网格 · 气象时序
   - slug: radar
     domain: eng
     status: released
@@ -264,15 +261,14 @@ modalities:
       format_label: 12 kHz 振动波形
   - slug: microscopy
     domain: bio
-    status: wanted
-    issue_url: https://github.com/InternLM/Sage-SciPerception/issues/new?labels=help+wanted&title=feat(modality):+support+microscopy+imaging
+    status: released
     en:
       title: Microscopy
-      subtitle: Direct visual views of cells and organelles
+      subtitle: Direct multi-channel fluorescence views of cells and organelles
       domain_label: Biology
-      format_label: Multi-Channel · 3D Image
+      format_label: Multi-Channel Fluorescence TIFF
     zh:
       title: 显微成像
-      subtitle: 直接看见细胞与分子
+      subtitle: 直接看见多通道荧光细胞与亚细胞结构
       domain_label: 生物
-      format_label: 多通道图像 · 三维
+      format_label: 多通道荧光显微图像

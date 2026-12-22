@@ -1,7 +1,7 @@
 ---
 title: Supported Modalities
 linkTitle: Modalities
-description: Browse the 15 scientific modalities supported by Sage-SciPerception across Chemistry, Materials, Biology, Medicine, Earth & Space, and Engineering & Physics.
+description: Browse the 21 scientific modalities supported by Sage-SciPerception across Chemistry, Materials, Biology, Medicine, Earth & Space, and Engineering & Physics.
 type: docs
 icon: fa-solid fa-atom
 sidebar_enabled: true
@@ -14,6 +14,6 @@ cascade:
   sidebar_enabled: true
 ---
 
-Sage-SciPerception projects spectral patches, crystal graphs, diffraction profiles, biological sequences, single-cell profiles, biosignals, and physical waveforms (astronomy, seismology, meteorology, bioacoustics, radar, and industrial vibration) into a language model's embedding space. Click any supported modality card for its **overview**, **common datasets**, and **Sage-SciPerception benchmark results**; click a dashed **Wanted** card to claim a frontier modality on GitHub Issues.
+Sage-SciPerception projects 3D molecular conformers, NMR & MS/MS spectra, IR/Raman/UV-Vis patches, crystal graphs, diffraction profiles, biological sequences, single-cell profiles, multi-channel fluorescence microscopy, biosignals, optical galaxy spectra, 3D atmospheric grids, and physical waveforms into a language model's embedding space. Click any supported modality card for its **overview**, **common datasets**, and **Sage-SciPerception benchmark results**.
 
 {{< modality-gallery >}}

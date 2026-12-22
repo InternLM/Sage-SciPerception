@@ -9,5 +9,6 @@ icon: fa-solid fa-dna
 - [DNA](/modalities/biology/dna/) — 基因组序列与 GUE 剪接位点分类。
 - [RNA](/modalities/biology/rna/) — 非编码 RNA 与 BEACON 家族分类。
 - [单细胞](/modalities/biology/singlecell/) — 单细胞转录组表达矩阵与 hPancreas 细胞注释。
+- [显微成像](/modalities/biology/microscopy/) — 多通道荧光细胞显微成像与 BBBC021 作用机制分类。
 - [生物声学](/modalities/biology/bioacoustics/) — 野生动物与鸟类声学波形识别。
 {.cards}

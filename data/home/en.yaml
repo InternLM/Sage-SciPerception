@@ -44,7 +44,7 @@ cards:
   columns: 3
   items:
     - title: Supported modalities
-      desc: Browse 15 scientific modalities across chemistry, materials, biology, medicine, earth & space, and engineering.
+      desc: Browse 21 scientific modalities (19 disciplines) across chemistry, materials, biology, medicine, earth & space, and engineering.
       icon: fa-solid fa-atom
       url: modalities/
     - title: Docs
@@ -52,7 +52,7 @@ cards:
       icon: fa-solid fa-book-open
       url: docs/
     - title: Tasks & scores
-      desc: Eleven released checkpoints across 15 modalities (31 benchmarks) with encoders, metrics, and weight links.
+      desc: Seventeen released checkpoints across 21 modalities (37 benchmarks) with encoders, metrics, and weight links.
       icon: fa-solid fa-table
       url: docs/tasks/
     - title: Tutorial

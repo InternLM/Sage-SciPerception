@@ -19,6 +19,7 @@ Sage-SciPerception 通过联合训练的纯原始 **TimeSeriesEncoder** 与统�
 | **MT-bench Temperature** | 气象站温度时间序列理解与问答基准 | `timeseries/scits` 评测（413 条测试样本，中英双语） |
 | **TIMECAP Rainfall** | 降水时间序列异常检测基准 | `timeseries/scits` 评测（1,131 条测试样本，中英双语） |
 | **TS-MQA Weather** | 多变量气象观测异常检测基准 | `timeseries/scits` 评测（1,256 条测试样本，中英双语） |
+| **WeatherBench2 ERA5（`5.625°`）** | 全球三维大气网格（`32 × 64`，34 通道地表与等压面变量），+72 小时欧美大西洋环流分型预报 | `weather-era5`（`weatherbench2-synoptic-v1`，1,448 个 2019–2020 跨年测试网格） |
 
 ## Sage-SciPerception 支持的效果
 
@@ -27,6 +28,7 @@ Sage-SciPerception 通过联合训练的纯原始 **TimeSeriesEncoder** 与统�
 | 支持任务 | **温度问答**（`MT_bench Temp`）、**降水异常检测**（`TIMECAP`）与 **气象异常检测**（`TS_MQA Weather`） |
 | 核心评测效果（`hf-6130`） | **MT-bench Temp**：EN **78.69%** / ZH **67.80%** · **TIMECAP**：EN **72.33%** / ZH **71.62%** · **TS-MQA Weather**：EN **80.73%**（F1 80.17%）/ ZH **81.13%**（F1 80.72%） |
 | 共享权重 | [`glm-5.3-flash/timeseries/scits`](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/timeseries/scits) |
+| 三维大气网格（`weather-era5`，`hf-812`） | 冻结 **ClimaX-5.625°** + 校准读出 → GLM-5.3-Flash：**71.11% Macro-F1 / 73.76% 准确率**（超越 `41.97%` 文本基线、`55.59%` +72h 持续性基线与 `67.75%` 独立 ClimaX 读出，4 类环流全部正增益） · [`glm-5.3-flash/weather/weather-era5`](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/weather/weather-era5) |
 
 - 评测入口：[`tools/eval_scits_glm53_checkpoint.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/tools/eval_scits_glm53_checkpoint.py)
 - 公开原始训练样例：[HF `samples/timeseries/scits/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/timeseries/scits)
