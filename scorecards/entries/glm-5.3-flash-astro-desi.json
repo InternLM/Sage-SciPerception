@@ -1,0 +1,15 @@
+{
+  "schema": "scip-scorecard-v1",
+  "task": "astro-desi",
+  "protocol": "astroclip-desi-v1",
+  "metric": "MAD/MAE",
+  "score": 19.93709,
+  "scope": "full frozen test set",
+  "model": "Sage-SciPerception (astro-spectra/astro-desi)",
+  "backbone": "zai-org/GLM-5.3-Flash-BF16",
+  "encoder": "SpecFormer + calibrated readout",
+  "date": "2026-12-22",
+  "projector": "glm-5.3-flash/astro-spectra/astro-desi",
+  "url": "https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/astro-spectra/astro-desi",
+  "submitted_by": "InternLM"
+}

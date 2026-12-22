@@ -1,0 +1,15 @@
+{
+  "schema": "scip-scorecard-v1",
+  "task": "micro-bbbc021",
+  "protocol": "bbbc021-moa-v1",
+  "metric": "Macro-F1",
+  "score": 0.653278,
+  "scope": "full frozen test set",
+  "model": "Sage-SciPerception (microscopy/micro-bbbc021)",
+  "backbone": "zai-org/GLM-5.3-Flash-BF16",
+  "encoder": "OpenPhenom (vit_small_patch16_256)",
+  "date": "2026-12-22",
+  "projector": "glm-5.3-flash/microscopy/micro-bbbc021",
+  "url": "https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/microscopy/micro-bbbc021",
+  "submitted_by": "InternLM"
+}

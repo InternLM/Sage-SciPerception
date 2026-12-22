@@ -29,6 +29,8 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
 | `mpbind-ba1` | `mpbind-ppi-reconstructed-ba1-sequence-sites-v1` | none (stdlib) |
 | `simxrd-ol` | `simxrd-ol-crystal7-text-maxbin0.1deg-v1` | none (stdlib) |
 | `hpancreas` | `scgpt-hpancreas-v1` | `h5py` (`pip install "scipkit[bio]"`) |
+| `micro-bbbc021` | `bbbc021-moa-v1` | none (stdlib) |
+| `astro-desi` | `astroclip-desi-v1` | none (stdlib) |
 
 ## Extending
 
