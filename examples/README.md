@@ -10,6 +10,7 @@ This directory contains runnable client examples for serving and evaluating `Sag
 | [`hpancreas/`](hpancreas/README.md) | Full hPancreas single-cell loop | Pure-PyTorch B0 scGPT readout extraction (`scgpt_features.py`), `generate_hpancreas.py`, and CPU scoring (`scip-eval --task hpancreas`) |
 | [`micro_bbbc021/`](micro_bbbc021/README.md) | BBBC021 fluorescence microscopy | Pure-PyTorch OpenPhenom projector client (`infer_micro_bbbc021.py`), CPU `--dry-run`, and EvalKit scoring (`micro-bbbc021`) |
 | [`astro_desi/`](astro_desi/README.md) | DESI optical spectrum redshift | Pure-PyTorch `SpecFormer` + `SpectralRedshiftReadout` + projector (`infer_astro_desi.py`), CPU check, and EvalKit scoring (`astro-desi`) |
+| [`mol3d_qm9/`](mol3d_qm9/README.md) | QM9 3D molecular conformers | Pure-PyTorch `UniMolEncoder` + 5-fold `ReadoutMLP` + projector (`infer_mol3d_qm9.py`), CPU check, and EvalKit scoring (`mol3d-qm9`) |
 
 ## Prerequisites
 
@@ -86,6 +87,7 @@ When passing your own prepared arrays with `--features` instead of `--sample-dir
 | Unified scientific time series | `glm-5.3-flash/timeseries/scits` | Raw `[T, C]` waveforms | Online `TimeSeriesEncoder` bundled under `encoder/`; see [`tools/eval_scits_glm53_checkpoint.py`](../tools/eval_scits_glm53_checkpoint.py) |
 | Fluorescence microscopy (BBBC021) | `glm-5.3-flash/microscopy/micro-bbbc021` | `[52, 384]` | `--side side.npy` (`[52, 12]` broadcast per FOV); see [`micro_bbbc021/`](micro_bbbc021/README.md) |
 | DESI optical spectra | `glm-5.3-flash/astro-spectra/astro-desi` | `[64, 768]` | `--side side.npy` (`[64, 68]` broadcast per spectrum); see [`astro_desi/`](astro_desi/README.md) |
+| 3D molecules (QM9) | `glm-5.3-flash/mol3d/mol3d-qm9` | `[<=29, 512]` | `--side side.npy` (`[<=29, 32]` broadcast per molecule); see [`mol3d_qm9/`](mol3d_qm9/README.md) |
 
 ### Examples with `discrete`, `side`, `payload_labels`, and multi-object inputs
 

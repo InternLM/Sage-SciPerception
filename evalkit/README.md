@@ -31,6 +31,7 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
 | `hpancreas` | `scgpt-hpancreas-v1` | `h5py` (`pip install "scipkit[bio]"`) |
 | `micro-bbbc021` | `bbbc021-moa-v1` | none (stdlib) |
 | `astro-desi` | `astroclip-desi-v1` | none (stdlib) |
+| `mol3d-qm9` | `qm9-3d-gap-v1` | none (stdlib) |
 
 ## Extending
 

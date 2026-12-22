@@ -38,6 +38,7 @@ def test_primary_metric_covers_all_registered_datasets() -> None:
         "hpancreas": {"task": "hpancreas", "metric": "Macro-F1", "score": 0.7973},
         "llm4mat-jarvis": {"task": "llm4mat-jarvis", "mad_mae": 15.03},
         "micro-bbbc021": {"task": "micro-bbbc021", "metric": "Macro-F1", "score": 0.6533},
+        "mol3d-qm9": {"task": "mol3d-qm9", "metric": "MAD/MAE", "score": 8.5756},
         "mpbind-ba1": {"task": "mpbind-ba1", "protein_mean_f1": 0.6112},
         "qm9s-allspectra": {"task": "qm9s-allspectra", "overall": {"acc@1": 49.75}},
         "scits-neu06": {"task": "scits-neu06", "macro_f1": 0.7201},

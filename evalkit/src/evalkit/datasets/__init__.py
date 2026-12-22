@@ -10,6 +10,7 @@ from evalkit.datasets.gue import GueSplice
 from evalkit.datasets.hpancreas import HPancreas
 from evalkit.datasets.llm4mat import Llm4MatJarvis
 from evalkit.datasets.micro_bbbc021 import MicroBbbc021
+from evalkit.datasets.mol3d_qm9 import Mol3dQm9
 from evalkit.datasets.mpbind import MpbindBa1
 from evalkit.datasets.qm9s import Qm9sAllSpectra
 from evalkit.datasets.scits import ScitsNeu06, ScitsPhu01
@@ -30,5 +31,6 @@ DATASETS: dict[str, EvalDataset[Any]] = {
         HPancreas(),
         MicroBbbc021(),
         AstroDesi(),
+        Mol3dQm9(),
     )
 }
