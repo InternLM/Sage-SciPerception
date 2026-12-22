@@ -17,6 +17,9 @@ domains:
   - key: earth
     en: Earth & Space
     zh: 地球与宇宙
+  - key: eng
+    en: Engineering & Physics
+    zh: 物理与工程
   - key: wanted
     en: Community Wanted
     zh: 社区征集
@@ -181,6 +184,84 @@ modalities:
       subtitle: 一次一个细胞，读出上万个基因
       domain_label: 生物
       format_label: 细胞 × 基因矩阵
+  - slug: bioacoustics
+    domain: bio
+    status: released
+    en:
+      title: Bioacoustics
+      subtitle: Vocalizations and acoustic ecology of wildlife
+      domain_label: Biology
+      format_label: Raw Audio Waveform
+    zh:
+      title: 生物声学
+      subtitle: 动物鸣声与野生生物声学信号
+      domain_label: 生物
+      format_label: 原始声学波形
+  - slug: astronomy
+    domain: earth
+    status: released
+    en:
+      title: Astronomy
+      subtitle: Gravitational-wave strains and stellar light curves
+      domain_label: Earth & Space
+      format_label: Gravitational Wave · Light Curve
+    zh:
+      title: 天文信号
+      subtitle: 引力波应变波形与恒星光变曲线
+      domain_label: 地球与宇宙
+      format_label: 引力波 · 光变曲线
+  - slug: seismic
+    domain: earth
+    status: released
+    en:
+      title: Seismology
+      subtitle: Three-component ground motion and earthquake waveforms
+      domain_label: Earth & Space
+      format_label: 3-Component Seismic Waveform
+    zh:
+      title: 地震波
+      subtitle: 三分量地表震动与地震事件波形
+      domain_label: 地球与宇宙
+      format_label: 三分量地震波形
+  - slug: weather
+    domain: earth
+    status: released
+    en:
+      title: Meteorology
+      subtitle: Temperature, rainfall, and weather station time series
+      domain_label: Earth & Space
+      format_label: Temperature · Rainfall · Weather
+    zh:
+      title: 气象时序
+      subtitle: 温度、降水与气象站观测时间序列
+      domain_label: 地球与宇宙
+      format_label: 温度 · 降水 · 气象时序
+  - slug: radar
+    domain: eng
+    status: released
+    en:
+      title: Radar Signals
+      subtitle: Electromagnetic echoes and modulated radar waveforms
+      domain_label: Engineering & Physics
+      format_label: Radar Echo · Modulation
+    zh:
+      title: 雷达信号
+      subtitle: 电磁回波分段与雷达调制波形识别
+      domain_label: 物理与工程
+      format_label: 雷达回波 · 调制波形
+  - slug: vibration
+    domain: eng
+    status: released
+    en:
+      title: Industrial Vibration
+      subtitle: High-frequency rotating machinery and bearing acoustics
+      domain_label: Engineering & Physics
+      format_label: 12 kHz Vibration Waveform
+    zh:
+      title: 工业振动
+      subtitle: 旋转机械高频振动与轴承故障诊断
+      domain_label: 物理与工程
+      format_label: 12 kHz 振动波形
   - slug: microscopy
     domain: bio
     status: wanted
@@ -195,31 +276,3 @@ modalities:
       subtitle: 直接看见细胞与分子
       domain_label: 生物
       format_label: 多通道图像 · 三维
-  - slug: astronomy
-    domain: earth
-    status: wanted
-    issue_url: https://github.com/InternLM/Sage-SciPerception/issues/new?labels=help+wanted&title=feat(modality):+support+astronomy+light+curves+and+spectra
-    en:
-      title: Astronomy
-      subtitle: Flickering, shifting starlight and sky surveys
-      domain_label: Earth & Space
-      format_label: Light Curve · Spectrum
-    zh:
-      title: 天文
-      subtitle: 会闪烁、会移动的星光
-      domain_label: 地球与宇宙
-      format_label: 光变曲线 · 光谱
-  - slug: weather
-    domain: earth
-    status: wanted
-    issue_url: https://github.com/InternLM/Sage-SciPerception/issues/new?labels=help+wanted&title=feat(modality):+support+weather+and+climate+grids
-    en:
-      title: Weather & Climate
-      subtitle: Modeling the atmosphere as a 3D fluid grid
-      domain_label: Earth & Space
-      format_label: Lat × Lon × Level × Time
-    zh:
-      title: 天气与气候
-      subtitle: 把大气看作流动的三维网格
-      domain_label: 地球与宇宙
-      format_label: 纬度 × 经度 × 高度层 × 时间
