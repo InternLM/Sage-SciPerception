@@ -25,7 +25,7 @@ Hugging Face 仓库根目录的 `config.json` 将组件 ID 映射到相应目录
 
 字段含义详见[配置参考](/docs/reference/config-json/)。
 
-## 九种已发布模态 {#modalities}
+## 已发布检查点（15 类模态） {#modalities}
 
 下表的组件后缀均与前缀 `glm-5.3-flash/` 一起使用。每行特征可以对应一个原子、残基、分块或任务定义的其他单位。
 
@@ -41,6 +41,8 @@ Hugging Face 仓库根目录的 `config.json` 将组件 ID 映射到相应目录
 | `rna/ncrna` | RNA-FM 状态及经任务适配的 RiNALMo 集成读出 | [RNA 家族分类](/docs/tasks/rna-ncrna/) |
 | `xrd/simxrd` | XRD CNN 卷积状态 | [晶系分类](/docs/tasks/xrd-simxrd/) |
 | `protein-struct/psr` | ProteinMPNN 残基状态或连续区间均值 | [蛋白质结构排序](/docs/tasks/protein-struct-psr/) |
+| `sc-rna/hpancreas` | 微调 scGPT 状态及温度校准 10 类读出 | [单细胞注释](/docs/tasks/sc-rna-hpancreas/) |
+| `timeseries/scits` | 随附 `TimeSeriesEncoder` 在线编码的纯原始波形 | [纯原始联合科学时序（20+1 集）](/docs/tasks/timeseries-scits/) |
 {{< /tbl >}}
 
 生成预测前，请在[任务页面](/docs/tasks/)核对具体表征。部分检查点还依赖需要另行获取的科学编码器或经任务适配的权重。

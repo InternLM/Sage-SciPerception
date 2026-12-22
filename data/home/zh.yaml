@@ -5,7 +5,7 @@ hero:
   eyebrow: 书生·元征 · 让大模型感知科学数据
   title_lines:
     - words: [{ text: Sage-SciPerception }]
-  lead: 通过任务专用投影模块，将晶体、谱图、生物序列与生理信号接入语言模型。
+  lead: 通过模块化投影接口，将晶体、谱图、生物序列、单细胞、生理与物理时间序列信号接入语言模型。
   image: https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/branding/sage-sciprojector-hero-zh.png
   actions:
     - { label: 支持模态, url: modalities/, icon: fa-solid fa-atom, style: primary }
@@ -44,7 +44,7 @@ cards:
   columns: 3
   items:
     - title: 支持模态
-      desc: 按化学、材料、生物与医学浏览各模态介绍、常用数据集与实测效果。
+      desc: 按化学、材料、生物、医学、地球与宇宙、物理与工程浏览 15 类科学模态与实测效果。
       icon: fa-solid fa-atom
       url: modalities/
     - title: 文档
@@ -52,7 +52,7 @@ cards:
       icon: fa-solid fa-book-open
       url: docs/
     - title: 任务与得分
-      desc: 九类模态、十个已发布投影模块的编码器、指标、得分与权重入口。
+      desc: 15 类模态（31 项基准）、11 个已发布权重的编码器、指标、得分与权重入口。
       icon: fa-solid fa-table
       url: docs/tasks/
     - title: 教程

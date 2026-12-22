@@ -5,7 +5,7 @@ hero:
   eyebrow: Scientific perception for language models
   title_lines:
     - words: [{ text: Sage-SciPerception }]
-  lead: Connect crystals, spectra, biological sequences, and biosignals to language models through task-specific projectors.
+  lead: Connect crystals, spectra, biological sequences, single cells, biosignals, and physical waveforms to language models through modular projectors.
   image: https://raw.githubusercontent.com/InternLM/Sage-SciPerception/main/assets/branding/sage-sciprojector-hero-titled.png
   actions:
     - { label: Modalities, url: modalities/, icon: fa-solid fa-atom, style: primary }
@@ -44,7 +44,7 @@ cards:
   columns: 3
   items:
     - title: Supported modalities
-      desc: Browse scientific modalities across chemistry, materials, biology, and medicine.
+      desc: Browse 15 scientific modalities across chemistry, materials, biology, medicine, earth & space, and engineering.
       icon: fa-solid fa-atom
       url: modalities/
     - title: Docs
@@ -52,7 +52,7 @@ cards:
       icon: fa-solid fa-book-open
       url: docs/
     - title: Tasks & scores
-      desc: Ten released projectors across nine modalities with encoders, metrics, and checkpoint links.
+      desc: Eleven released checkpoints across 15 modalities (31 benchmarks) with encoders, metrics, and weight links.
       icon: fa-solid fa-table
       url: docs/tasks/
     - title: Tutorial

@@ -25,7 +25,7 @@ The Hugging Face repository's root `config.json` maps component IDs to directori
 
 See the [configuration reference](/docs/reference/config-json/) for field definitions.
 
-## The nine released modalities {#modalities}
+## Released checkpoints across 15 modalities {#modalities}
 
 Each suffix below is used with the prefix `glm-5.3-flash/`. A row can represent an atom, residue, patch, or another unit defined by the task.
 
@@ -41,6 +41,8 @@ Each suffix below is used with the prefix `glm-5.3-flash/`. A row can represent 
 | `rna/ncrna` | RNA-FM states and a task-adapted RiNALMo ensemble readout | [RNA family classification](/docs/tasks/rna-ncrna/) |
 | `xrd/simxrd` | XRD CNN convolutional states | [Crystal-system classification](/docs/tasks/xrd-simxrd/) |
 | `protein-struct/psr` | ProteinMPNN residue states or contiguous mean bins | [Protein structure ranking](/docs/tasks/protein-struct-psr/) |
+| `sc-rna/hpancreas` | Fine-tuned scGPT states and calibrated 10-class readout | [Single-cell annotation](/docs/tasks/sc-rna-hpancreas/) |
+| `timeseries/scits` | Raw waveforms encoded online via bundled `TimeSeriesEncoder` | [Unified scientific time series (20+1 sets)](/docs/tasks/timeseries-scits/) |
 {{< /tbl >}}
 
 Check the [task pages](/docs/tasks/) for the exact representation before generating predictions. Several checkpoints depend on separately obtained scientific encoders or task-adapted weights.
