@@ -35,10 +35,13 @@ _PRIMARY_METRICS: dict[str, tuple[str, tuple[str, ...]]] = {
     "micro-bbbc021": ("Macro-F1", ("score", "macro_f1")),
     "mol3d-qm9": ("MAD/MAE", ("score", "mad_mae")),
     "mpbind-ba1": ("Per-protein F1", ("protein_mean_f1",)),
+    "msms-massspecgym": ("Acc@1", ("score", "acc_at_1")),
+    "nmr-elucidation": ("Acc@1", ("score", "acc@1")),
     "qm9s-allspectra": ("Acc@1 (%)", ("overall", "acc@1")),
     "scits-neu06": ("Macro-F1", ("macro_f1",)),
     "scits-phu01": ("Macro-F1", ("macro_f1",)),
     "simxrd-ol": ("Accuracy", ("accuracy",)),
+    "weather-era5": ("Macro-F1", ("score", "macro_f1")),
 }
 
 

@@ -1,0 +1,15 @@
+{
+  "schema": "scip-scorecard-v1",
+  "task": "weather-era5",
+  "protocol": "weatherbench2-synoptic-v1",
+  "metric": "Macro-F1",
+  "score": 0.711123,
+  "scope": "full frozen test set",
+  "model": "Sage-SciPerception (weather/weather-era5)",
+  "backbone": "zai-org/GLM-5.3-Flash-BF16",
+  "encoder": "ClimaX-5.625deg + calibrated readout",
+  "date": "2026-12-22",
+  "projector": "glm-5.3-flash/weather/weather-era5",
+  "url": "https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/weather/weather-era5",
+  "submitted_by": "InternLM"
+}

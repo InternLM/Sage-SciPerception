@@ -40,10 +40,13 @@ def test_primary_metric_covers_all_registered_datasets() -> None:
         "micro-bbbc021": {"task": "micro-bbbc021", "metric": "Macro-F1", "score": 0.6533},
         "mol3d-qm9": {"task": "mol3d-qm9", "metric": "MAD/MAE", "score": 8.5756},
         "mpbind-ba1": {"task": "mpbind-ba1", "protein_mean_f1": 0.6112},
+        "msms-massspecgym": {"task": "msms-massspecgym", "metric": "Acc@1", "score": 0.3608},
+        "nmr-elucidation": {"task": "nmr-elucidation", "metric": "Acc@1", "score": 56.75},
         "qm9s-allspectra": {"task": "qm9s-allspectra", "overall": {"acc@1": 49.75}},
         "scits-neu06": {"task": "scits-neu06", "macro_f1": 0.7201},
         "scits-phu01": {"task": "scits-phu01", "macro_f1": 0.7153},
         "simxrd-ol": {"task": "simxrd-ol", "accuracy": 0.636},
+        "weather-era5": {"task": "weather-era5", "metric": "Macro-F1", "score": 0.7111},
     }
     assert set(sample_summaries) == set(DATASETS)
     for task, summary in sample_summaries.items():

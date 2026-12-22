@@ -1,0 +1,15 @@
+{
+  "schema": "scip-scorecard-v1",
+  "task": "msms-massspecgym",
+  "protocol": "massspecgym-v1",
+  "metric": "Acc@1",
+  "score": 0.360766,
+  "scope": "full frozen test set",
+  "model": "Sage-SciPerception (msms/msms-massspecgym)",
+  "backbone": "zai-org/GLM-5.3-Flash-BF16",
+  "encoder": "DreaMS SSL + calibrated readout",
+  "date": "2026-12-22",
+  "projector": "glm-5.3-flash/msms/msms-massspecgym",
+  "url": "https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/msms/msms-massspecgym",
+  "submitted_by": "InternLM"
+}

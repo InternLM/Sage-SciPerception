@@ -11,6 +11,9 @@ This directory contains runnable client examples for serving and evaluating `Sag
 | [`micro_bbbc021/`](micro_bbbc021/README.md) | BBBC021 fluorescence microscopy | Pure-PyTorch OpenPhenom projector client (`infer_micro_bbbc021.py`), CPU `--dry-run`, and EvalKit scoring (`micro-bbbc021`) |
 | [`astro_desi/`](astro_desi/README.md) | DESI optical spectrum redshift | Pure-PyTorch `SpecFormer` + `SpectralRedshiftReadout` + projector (`infer_astro_desi.py`), CPU check, and EvalKit scoring (`astro-desi`) |
 | [`mol3d_qm9/`](mol3d_qm9/README.md) | QM9 3D molecular conformers | Pure-PyTorch `UniMolEncoder` + 5-fold `ReadoutMLP` + projector (`infer_mol3d_qm9.py`), CPU check, and EvalKit scoring (`mol3d-qm9`) |
+| [`nmr_elucidation/`](nmr_elucidation/README.md) | 1H + 13C NMR structure elucidation | Pure-PyTorch NMR encoder + projector (`infer_nmr_projector.py`), CPU check, and EvalKit scoring (`nmr-elucidation`) |
+| [`weather_era5/`](weather_era5/README.md) | WeatherBench2 ERA5 3D grids | Pure-PyTorch ClimaX projector client (`infer_weather_era5.py`), CPU `--dry-run`, and EvalKit scoring (`weather-era5`) |
+| [`msms_massspecgym/`](msms_massspecgym/README.md) | MassSpecGym MS/MS retrieval | Pure-PyTorch DreaMS + readout + projector (`infer_msms_massspecgym.py`), CPU `--dry-run`, and EvalKit scoring (`msms-massspecgym`) |
 
 ## Prerequisites
 
@@ -88,6 +91,9 @@ When passing your own prepared arrays with `--features` instead of `--sample-dir
 | Fluorescence microscopy (BBBC021) | `glm-5.3-flash/microscopy/micro-bbbc021` | `[52, 384]` | `--side side.npy` (`[52, 12]` broadcast per FOV); see [`micro_bbbc021/`](micro_bbbc021/README.md) |
 | DESI optical spectra | `glm-5.3-flash/astro-spectra/astro-desi` | `[64, 768]` | `--side side.npy` (`[64, 68]` broadcast per spectrum); see [`astro_desi/`](astro_desi/README.md) |
 | 3D molecules (QM9) | `glm-5.3-flash/mol3d/mol3d-qm9` | `[<=29, 512]` | `--side side.npy` (`[<=29, 32]` broadcast per molecule); see [`mol3d_qm9/`](mol3d_qm9/README.md) |
+| NMR spectra (1H + 13C) | `glm-5.3-flash/nmr/nmr-elucidation` | `[64, 256]` | `--discrete modality.npy` (`0`/`1`) + `--side side.npy` (`[64, 64]`); see [`nmr_elucidation/`](nmr_elucidation/README.md) |
+| Weather 3D grids (ERA5) | `glm-5.3-flash/weather/weather-era5` | `[65, 1024]` | `--side side.npy` (`[65, 4]` broadcast per grid); see [`weather_era5/`](weather_era5/README.md) |
+| Tandem mass spec (MS/MS) | `glm-5.3-flash/msms/msms-massspecgym` | `[<=65, 1024]` | `--side side.npy` (`[<=65, 8]` broadcast per spectrum); see [`msms_massspecgym/`](msms_massspecgym/README.md) |
 
 ### Examples with `discrete`, `side`, `payload_labels`, and multi-object inputs
 

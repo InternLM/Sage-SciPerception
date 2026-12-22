@@ -32,6 +32,9 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
 | `micro-bbbc021` | `bbbc021-moa-v1` | none (stdlib) |
 | `astro-desi` | `astroclip-desi-v1` | none (stdlib) |
 | `mol3d-qm9` | `qm9-3d-gap-v1` | none (stdlib) |
+| `nmr-elucidation` | `alberts-nmr-v1` | `rdkit`, `myopic-mces`, `pulp` (for molecular scoring) |
+| `weather-era5` | `weatherbench2-synoptic-v1` | none (stdlib) |
+| `msms-massspecgym` | `massspecgym-v1` | none (stdlib) |
 
 ## Extending
 
