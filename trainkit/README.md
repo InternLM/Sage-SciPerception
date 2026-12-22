@@ -22,7 +22,7 @@ Runnable two-row exports for all eleven verified releases are published at [`int
     offsets.npy         # slice boundaries per object
     nodes.npy           # frozen encoder states or spectral patch arrays
     modality.npy        # optional discrete channel (3-way index for spectra/qm9s)
-    side.npy            # optional scientific readout channel (rna/ncrna, protein-seq/mpbind)
+    side.npy            # optional scientific readout channel (rna/ncrna, protein-seq/mpbind, sc-rna/hpancreas)
 ```
 
 | Modality / task | Sample path & HF config | Upstream dataset | Representation (`nodes.npy` / extra) |

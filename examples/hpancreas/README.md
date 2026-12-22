@@ -6,17 +6,15 @@ This example runs the released `glm-5.3-flash/sc-rna/hpancreas` projector togeth
 | --- | ---: | ---: | ---: | ---: |
 | Side-only B0 projector (`hf-858`) | 79.73 | 87.70 | 94.93 | 4,210 / 4,218 |
 
-> [!NOTE]
-> While the `internlm` organization Hugging Face PRO LFS quota is pending renewal, download the full 10-modality mirror (including `glm-5.3-flash/sc-rna/hpancreas` and `encoders/sc-rna/hpancreas/`) with `--repo-id yuhangzang/Sage-SciPerception`.
-
 ## Inputs
 
 | Input | Source | Revision | License |
 | --- | --- | --- | --- |
 | hPancreas query split (`demo_test.h5ad`) | Official scGPT pancreas bundle | SHA-256 `1977b282…3f465` | See upstream |
-| B0 scGPT readout weights | [`yuhangzang/Sage-SciPerception`](https://huggingface.co/yuhangzang/Sage-SciPerception/tree/main/encoders/sc-rna/hpancreas) (`encoders/sc-rna/hpancreas/`) | `readout.pt` SHA-256 `f278deb5…531e` | MIT (scGPT code) / Apache-2.0 (tuned readout) |
+| B0 scGPT readout weights | [`internlm/Sage-SciPerception`](https://huggingface.co/internlm/Sage-SciPerception/tree/main/encoders/sc-rna/hpancreas) (`encoders/sc-rna/hpancreas/`) | `readout.pt` SHA-256 `f278deb5…531e` | MIT (scGPT code) / Apache-2.0 (tuned readout) |
 | GLM-5.3-Flash-BF16 | [`zai-org/GLM-5.3-Flash-BF16`](https://huggingface.co/zai-org/GLM-5.3-Flash-BF16) | `f9fed3bbc82291073373d67452e9f25317ef7577` | See upstream |
-| hPancreas projector | [`yuhangzang/Sage-SciPerception`](https://huggingface.co/yuhangzang/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/sc-rna/hpancreas) | `v0.2.2` | Apache-2.0 |
+| hPancreas projector | [`internlm/Sage-SciPerception`](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/sc-rna/hpancreas) | `v0.2.2` | Apache-2.0 |
+| 2-row training sample (`sage-training-data-v1`) | [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/sc-rna/hpancreas) (`samples/sc-rna/hpancreas/`) | `scip-hpancreas-cellxgene-b0-readout-v1` | See dataset card |
 
 ## Score existing predictions (CPU)
 
@@ -36,8 +34,8 @@ Download the projector and matching B0 readout encoder, then extract standardize
 ```bash
 pip install "scipkit[infer,bio]"
 
-scip download glm-5.3-flash/sc-rna/hpancreas --repo-id yuhangzang/Sage-SciPerception --local-dir ./checkpoints
-hf download yuhangzang/Sage-SciPerception --include "encoders/sc-rna/hpancreas/*" --local-dir ./checkpoints
+scip download glm-5.3-flash/sc-rna/hpancreas --local-dir ./checkpoints
+hf download internlm/Sage-SciPerception --include "encoders/sc-rna/hpancreas/*" --local-dir ./checkpoints
 
 python examples/hpancreas/scgpt_features.py \
   --h5ad /path/to/demo_test.h5ad \
@@ -73,8 +71,35 @@ python examples/hpancreas/generate_hpancreas.py \
   --model sage-sciperception \
   --out ./run/responses.jsonl
 
-scip-eval score --task hpancreas \
+scip eval score --task hpancreas \
   --references /path/to/demo_test.h5ad \
   --responses ./run/responses.jsonl \
   --out-dir ./run/score
+```
+
+## Training data format (`sage-training-data-v1`)
+
+Frozen scGPT cell features are exported in the standard `sage-training-data-v1` layout (see [`trainkit/README.md`](../../trainkit/README.md#training-data) and the 2-row slice under `samples/sc-rna/hpancreas` in [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)):
+
+```text
+<export>/
+  dataset.json              # schema: "sage-training-data-v1", side_features_per_object: true
+  train.jsonl               # instruction rows with array_index pointers
+  features/
+    features.json           # modality: "sc-rna", feature_dim: 512, maximum_tokens: 33, side_dim: 10
+    index.jsonl             # per-cell metadata
+    offsets.npy             # int64 slice boundaries [N + 1]
+    nodes.npy               # float16 standardized scGPT states [sum(T_i), 512], T_i <= 33
+    side.npy                # float32 calibrated 10-class probabilities [N, 10] (broadcast per cell)
+```
+
+Verify packing and collate sizing on CPU with `scip train preflight` (with XTuner on `PYTHONPATH`; see [`trainkit/README.md`](../../trainkit/README.md#preflight)):
+
+```bash
+PYTHONPATH="$XTUNER" scip train preflight \
+  --manifest ./training-samples/samples/sc-rna/hpancreas/dataset.json \
+  --model /path/to/GLM-5.3-Flash-BF16 \
+  --projector-config ./checkpoints/projectors/glm-5.3-flash/sc-rna/hpancreas/config.json \
+  --work-dir ./run/preflight \
+  --pack-max-length 2048 --global-batch-size 2 --pack-chunk-size 1 --total-epoch 1 --sp-size 8
 ```
