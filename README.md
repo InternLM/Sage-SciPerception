@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://pypi.org/project/scipkit/"><img src="https://img.shields.io/pypi/v/scipkit?style=flat&amp;labelColor=4B5563&amp;color=00866F" alt="PyPI scipkit"></a>
-  <a href="https://internlm.github.io/Sage-SciPerception/modalities/"><img src="https://img.shields.io/badge/Modalities-29%20(46%20benchmarks)-00866F?style=flat&amp;labelColor=4B5563" alt="29 Modalities"></a>
+  <a href="https://internlm.github.io/Sage-SciPerception/modalities/"><img src="https://img.shields.io/badge/Modalities-30%20(47%20benchmarks)-00866F?style=flat&amp;labelColor=4B5563" alt="30 Modalities"></a>
   <a href="https://internlm.github.io/Sage-SciPerception/"><img src="https://img.shields.io/badge/Docs-Website-00866F?style=flat&amp;labelColor=4B5563" alt="Documentation"></a>
   <a href="https://huggingface.co/internlm/Sage-SciPerception"><img src="https://img.shields.io/badge/%F0%9F%A4%97-Weights-00866F?style=flat&amp;labelColor=4B5563" alt="Hugging Face Weights"></a>
   <a href="https://huggingface.co/datasets/internlm/Sage-SciPerception-Training"><img src="https://img.shields.io/badge/%F0%9F%A4%97-Training_Samples-00866F?style=flat&amp;labelColor=4B5563" alt="Training Samples"></a>
@@ -102,7 +102,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 
 | Topic | Documentation | Repository entry points |
 |---|---|---|
-| Modalities | [Supported modalities](https://internlm.github.io/Sage-SciPerception/modalities/) | Overview, common datasets, and demos across 29 modalities (45 benchmarks) |
+| Modalities | [Supported modalities](https://internlm.github.io/Sage-SciPerception/modalities/) | Overview, common datasets, and demos across 30 modalities (47 benchmarks) |
 | Quick start | [Get started](https://internlm.github.io/Sage-SciPerception/docs/start/) | [`load_projector.py`](load_projector.py), [`modeling_projector.py`](modeling_projector.py) |
 | Inference with vLLM | [Inference guide](https://internlm.github.io/Sage-SciPerception/docs/guides/inference/) | [`examples/README.md`](examples/README.md), [`examples/vllm_projector.py`](examples/vllm_projector.py), [`examples/vllm_cif.py`](examples/vllm_cif.py) |
 | Training a projector | [Training guide](https://internlm.github.io/Sage-SciPerception/docs/guides/training/) | [`trainkit/README.md`](trainkit/README.md) · [Training samples](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) |
@@ -141,6 +141,7 @@ Scores from generated answers using selected task-specific checkpoints. Each tas
 | EuroSAT 13-band<br>Multispectral satellite EO (`Clay v1.5`) | Macro-F1 (%) | **94.69** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/eo/eo-eurosat) | [`eo-eurosat`](evalkit/README.md#registered-datasets) · Acc **96.41** |
 | OC20 IS2RE OOD<br>Catalyst-adsorbate 3D adsorption energy (`EquiformerV2-31M`) | MAD/MAE | **2.60** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/catalysis/cat-oc20) | [`cat-oc20`](evalkit/README.md#registered-datasets) · MAE **0.6283 eV** |
 | Multi-Spectra Molecules (Flagship)<br>3D+IR/Raman/UV+NMR+MS/MS de novo elucidation + RLVR | Tanimoto / InChIKey14@1 | **0.2790 / 7.08%** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/mol-multispectra/mol-multispectra-noside) | [`mol-multispectra`](evalkit/README.md#registered-datasets) · 4-mod **23.53%** |
+| LIVECell Time-Lapse Video<br>8-cell-line microscopy dynamics (`V-JEPA 2`) | Macro-F1 (%) | **100.00** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/video/video-livecell) | [`video-livecell`](evalkit/README.md#registered-datasets) · Acc **100.00** |
 
 Metrics differ across rows: **MAD/MAE is a ratio where higher is better.** MPBind uses the assembly-1 reconstructed evaluation set and mean per-protein F1; PSR uses mean Spearman. `SciTS Unified` is a single jointly trained pure-raw time-series encoder + projector checkpoint evaluated across 20 bilingual benchmarks (plus CWRU bearing fault diameter/position); the other 24 rows are task-specific checkpoints.
 

@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://pypi.org/project/scipkit/"><img src="https://img.shields.io/pypi/v/scipkit?style=flat&amp;labelColor=4B5563&amp;color=00866F" alt="PyPI scipkit"></a>
-  <a href="https://internlm.github.io/Sage-SciPerception/zh/modalities/"><img src="https://img.shields.io/badge/%E6%A8%A1%E6%80%81-29%20%E7%B1%BB%20(46%20%E5%9F%BA%E5%87%86)-00866F?style=flat&amp;labelColor=4B5563" alt="支持模态"></a>
+  <a href="https://internlm.github.io/Sage-SciPerception/zh/modalities/"><img src="https://img.shields.io/badge/%E6%A8%A1%E6%80%81-30%20%E7%B1%BB%20(47%20%E5%9F%BA%E5%87%86)-00866F?style=flat&amp;labelColor=4B5563" alt="支持模态"></a>
   <a href="https://internlm.github.io/Sage-SciPerception/zh/"><img src="https://img.shields.io/badge/%E6%96%87%E6%A1%A3-%E5%AE%98%E7%BD%91-00866F?style=flat&amp;labelColor=4B5563" alt="文档站"></a>
   <a href="https://huggingface.co/internlm/Sage-SciPerception"><img src="https://img.shields.io/badge/%F0%9F%A4%97-%E6%A8%A1%E5%9E%8B%E6%9D%83%E9%87%8D-00866F?style=flat&amp;labelColor=4B5563" alt="Hugging Face 权重"></a>
   <a href="https://huggingface.co/datasets/internlm/Sage-SciPerception-Training"><img src="https://img.shields.io/badge/%F0%9F%A4%97-%E8%AE%AD%E7%BB%83%E6%A0%B7%E4%BE%8B-00866F?style=flat&amp;labelColor=4B5563" alt="训练样例"></a>
@@ -102,7 +102,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 
 | 主题 | 文档站页面 | 仓库入口 |
 |---|---|---|
-| 支持模态 | [模态总览](https://internlm.github.io/Sage-SciPerception/zh/modalities/) | 按学科浏览 29 类表征模态介绍、常见数据与实测效果（45 项基准） |
+| 支持模态 | [模态总览](https://internlm.github.io/Sage-SciPerception/zh/modalities/) | 按学科浏览 30 类表征模态介绍、常见数据与实测效果（47 项基准） |
 | 快速开始 | [快速开始](https://internlm.github.io/Sage-SciPerception/zh/docs/start/) | [`load_projector.py`](load_projector.py)、[`modeling_projector.py`](modeling_projector.py) |
 | 通过 vLLM 推理 | [推理指南](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/inference/) | [`examples/README.md`](examples/README.md)、[`examples/vllm_projector.py`](examples/vllm_projector.py)、[`examples/vllm_cif.py`](examples/vllm_cif.py) |
 | 训练投影模块 | [训练指南](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/training/) | [`trainkit/README.md`](trainkit/README.md) · [训练样例](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) |
@@ -141,6 +141,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 | EuroSAT 13 波段<br>卫星多光谱对地观测（`Clay v1.5`） | 宏平均 F1（%） | **94.69** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/eo/eo-eurosat) | [`eo-eurosat`](evalkit/README.md#registered-datasets) · Acc **96.41** |
 | OC20 IS2RE OOD<br>催化表面 3D 吸附能回归（`EquiformerV2-31M`） | MAD/MAE | **2.60** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/catalysis/cat-oc20) | [`cat-oc20`](evalkit/README.md#registered-datasets) · MAE **0.6283 eV** |
 | 多谱分子跨仪器旗舰（3D+IR/Raman/UV+NMR+MS/MS）<br>跨仪器 de novo 结构解析 + 物理 Verifier / RLVR | Tanimoto / InChIKey14@1 | **0.2790 / 7.08%** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/mol-multispectra/mol-multispectra-noside) | [`mol-multispectra`](evalkit/README.md#registered-datasets) · 4 模态 **23.53%** |
+| LIVECell 显微延时视频<br>8 细胞系活细胞动态识别（`V-JEPA 2`） | 宏平均 F1（%） | **100.00** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/video/video-livecell) | [`video-livecell`](evalkit/README.md#registered-datasets) · Acc **100.00** |
 
 不同任务的指标不能直接比较：**MAD/MAE 是越高越好的比值。** MPBind 使用 assembly-1 重建评测集及逐蛋白平均 F1；PSR 使用平均 Spearman。`SciTS 联合时序` 为单个纯原始信号端到端联合训练权重（覆盖 20 项中英主评测集 + CWRU 轴承诊断）；其余 24 行为独立任务模块。
 

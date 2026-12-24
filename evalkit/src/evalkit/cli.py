@@ -49,6 +49,7 @@ _PRIMARY_METRICS: dict[str, tuple[str, tuple[str, ...]]] = {
     "scits-phu01": ("Macro-F1", ("macro_f1",)),
     "sensor-pamap2": ("Macro-F1", ("score", "macro_f1")),
     "simxrd-ol": ("Accuracy", ("accuracy",)),
+    "video-livecell": ("Macro-F1", ("score", "macro_f1")),
     "weather-era5": ("Macro-F1", ("score", "macro_f1")),
     "wsi-pathology": ("Macro-F1", ("score", "macro_f1")),
 }

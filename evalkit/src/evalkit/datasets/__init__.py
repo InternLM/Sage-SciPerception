@@ -25,6 +25,7 @@ from evalkit.datasets.qm9s import Qm9sAllSpectra
 from evalkit.datasets.scits import ScitsNeu06, ScitsPhu01
 from evalkit.datasets.sensor_pamap2 import SensorPamap2
 from evalkit.datasets.simxrd import SimXrdOl
+from evalkit.datasets.video_livecell import VideoLiveCell
 from evalkit.datasets.weather_era5 import WeatherEra5
 from evalkit.datasets.wsi_pathology import WsiPathology
 
@@ -56,5 +57,6 @@ DATASETS: dict[str, EvalDataset[Any]] = {
         EoEurosat(),
         CatOc20(),
         MolMultiSpectra(),
+        VideoLiveCell(),
     )
 }
