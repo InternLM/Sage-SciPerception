@@ -1,0 +1,16 @@
+{{- /* Site override of oink's landing/home-data.html: interpolates {modalities}, {disciplines},
+       {benchmarks}, {checkpoints}, etc. from the unified catalog config. */ -}}
+{{- $home := dict -}}
+{{- with index hugo.Data "home" -}}
+  {{- with index . $.Site.Language.Lang -}}
+    {{- $home = . -}}
+  {{- else -}}
+    {{- with index . "en" -}}
+      {{- $home = . -}}
+    {{- else -}}
+      {{- $home = . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $stats := partial "catalog-stats.html" . -}}
+{{- return (partial "interpolate-stats.html" (dict "value" $home "stats" $stats)) -}}

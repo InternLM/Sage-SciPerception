@@ -25,7 +25,7 @@ Hugging Face 仓库根目录的 `config.json` 将组件 ID 映射到相应目录
 
 字段含义详见[配置参考](/docs/reference/config-json/)。
 
-## 已发布检查点（21 类模态） {#modalities}
+## 已发布检查点（{{% stat "modalities" %}} 类模态） {#modalities}
 
 下表的组件后缀均与前缀 `glm-5.3-flash/` 一起使用。每行特征可以对应一个原子、残基、分块或任务定义的其他单位。
 

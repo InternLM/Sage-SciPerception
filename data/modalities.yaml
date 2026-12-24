@@ -1,3 +1,5 @@
+# Modality showcase registry. Each released entry counts as 1 discipline card and
+# `modality_count` representation modalities (default: 1).
 domains:
   - key: all
     en: All
@@ -197,6 +199,7 @@ modalities:
   - slug: astronomy
     domain: earth
     status: released
+    modality_count: 2
     en:
       title: Astronomy
       subtitle: Optical galaxy spectra, gravitational-wave strains, and light curves
@@ -223,6 +226,7 @@ modalities:
   - slug: weather
     domain: earth
     status: released
+    modality_count: 2
     en:
       title: Weather & Climate
       subtitle: Global 3D atmospheric grids and meteorological station series

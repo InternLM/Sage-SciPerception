@@ -15,7 +15,7 @@ A task-specific projector maps scientific representations into the language mode
 
 Each released checkpoint holds `projector.safetensors` and a `config.json`. The configuration declares the architecture, the output dimension, the scientific inputs, the prompt, the backbone revision, and the training step. Its top-level fields include `format_version`, `component_type`, `task`, `weights`, `projector`, `output_dim`, `base_model`, `prompt`, `scientific_inputs`, and `training_step`.
 
-`scientific_inputs` is the field to read before preparing data: it names the encoder, the preprocessing, the representation, any scientific readout, and the side features per object. All seventeen released checkpoints across 21 modalities are listed under [Tasks](/docs/tasks/).
+`scientific_inputs` is the field to read before preparing data: it names the encoder, the preprocessing, the representation, any scientific readout, and the side features per object. All {{% stat "checkpoints" %}} released checkpoints across {{% stat "modalities" %}} modalities are listed under [Tasks](/docs/tasks/).
 
 ## Where each piece runs {#pieces}
 

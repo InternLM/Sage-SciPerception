@@ -25,7 +25,7 @@ The Hugging Face repository's root `config.json` maps component IDs to directori
 
 See the [configuration reference](/docs/reference/config-json/) for field definitions.
 
-## Released checkpoints across 21 modalities {#modalities}
+## Released checkpoints across {{% stat "modalities" %}} modalities {#modalities}
 
 Each suffix below is used with the prefix `glm-5.3-flash/`. A row can represent an atom, residue, patch, or another unit defined by the task.
 

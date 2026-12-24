@@ -1,0 +1,25 @@
+{{- /* Recursively replace {key} placeholders in strings/slices/maps using catalog stats. */ -}}
+{{- $value := .value -}}
+{{- $stats := .stats -}}
+{{- if eq (printf "%T" $value) "string" -}}
+  {{- $out := $value -}}
+  {{- range $k, $v := $stats -}}
+    {{- $out = replace $out (printf "{%s}" $k) (printf "%v" $v) -}}
+  {{- end -}}
+  {{- return $out -}}
+{{- else if reflect.IsMap $value -}}
+  {{- $out := dict -}}
+  {{- range $k, $v := $value -}}
+    {{- $resolved := partial "interpolate-stats.html" (dict "value" $v "stats" $stats) -}}
+    {{- $out = merge $out (dict $k $resolved) -}}
+  {{- end -}}
+  {{- return $out -}}
+{{- else if reflect.IsSlice $value -}}
+  {{- $out := slice -}}
+  {{- range $v := $value -}}
+    {{- $out = $out | append (partial "interpolate-stats.html" (dict "value" $v "stats" $stats)) -}}
+  {{- end -}}
+  {{- return $out -}}
+{{- else -}}
+  {{- return $value -}}
+{{- end -}}

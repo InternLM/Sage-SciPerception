@@ -9,12 +9,12 @@ linkTitle: Inference Demos
 icon: fa-solid fa-layer-group
 ---
 
-The [`examples/`](https://github.com/InternLM/Sage-SciPerception/tree/main/examples) directory provides runnable client workflows covering standalone single-task serving, unified 16-task cached-feature serving, and pure-PyTorch end-to-end pipelines across all 21 modalities:
+The [`examples/`](https://github.com/InternLM/Sage-SciPerception/tree/main/examples) directory provides runnable client workflows covering standalone single-task serving, unified {{% stat "cached_checkpoints" %}}-task cached-feature serving, and pure-PyTorch end-to-end pipelines across all {{% stat "modalities" %}} modalities:
 
 | Example | Scope | Key features |
 | --- | --- | --- |
 | [`examples/vllm_cif.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_cif.py) | Standalone crystal (`cif/jarvis`) client | Self-contained (`load_projector.py` + `modeling_projector.py`), no `evalkit`/`trainkit` install required |
-| [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py) | Unified 16-task client | Uses `GlmProjectorSession`; supports `discrete`, `side`, `counts`, `atom_numbering`, `payload_labels`, multi-object payloads, and `--sample-dir` |
+| [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py) | Unified {{% stat "cached_checkpoints" %}}-task client | Uses `GlmProjectorSession`; supports `discrete`, `side`, `counts`, `atom_numbering`, `payload_labels`, multi-object payloads, and `--sample-dir` |
 | [`examples/neu06/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/neu06/README.md) | Full SciTS NEU06 benchmark loop | Raw EEG extraction (`reve_features.py`), resumable batched generation (`generate_neu06.py`), and CPU scoring |
 | [`examples/hpancreas/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/hpancreas/README.md) | Full hPancreas single-cell loop | Pure-PyTorch B0 scGPT readout extraction (`scgpt_features.py`), `generate_hpancreas.py`, and CPU scoring |
 | [`examples/micro_bbbc021/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/micro_bbbc021/README.md) | BBBC021 fluorescence microscopy | Pure-PyTorch OpenPhenom projector client (`infer_micro_bbbc021.py`), CPU `--dry-run`, and EvalKit scoring |
@@ -36,7 +36,7 @@ scip download glm-5.3-flash/spectra/qm9s --local-dir ./checkpoints
 
 ## Run directly from public training samples (`--sample-dir`) {#sample-dir}
 
-Two-row training slices for all seventeen verified releases (21 modalities, 34 overview rows) are hosted at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training). After downloading a `sage-training-data-v1` slice, `vllm_projector.py` automatically loads `nodes.npy`, `offsets.npy`, optional `modality.npy` (`discrete`) or `side.npy` (`side`), `payload_labels`, and `question`. For pure-raw `timeseries/scits` (`sage-training-raw-v1`), use `tools/eval_scits_glm53_checkpoint.py`.
+Two-row training slices for all {{% stat "checkpoints" %}} verified releases ({{% stat "modalities" %}} modalities, {{% stat "training_overview_rows" %}} overview rows) are hosted at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training). After downloading a `sage-training-data-v1` slice, `vllm_projector.py` automatically loads `nodes.npy`, `offsets.npy`, optional `modality.npy` (`discrete`) or `side.npy` (`side`), `payload_labels`, and `question`. For pure-raw `timeseries/scits` (`sage-training-raw-v1`), use `tools/eval_scits_glm53_checkpoint.py`.
 
 Run `--dry-run` first to verify projector loading, channel shapes, and prompt assembly on CPU without starting vLLM:
 
@@ -64,7 +64,7 @@ python examples/vllm_projector.py \
   --model sage-sciperception
 ```
 
-## Input shapes and extra channels across all 17 checkpoints {#channels}
+## Input shapes and extra channels across all {{% stat "checkpoints" %}} checkpoints {#channels}
 
 When supplying your own prepared arrays with `--features`, match the input channels declared in the checkpoint's `config.json`:
 

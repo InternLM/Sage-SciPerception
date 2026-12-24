@@ -47,7 +47,7 @@ The preflight runs the recipe's dataset, sampler, and collator on CPU. Read `siz
 
 ## Choose a recipe and export {#train}
 
-Use [`recipes/projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/projector_sft.py) for the common path across all seventeen published `atom` releases (21 modalities). Use [`recipes/neu06_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/neu06_projector.py) when you need strict NEU06 checks. Follow the [training guide](/docs/guides/training/#train) to pass the preflight sizing to XTuner. The exported `config.json` and `projector.safetensors` use the same component interface as the public checkpoints, so compatible serving clients can load the export and EvalKit can score the resulting predictions.
+Use [`recipes/projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/projector_sft.py) for the common path across all {{% stat "checkpoints" %}} published `atom` releases ({{% stat "modalities" %}} modalities). Use [`recipes/neu06_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/neu06_projector.py) when you need strict NEU06 checks. Follow the [training guide](/docs/guides/training/#train) to pass the preflight sizing to XTuner. The exported `config.json` and `projector.safetensors` use the same component interface as the public checkpoints, so compatible serving clients can load the export and EvalKit can score the resulting predictions.
 
 ## Add an evaluation dataset {#extend}
 

@@ -28,6 +28,6 @@ icon: fa-solid fa-table
 | [MassSpecGym MS/MS](/docs/tasks/msms-massspecgym/)<br>串联质谱结构检索 | Acc@1（%） | **36.08** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/msms/msms-massspecgym) | [`msms-massspecgym`](/docs/guides/evaluation/#datasets) |
 
 > [!IMPORTANT] 不同任务的指标不能直接比较
-> **MAD/MAE 是越高越好的比值。** MPBind 使用 assembly-1 重建评测集及逐蛋白平均 F1；PSR 使用平均 Spearman。`SciTS 联合时序` 为单个端到端联合训练的纯原始编码器 + 投影模块权重（覆盖 20 项中英主评测集与 CWRU 轴承故障诊断）；其余 16 行为独立任务模块（合计覆盖 21 类表征模态 / 37 项基准）。
+> **MAD/MAE 是越高越好的比值。** MPBind 使用 assembly-1 重建评测集及逐蛋白平均 F1；PSR 使用平均 Spearman。`SciTS 联合时序` 为单个端到端联合训练的纯原始编码器 + 投影模块权重（覆盖 20 项中英主评测集与 CWRU 轴承故障诊断）；其余 {{% stat "cached_checkpoints" %}} 行为独立任务模块（合计覆盖 {{% stat "modalities" %}} 类表征模态 / {{% stat "benchmarks" %}} 项基准）。
 
 每个任务页列出科学编码器、所需科学输入与训练步数。已发布组件见 [HF 模型卡](https://huggingface.co/internlm/Sage-SciPerception/blob/main/README_zh.md#已发布权重)及各权重配置。

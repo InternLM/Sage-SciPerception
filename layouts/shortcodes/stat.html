@@ -1,0 +1,8 @@
+{{- /* Render a canonical catalog statistic from data/catalog.yaml + data/modalities.yaml.
+       Usage: {{% stat "modalities" %}} or {{< stat "modalities" >}}. */ -}}
+{{- $key := strings.TrimSpace (printf "%v" (.Get 0 | default "")) -}}
+{{- $stats := partial "catalog-stats.html" . -}}
+{{- if not (isset $stats $key) -}}
+  {{- errorf "%s: unknown stat key %q (valid keys: version, modalities, disciplines, wanted, benchmarks, checkpoints, cached_checkpoints, training_overview_rows)" .Position $key -}}
+{{- end -}}
+{{- printf "%v" (index $stats $key) -}}

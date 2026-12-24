@@ -1,8 +1,10 @@
 {{- $lang := .Page.Language.Lang -}}
 {{- $data := hugo.Data.modalities -}}
+{{- $stats := partial "catalog-stats.html" . -}}
 <div class="scip-modality-showcase" data-scip-gallery>
   <div class="scip-modality-filters" role="group" aria-label="{{ if eq $lang "zh" }}按学科筛选模态{{ else }}Filter modalities by domain{{ end }}">
     {{- range $index, $d := $data.domains -}}
+    {{- if and (eq $d.key "wanted") (eq $stats.wanted 0) }}{{ continue }}{{ end -}}
     <button type="button"
             class="scip-modality-filter{{ if eq $index 0 }} is-active{{ end }}"
             data-filter="{{ $d.key }}"
@@ -166,9 +168,9 @@
 
   <p class="scip-modality-caption">
     {{- if eq $lang "zh" -}}
-    已支持 15 类科学模态（31 项基准）+ 4 项社区共建前沿方向（虚线卡片点击即可在 GitHub Issue 认领共建）
+    已支持 {{ $stats.modalities }} 类科学表征模态，覆盖 {{ $stats.disciplines }} 个学科方向（{{ $stats.benchmarks }} 项基准、{{ $stats.checkpoints }} 组权重）{{- if gt $stats.wanted 0 }} + {{ $stats.wanted }} 项社区共建前沿方向（虚线卡片点击即可在 GitHub Issue 认领共建）{{ end }}
     {{- else -}}
-    15 supported scientific modalities (31 benchmarks) + 4 frontier modalities open for community contribution (click dashed cards to claim on GitHub Issues)
+    {{ $stats.modalities }} supported scientific modalities across {{ $stats.disciplines }} disciplines ({{ $stats.benchmarks }} benchmarks, {{ $stats.checkpoints }} checkpoints){{- if gt $stats.wanted 0 }} + {{ $stats.wanted }} frontier modalities open for community contribution (click dashed cards to claim on GitHub Issues){{ end }}
     {{- end -}}
   </p>
 </div>

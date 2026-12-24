@@ -47,7 +47,7 @@ PYTHONPATH="$XTUNER" scip train preflight \
 
 ## 选择训练配方并导出 {#train}
 
-[`recipes/projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/projector_sft.py) 是全部十七组已发布 `atom` 任务（21 类模态）的通用配方。需要严格的 NEU06 校验时，使用 [`recipes/neu06_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/neu06_projector.py)。按[训练指南](/docs/guides/training/#train)将预检得到的参数传给 XTuner。导出的 `config.json` 与 `projector.safetensors` 沿用已发布检查点的组件接口，兼容的推理客户端可以加载这份导出，EvalKit 则为生成的预测评分。
+[`recipes/projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/projector_sft.py) 是全部 {{% stat "checkpoints" %}} 组已发布 `atom` 任务（{{% stat "modalities" %}} 类模态）的通用配方。需要严格的 NEU06 校验时，使用 [`recipes/neu06_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/neu06_projector.py)。按[训练指南](/docs/guides/training/#train)将预检得到的参数传给 XTuner。导出的 `config.json` 与 `projector.safetensors` 沿用已发布检查点的组件接口，兼容的推理客户端可以加载这份导出，EvalKit 则为生成的预测评分。
 
 ## 添加评测数据集 {#extend}
 

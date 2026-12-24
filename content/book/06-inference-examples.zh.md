@@ -9,12 +9,12 @@ linkTitle: 全模态推理示例
 icon: fa-solid fa-layer-group
 ---
 
-仓库的 [`examples/`](https://github.com/InternLM/Sage-SciPerception/tree/main/examples) 目录提供开箱即用的推理与评测示例，覆盖单任务轻量客户端、16 任务统一客户端，以及全部 21 类模态的纯 PyTorch 端到端流程：
+仓库的 [`examples/`](https://github.com/InternLM/Sage-SciPerception/tree/main/examples) 目录提供开箱即用的推理与评测示例，覆盖单任务轻量客户端、{{% stat "cached_checkpoints" %}} 任务统一客户端，以及全部 {{% stat "modalities" %}} 类模态的纯 PyTorch 端到端流程：
 
 | 示例入口 | 适用范围 | 核心能力 |
 | --- | --- | --- |
 | [`examples/vllm_cif.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_cif.py) | 独立晶体（`cif/jarvis`）示例 | 仅依赖 `load_projector.py` 与 `modeling_projector.py`，无需安装 `evalkit`/`trainkit` |
-| [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py) | 16 任务统一客户端 | 封装 `GlmProjectorSession`，支持 `discrete`、`side`、`counts`、`atom_numbering`、`payload_labels`、多对象拼接与 `--sample-dir` |
+| [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py) | {{% stat "cached_checkpoints" %}} 任务统一客户端 | 封装 `GlmProjectorSession`，支持 `discrete`、`side`、`counts`、`atom_numbering`、`payload_labels`、多对象拼接与 `--sample-dir` |
 | [`examples/neu06/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/neu06/README.md) | SciTS NEU06 全量复现流程 | 原始脑电 REVE-base 提取（`reve_features.py`）、可断点续跑的批量生成（`generate_neu06.py`）与 CPU 评分 |
 | [`examples/hpancreas/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/hpancreas/README.md) | hPancreas 单细胞全量复现 | 纯 PyTorch B0 scGPT 读出特征提取（`scgpt_features.py`）、`generate_hpancreas.py` 与 CPU 评分 |
 | [`examples/micro_bbbc021/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/micro_bbbc021/README.md) | BBBC021 荧光显微成像 | 纯 PyTorch OpenPhenom 投影客户端（`infer_micro_bbbc021.py`）、CPU `--dry-run` 与 EvalKit 评分 |
@@ -36,7 +36,7 @@ scip download glm-5.3-flash/spectra/qm9s --local-dir ./checkpoints
 
 ## 直接消费公开训练样例（`--sample-dir`） {#sample-dir}
 
-[`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) 托管全部 17 组已验证发布（21 类模态，总览 34 行）的 2-row 可运行训练切片。下载任意 `sage-training-data-v1` 切片后，`vllm_projector.py` 会自动读取 `nodes.npy`、`offsets.npy`、可选的 `modality.npy`（`discrete`）或 `side.npy`（`side`）、`payload_labels` 与 `question`。纯原始波形 `timeseries/scits`（`sage-training-raw-v1`）请使用 `tools/eval_scits_glm53_checkpoint.py`。
+[`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) 托管全部 {{% stat "checkpoints" %}} 组已验证发布（{{% stat "modalities" %}} 类模态，总览 {{% stat "training_overview_rows" %}} 行）的 2-row 可运行训练切片。下载任意 `sage-training-data-v1` 切片后，`vllm_projector.py` 会自动读取 `nodes.npy`、`offsets.npy`、可选的 `modality.npy`（`discrete`）或 `side.npy`（`side`）、`payload_labels` 与 `question`。纯原始波形 `timeseries/scits`（`sage-training-raw-v1`）请使用 `tools/eval_scits_glm53_checkpoint.py`。
 
 先加 `--dry-run` 在 CPU 上完成投影前向与提示词拼接自检，无需启动 vLLM 服务：
 
@@ -64,7 +64,7 @@ python examples/vllm_projector.py \
   --model sage-sciperception
 ```
 
-## 全部 17 组权重的输入张量与附加通道 {#channels}
+## 全部 {{% stat "checkpoints" %}} 组权重的输入张量与附加通道 {#channels}
 
 使用 `--features` 直接传入自有数组时，请与检查点 `config.json` 声明的通道和形状保持一致：
 
