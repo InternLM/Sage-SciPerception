@@ -1,0 +1,15 @@
+{
+  "schema": "scip-scorecard-v1",
+  "task": "mpbind-ba1",
+  "protocol": "mpbind-ppi-reconstructed-ba1-sequence-sites-v1",
+  "metric": "Per-protein F1",
+  "score": 0.6112,
+  "scope": "full frozen test set",
+  "model": "Sage-SciPerception (protein-seq/mpbind)",
+  "backbone": "zai-org/GLM-5.3-Flash-BF16",
+  "encoder": "ESM-2 650M + ESMC readout",
+  "projector": "glm-5.3-flash/protein-seq/mpbind",
+  "url": "https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/protein-seq/mpbind",
+  "submitted_by": "InternLM",
+  "date": "2026-12-01"
+}

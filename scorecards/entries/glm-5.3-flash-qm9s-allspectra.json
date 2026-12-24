@@ -1,0 +1,15 @@
+{
+  "schema": "scip-scorecard-v1",
+  "task": "qm9s-allspectra",
+  "protocol": "diffspectra-compute-metrics-v1",
+  "metric": "Acc@1 (%)",
+  "score": 49.75,
+  "scope": "full frozen test set",
+  "model": "Sage-SciPerception (spectra/qm9s)",
+  "backbone": "zai-org/GLM-5.3-Flash-BF16",
+  "encoder": "IR/Raman/UV-Vis spectral patches",
+  "projector": "glm-5.3-flash/spectra/qm9s",
+  "url": "https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/spectra/qm9s",
+  "submitted_by": "InternLM",
+  "date": "2026-12-01"
+}

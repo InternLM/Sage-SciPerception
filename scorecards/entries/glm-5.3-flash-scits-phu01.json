@@ -1,0 +1,15 @@
+{
+  "schema": "scip-scorecard-v1",
+  "task": "scits-phu01",
+  "protocol": "scits-classification-text-3dp-ecg100hz-v1",
+  "metric": "Macro-F1",
+  "score": 0.7153,
+  "scope": "full frozen test set",
+  "model": "Sage-SciPerception (ecg/phu01)",
+  "backbone": "zai-org/GLM-5.3-Flash-BF16",
+  "encoder": "ST-MEM",
+  "projector": "glm-5.3-flash/ecg/phu01",
+  "url": "https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/ecg/phu01",
+  "submitted_by": "InternLM",
+  "date": "2026-12-01"
+}

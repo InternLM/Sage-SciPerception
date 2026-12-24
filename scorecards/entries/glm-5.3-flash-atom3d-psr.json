@@ -1,0 +1,15 @@
+{
+  "schema": "scip-scorecard-v1",
+  "task": "atom3d-psr",
+  "protocol": "atom3d-psr-year-backbone-text-gdt-ts-v2",
+  "metric": "Mean Spearman",
+  "score": 0.3536,
+  "scope": "full frozen test set",
+  "model": "Sage-SciPerception (protein-struct/psr)",
+  "backbone": "zai-org/GLM-5.3-Flash-BF16",
+  "encoder": "ProteinMPNN v48-020",
+  "projector": "glm-5.3-flash/protein-struct/psr",
+  "url": "https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/protein-struct/psr",
+  "submitted_by": "InternLM",
+  "date": "2026-12-01"
+}
