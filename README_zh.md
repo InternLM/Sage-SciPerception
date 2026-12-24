@@ -148,11 +148,11 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 | ENCODE GRCh38 K562 染色质<br>5 类表观基因组调控态轨迹（`Enformer`） | 宏平均 F1（%） | **62.63** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/epi/epi-encode) | [`epi-encode`](evalkit/README.md#registered-datasets) · Acc **62.76** |
 | ABIDE-I CC400 静息态 fMRI<br>跨 20 中心脑功能连接组（`BrainLM-111M`） | 宏平均 F1（%） | **55.94** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/neuro/neuro-fmri) | [`neuro-fmri`](evalkit/README.md#registered-datasets) · Acc **57.98** |
 
-不同任务的指标不能直接比较：**MAD/MAE 是越高越好的比值。** MPBind 使用 assembly-1 重建评测集及逐蛋白平均 F1；PSR 使用平均 Spearman。`SciTS 联合时序` 为单个纯原始信号端到端联合训练权重（覆盖 20 项中英主评测集 + CWRU 轴承诊断）；其余 27 行为独立任务模块。
+不同任务的指标不能直接比较：**MAD/MAE 是越高越好的比值。** MPBind 使用 assembly-1 重建评测集及逐蛋白平均 F1；PSR 使用平均 Spearman。`SciTS 联合时序` 为单个纯原始信号端到端联合训练权重（覆盖 20 项中英主评测集 + CWRU 轴承诊断）；其余 29 行为独立任务模块（其中 `mol-multispectra` 含 with-side 与无读出两版，共 31 组公开权重）。
 
 ## 参与贡献与 Roadmap
 
-我们正在持续扩展更多语言模型底座（Qwen、InternLM、Llama）、端到端开源科学编码器，以及下一批前沿模态（3D 医学影像、遥感对地观测、全切片病理、催化势能面、高能物理与声学/传感信号）：
+我们正在持续扩展更多语言模型底座（Qwen、InternLM、Llama）、端到端开源科学编码器、统一多模态协同投影器（`SynergisticProjector`）与物理可验证推理（RLVR Verifier）：
 
 - 阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md) 与最小示例 [`tests/test_contributor_fixtures.py`](tests/test_contributor_fixtures.py)，几行代码即可接入新评测集、编码器或底座。
 - 欢迎认领 [`good first issue`](https://github.com/InternLM/Sage-SciPerception/issues?q=is%3Aopen+label%3A%22good+first+issue%22) 或在 [Issues](https://github.com/InternLM/Sage-SciPerception/issues) 中留言参与共建。

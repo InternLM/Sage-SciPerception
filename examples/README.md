@@ -5,7 +5,7 @@ This directory contains runnable client examples for serving and evaluating `Sag
 | Example | Scope | Key features |
 | --- | --- | --- |
 | [`vllm_cif.py`](vllm_cif.py) | Standalone crystal (`cif/jarvis`) client | Self-contained (`load_projector` + `modeling_projector`), no `evalkit`/`trainkit` install required |
-| [`vllm_projector.py`](vllm_projector.py) | Unified 16-task client | Uses `GlmProjectorSession`; supports `discrete`, `side`, `counts`, `atom_numbering`, `payload_labels`, multi-object payloads, and `--sample-dir` |
+| [`vllm_projector.py`](vllm_projector.py) | Unified 30-checkpoint client (`sage-training-data-v1`) | Uses `GlmProjectorSession`; supports `discrete`, `side`, `counts`, `atom_numbering`, `payload_labels`, multi-object payloads, and `--sample-dir` |
 | [`neu06/`](neu06/README.md) | Full SciTS NEU06 benchmark loop | Raw EEG extraction (`reve_features.py`), resumable batched generation (`generate_neu06.py`), and CPU scoring (`scip-eval`) |
 | [`hpancreas/`](hpancreas/README.md) | Full hPancreas single-cell loop | Pure-PyTorch B0 scGPT readout extraction (`scgpt_features.py`), `generate_hpancreas.py`, and CPU scoring (`scip-eval --task hpancreas`) |
 | [`micro_bbbc021/`](micro_bbbc021/README.md) | BBBC021 fluorescence microscopy | Pure-PyTorch OpenPhenom projector client (`infer_micro_bbbc021.py`), CPU `--dry-run`, and EvalKit scoring (`micro-bbbc021`) |
@@ -76,7 +76,7 @@ model weights, run `pytest tests/test_contributor_fixtures.py -k qwen` (tiny CPU
 
 ## Run with public training samples (`--sample-dir`)
 
-Two-row training slices for all seventeen verified releases are hosted at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training). After downloading a `sage-training-data-v1` slice, `vllm_projector.py` automatically reads `nodes.npy`, `offsets.npy`, optional `modality.npy` (`discrete`) / `side.npy` (`side`), `payload_labels`, and `question`. For pure-raw `timeseries/scits` (`sage-training-raw-v1`), use `tools/eval_scits_glm53_checkpoint.py`.
+Two-row training slices for all **31** verified releases are hosted at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training). After downloading a `sage-training-data-v1` slice, `vllm_projector.py` automatically reads `nodes.npy`, `offsets.npy`, optional `modality.npy` (`discrete`) / `side.npy` (`side`), `payload_labels`, and `question`. For pure-raw `timeseries/scits` (`sage-training-raw-v1`), use `tools/eval_scits_glm53_checkpoint.py`.
 
 Use `--dry-run` first to verify projector loading, channel shapes, and prompt assembly on CPU without starting vLLM:
 
@@ -104,7 +104,7 @@ python examples/vllm_projector.py \
   --model sage-sciperception
 ```
 
-## Task-specific feature channels across all 17 checkpoints
+## Task-specific feature channels across all 31 checkpoints
 
 When passing your own prepared arrays with `--features` instead of `--sample-dir`, match the input channels declared by the checkpoint's `config.json`:
 
@@ -127,6 +127,20 @@ When passing your own prepared arrays with `--features` instead of `--sample-dir
 | NMR spectra (1H + 13C) | `glm-5.3-flash/nmr/nmr-elucidation` | `[64, 256]` | `--discrete modality.npy` (`0`/`1`) + `--side side.npy` (`[64, 64]`); see [`nmr_elucidation/`](nmr_elucidation/README.md) |
 | Weather 3D grids (ERA5) | `glm-5.3-flash/weather/weather-era5` | `[65, 1024]` | `--side side.npy` (`[65, 4]` broadcast per grid); see [`weather_era5/`](weather_era5/README.md) |
 | Tandem mass spec (MS/MS) | `glm-5.3-flash/msms/msms-massspecgym` | `[<=65, 1024]` | `--side side.npy` (`[<=65, 8]` broadcast per spectrum); see [`msms_massspecgym/`](msms_massspecgym/README.md) |
+| Wearable IMU sensors (PAMAP2) | `glm-5.3-flash/sensor/sensor-pamap2` | `[40, 776]` | `--discrete modality.npy` + `--side side.npy` (`[40, 12]` broadcast per window) |
+| 3D volumetric CT (OrganMNIST3D) | `glm-5.3-flash/med3d/med3d-ct` | `[66, 768]` | `--side side.npy` (`[66, 11]` broadcast per volume) |
+| Materials SEM microscopy (UHCSDB) | `glm-5.3-flash/em/em-uhcsdb` | `[48, 768]` | `--side side.npy` (`[48, 7]` broadcast per micrograph) |
+| HEP particle jets (JetClass-II) | `glm-5.3-flash/hep/hep-jetclass` | `[<=128, 128]` | `--side side.npy` (`[<=128, 10]` broadcast per jet) |
+| Whole-slide histopathology (PCam) | `glm-5.3-flash/wsi/wsi-pathology` | `[22, 768]` | `--side side.npy` (`[22, 2]` broadcast per patch) |
+| Bioacoustic spectrograms (BEANS) | `glm-5.3-flash/audio/audio-beans` | `[65, 768]` | `--side side.npy` (`[65, 33]` broadcast per clip) |
+| Multispectral satellite EO (EuroSAT) | `glm-5.3-flash/eo/eo-eurosat` | `[65, 1024]` | `--side side.npy` (`[65, 10]` broadcast per tile) |
+| 3D catalyst surfaces (OC20) | `glm-5.3-flash/catalysis/cat-oc20` | `[num_atoms, 512]` | `--discrete modality.npy` + `--side side.npy` (`[num_atoms, 32]`) |
+| Multi-spectra molecules (with-side) | `glm-5.3-flash/mol-multispectra/mol-multispectra` | `[32, 256]` | `--discrete modality.npy` + `--side side.npy` (`[32, 64]`) |
+| Multi-spectra molecules (no-side) | `glm-5.3-flash/mol-multispectra/mol-multispectra-noside` | `[32, 256]` | `--discrete modality.npy` (readout-free, `side_dim=0`) |
+| Live-cell microscopy video (LIVECell) | `glm-5.3-flash/video/video-livecell` | `[40, 1024]` | `--side side.npy` (`[40, 8]` broadcast per clip) |
+| 2D turbulent PDE video (The Well) | `glm-5.3-flash/pde/pde-well` | `[65, 768]` | `--side side.npy` (`[65, 9]` broadcast per clip) |
+| Epigenomics chromatin (ENCODE K562) | `glm-5.3-flash/epi/epi-encode` | `[65, 3072]` | `--side side.npy` (`[65, 5]` broadcast per locus) |
+| Resting-state fMRI (ABIDE-I CC400) | `glm-5.3-flash/neuro/neuro-fmri` | `[66, 768]` | `--side side.npy` (`[66, 2]` broadcast per scan) |
 
 ### Examples with `discrete`, `side`, `payload_labels`, and multi-object inputs
 

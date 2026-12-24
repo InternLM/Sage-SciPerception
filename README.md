@@ -148,11 +148,11 @@ Scores from generated answers using selected task-specific checkpoints. Each tas
 | ENCODE GRCh38 K562 Chromatin<br>5-state epigenomic regulatory tracks (`Enformer`) | Macro-F1 (%) | **62.63** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/epi/epi-encode) | [`epi-encode`](evalkit/README.md#registered-datasets) · Acc **62.76** |
 | ABIDE-I CC400 fMRI<br>Resting-state brain connectome (`BrainLM-111M`) | Macro-F1 (%) | **55.94** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/neuro/neuro-fmri) | [`neuro-fmri`](evalkit/README.md#registered-datasets) · Acc **57.98** |
 
-Metrics differ across rows: **MAD/MAE is a ratio where higher is better.** MPBind uses the assembly-1 reconstructed evaluation set and mean per-protein F1; PSR uses mean Spearman. `SciTS Unified` is a single jointly trained pure-raw time-series encoder + projector checkpoint evaluated across 20 bilingual benchmarks (plus CWRU bearing fault diameter/position); the other 27 rows are task-specific checkpoints.
+Metrics differ across rows: **MAD/MAE is a ratio where higher is better.** MPBind uses the assembly-1 reconstructed evaluation set and mean per-protein F1; PSR uses mean Spearman. `SciTS Unified` is a single jointly trained pure-raw time-series encoder + projector checkpoint evaluated across 20 bilingual benchmarks (plus CWRU bearing fault diameter/position); the other 29 rows are task-specific checkpoints (with `mol-multispectra` releasing both with-side and readout-free variants, 31 checkpoints in total).
 
 ## Contributing & Roadmap
 
-We are actively building out support for additional language backbones (Qwen, InternLM, Llama), open-source end-to-end scientific encoders, and next-wave frontier modalities (3D medical imaging, Earth observation, histopathology, catalysis, high-energy physics, and acoustic/sensor signals).
+We are actively building out support for additional language backbones (Qwen, InternLM, Llama), open-source end-to-end scientific encoders, multi-modal unified synergistic projectors, and physics-grounded RLVR verifiers.
 
 - Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`tests/test_contributor_fixtures.py`](tests/test_contributor_fixtures.py) to add a dataset, encoder, or backbone in a few lines.
 - Submit reproducible EvalKit benchmark results via PR using [`scorecards/README.md`](scorecards/README.md) (`scip eval score --format markdown` + `scip scorecard`).

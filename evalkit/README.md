@@ -35,6 +35,19 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
 | `nmr-elucidation` | `alberts-nmr-v1` | `rdkit`, `myopic-mces`, `pulp` (for molecular scoring) |
 | `weather-era5` | `weatherbench2-synoptic-v1` | none (stdlib) |
 | `msms-massspecgym` | `massspecgym-v1` | none (stdlib) |
+| `sensor-pamap2` | `pamap2-har-subject-disjoint-v1` | none (stdlib) |
+| `med3d-ct` | `medmnist3d-organ-v1` | none (stdlib) |
+| `em-uhcsdb` | `uhcsdb-microconstituent-v1` | none (stdlib) |
+| `hep-jetclass` | `jetclass2-10class-v1` | none (stdlib) |
+| `wsi-pathology` | `pcam-camelyon16-v1` | none (stdlib) |
+| `audio-beans` | `beans-enabirds-v1` | none (stdlib) |
+| `eo-eurosat` | `eurosat-ms-spatial-v1` | none (stdlib) |
+| `cat-oc20` | `oc20-is2re-ood-v1` | none (stdlib) |
+| `mol-multispectra` | `mol-multispectra-v1` | `rdkit` (for molecular structure & physics verifier scoring) |
+| `video-livecell` | `livecell-timelapse-v1` | none (stdlib) |
+| `pde-well` | `the-well-trl2d-tcool-v1` | none (stdlib) |
+| `neuro-fmri` | `abide-pcp-cc400-v1` | none (stdlib) |
+| `epi-encode` | `encode-k562-chromatin-v1` | none (stdlib) |
 
 ## Extending
 
@@ -46,6 +59,7 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
 | `contract.py`, `score.py`, `cli.py` | Prediction file reading, scoring dispatch, result writing, and `scip-eval score` |
 | `generation.py` | Generation loop: concurrency, OpenAI-compatible `/completions` requests recording `http_status`, and run-bound appending and resumption |
 | `glm_prompt_embeds.py` | vLLM `prompt_embeds` adapters (`GlmProjectorPrompt` and reusable variable-length `GlmProjectorSession`; supports multiple objects, `atom_numbering`/`payload_labels`, and optional `discrete`/`side`/`counts` passthrough); needs torch, transformers, and safetensors at runtime |
+| `transfer.py` | Multi-modal joint-training transfer and interference diagnostics |
 
 **Adding a dataset or task**: implement an `EvalDataset` subclass in the suite module, register it in `datasets/__init__.py`, and add fixed fixtures under `tests/`. `tests/test_dataset_contract.py` demonstrates this with a non-SciTS regression dataset; dispatch and the CLI need no changes.
 
