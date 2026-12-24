@@ -24,7 +24,7 @@ def _match_labels_in_text(generated_text: str, labels: set[str]) -> set[str]:
     """Match candidate labels longest-first so longer labels (e.g. 'abnormal') mask shorter substrings ('normal')."""
     predicted_labels: set[str] = set()
     remaining_text = generated_text
-    for label in sorted(labels, key=len, reverse=True):
+    for label in sorted(labels, key=lambda item: (-len(item), item)):
         if label and label in remaining_text:
             predicted_labels.add(label)
             remaining_text = remaining_text.replace(label, " ")

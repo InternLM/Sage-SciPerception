@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import base64
+import functools
 import hashlib
+import importlib
+import importlib.util
 import io
 import json
 from pathlib import Path
 import sys
+from types import ModuleType
 from typing import Any
 
 from fixtures import PROMPT, Tokenizer
@@ -486,12 +490,67 @@ def test_classification_eval_single_choice_longest_first_and_multilabel_list() -
     assert res_multi["f1_score"] == pytest.approx(1.0)
 
 
+def _load_data_raw_module(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    """Import trainkit.xtuner_ext.data_raw using real xtuner when installed, or CPU stubs in CI."""
+    if importlib.util.find_spec("xtuner") is not None:
+        return importlib.import_module("trainkit.xtuner_ext.data_raw")
+
+    def stub(name: str, **attrs: Any) -> None:
+        module = ModuleType(name)
+        module.__dict__.update(attrs)
+        monkeypatch.setitem(sys.modules, name, module)
+
+    class _CachableTokenizeFunction:
+        def __class_getitem__(cls, _item: Any) -> type:
+            return cls
+
+        def __init__(self, tokenizer: Any) -> None:
+            self.tokenizer = tokenizer
+            self.state = "runtime"
+
+        def set_state(self, state: str) -> None:
+            self.state = state
+
+    def _with_proxy_attention_flops(fn: Any) -> Any:
+        @functools.wraps(fn)
+        def wrapper(self: Any, *args: Any, **kwargs: Any) -> Any:
+            out = fn(self, *args, **kwargs)
+            if isinstance(out, dict) and "num_tokens" in out:
+                out.setdefault("proxy_attn_flops", float(out["num_tokens"] ** 2))
+            return out
+
+        return wrapper
+
+    if importlib.util.find_spec("cyclopts") is None:
+        stub("cyclopts", Parameter=lambda *args, **kwargs: None)
+    if importlib.util.find_spec("pydantic") is None:
+        stub("pydantic", BaseModel=type("BaseModel", (), {}), ConfigDict=lambda **kwargs: dict(kwargs))
+    stub("xtuner")
+    stub("xtuner.v1")
+    stub("xtuner.v1.datasets")
+    stub("xtuner.v1.datasets.data_item", CacheItem=dict, Glm53VLDataItem=dict)
+    stub(
+        "xtuner.v1.datasets.utils",
+        CachableTokenizeFunction=_CachableTokenizeFunction,
+        tokenizer_xxhash=lambda _tokenizer: "0" * 32,
+        with_proxy_attention_flops=_with_proxy_attention_flops,
+    )
+    stub("trainkit.xtuner_ext.data", PAYLOAD_MODALITY=1)
+
+    spec = importlib.util.find_spec("trainkit.xtuner_ext.data_raw")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def test_raw_tokenize_cache_fast_path_skips_disk_and_validates_metadata(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    pytest.importorskip("xtuner")
     from trainkit.ts_encoder import signals as signals_mod
-    from trainkit.xtuner_ext.data_raw import SciTSRawTokenizeFunction
+
+    data_raw_mod = _load_data_raw_module(monkeypatch)
+    SciTSRawTokenizeFunction = data_raw_mod.SciTSRawTokenizeFunction
 
     encoder_package = tmp_path / "encoder"
     _write_tiny_encoder_package(encoder_package)
@@ -543,6 +602,8 @@ def test_raw_tokenize_cache_fast_path_skips_disk_and_validates_metadata(
         {"num_encoder_states": row["num_encoder_states"] + 1},
         {"raw_length": 0},
         {"source_raw_length": row["raw_length"] - 1},
+        {"source_raw_length": row["raw_length"] + 1},
+        {"raw_length": fn.max_time_points + 1, "source_raw_length": fn.max_time_points + 1},
         {"channels": 0},
     ):
         with pytest.raises(ValueError, match="raw metadata does not match"):

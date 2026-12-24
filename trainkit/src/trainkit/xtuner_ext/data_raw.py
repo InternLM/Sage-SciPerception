@@ -48,9 +48,11 @@ class SciTSRawTokenizeFunction(CachableTokenizeFunction[Glm53VLDataItem]):
     def __call__(self, item: dict[str, Any], **kwargs: Any) -> Glm53VLDataItem | CacheItem:
         if self.state == "cache":
             raw_length = int(item["raw_length"])
+            source_raw_length = int(item["source_raw_length"])
             if (
                 raw_length <= 0
-                or int(item["source_raw_length"]) < raw_length
+                or source_raw_length < raw_length
+                or raw_length != min(source_raw_length, self.max_time_points)
                 or int(item["channels"]) <= 0
                 or self._encoder_output_length(
                     raw_length,
