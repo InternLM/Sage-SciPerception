@@ -18,11 +18,11 @@ Every released component directory contains `projector.safetensors` and a `confi
 | `weights` | Weight filename in the same directory, `"projector.safetensors"`. |
 | `projector` | Architecture specification read by `modeling_projector.build` (see below). |
 | `output_dim` | Target language-model embedding width (e.g., `4096`). |
-| `base_model` | Object with `repo_id`, `revision`, `dtype`, and `training_fingerprint`. |
+| `base_model` | Object with `repo_id`, `revision`, `dtype`, and `training_fingerprint` (or `config_sha256` for pure-raw joint checkpoints such as `timeseries/scits`). |
 | `prompt` | Prompt rendering layout: `system`, `names`, `template_kwargs`, `include_reasoning`, and `atom_numbering`. |
-| `scientific_inputs` | Array of input specs with `encoder`, `preprocessing`, `representation` (`feature_dim`, `modality`, `rows`, `maximum_tokens`), `scientific_readout`, and `side_features_per_object`. |
+| `scientific_inputs` | Array of input specs for cached-feature checkpoints (`encoder`, `preprocessing`, `representation` with `feature_dim`/`modality`/`rows`/`maximum_tokens`, `scientific_readout`, `side_features_per_object`), or an object for pure-raw joint checkpoints such as `timeseries/scits` (`input_mode: "raw"`, `encoder_package`, `feature_dim`, `max_time_points`, `transport_dtype`). |
 | `training_step` | Integer training step of the exported checkpoint. |
-| `training` | Optional provenance block written by TrainKit exports (`step`, `export`, `xtuner_revision`, `initialized_from`, `trainable_parameters`, learning rate, sizing, manifest revision, and `dataset.json` / `features.json` provenance). |
+| `training` | Optional provenance block written by TrainKit exports (`step`, `export`, `xtuner_revision`, `initialized_from`, `trainable_parameters`, learning rate — plus `encoder_trainable_parameters` and `encoder_learning_rate` for joint encoder training — sizing, manifest revision, and `dataset.json` / `features.json` provenance). |
 
 ## `projector` block fields {#projector}
 

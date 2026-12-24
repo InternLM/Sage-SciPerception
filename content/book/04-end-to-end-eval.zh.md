@@ -36,17 +36,17 @@ python examples/neu06/generate_neu06.py --features "$RUN/features" \
 
 ## 在 CPU 上为已保存答案评分 {#score}
 
-使用 Python 3.12 或更高版本及 uv。在公开仓库根目录下载固定版本的参考元数据，再将它和预测日志传给 `scip-eval`。
+使用 Python 3.12 或更高版本并安装 `scipkit`（`pip install scipkit`）。下载固定版本的参考元数据后，传给 `scip eval`（本地源码检出也可用 `uv run --project evalkit scip-eval`）。
 
 ```bash
 SCITS=./SciTS
 RUN=./neu06-run
 
-uvx --from huggingface-hub hf download OpenTSLab/SciTS meta_data.jsonl \
+hf download OpenTSLab/SciTS meta_data.jsonl \
   --repo-type dataset --revision 6ce690e904898cc8fd9014ea2e5bebdfa749c1d2 \
   --local-dir "$SCITS"
 
-uv run --project evalkit scip-eval score --task scits-neu06 \
+scip eval score --task scits-neu06 \
   --references "$SCITS/meta_data.jsonl" --responses "$RUN/responses.jsonl" \
   --out-dir "$RUN/score"
 ```

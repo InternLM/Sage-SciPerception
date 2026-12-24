@@ -36,17 +36,17 @@ The generator saves a `run_id` on each response and the corresponding run identi
 
 ## Score the saved answers on CPU {#score}
 
-Use Python 3.12 or later and uv. From the public repository root, fetch the pinned reference metadata and pass it with the response log to `scip-eval`.
+Use Python 3.12 or later with `scipkit` (`pip install scipkit`). Fetch the pinned reference metadata and pass it with the response log to `scip eval` (from a local checkout, `uv run --project evalkit scip-eval` works identically).
 
 ```bash
 SCITS=./SciTS
 RUN=./neu06-run
 
-uvx --from huggingface-hub hf download OpenTSLab/SciTS meta_data.jsonl \
+hf download OpenTSLab/SciTS meta_data.jsonl \
   --repo-type dataset --revision 6ce690e904898cc8fd9014ea2e5bebdfa749c1d2 \
   --local-dir "$SCITS"
 
-uv run --project evalkit scip-eval score --task scits-neu06 \
+scip eval score --task scits-neu06 \
   --references "$SCITS/meta_data.jsonl" --responses "$RUN/responses.jsonl" \
   --out-dir "$RUN/score"
 ```

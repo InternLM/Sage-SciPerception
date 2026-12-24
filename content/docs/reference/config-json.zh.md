@@ -18,11 +18,11 @@ icon: fa-solid fa-file-code
 | `weights` | 同目录下的权重文件名，值为 `"projector.safetensors"`。 |
 | `projector` | 供 `modeling_projector.build` 读取的架构配置对象（见下表）。 |
 | `output_dim` | 目标语言模型输入嵌入维度（例如 `4096`）。 |
-| `base_model` | 对象，包含 `repo_id`、`revision`、`dtype` 与 `training_fingerprint`。 |
+| `base_model` | 对象，包含 `repo_id`、`revision`、`dtype` 与 `training_fingerprint`（纯原始联合训练权重如 `timeseries/scits` 使用 `config_sha256`）。 |
 | `prompt` | 提示词渲染布局：`system`、`names`、`template_kwargs`、`include_reasoning` 与 `atom_numbering`。 |
-| `scientific_inputs` | 数组，每项包含 `encoder`、`preprocessing`、`representation`（`feature_dim`、`modality`、`rows`、`maximum_tokens`）、`scientific_readout` 与 `side_features_per_object`。 |
+| `scientific_inputs` | 缓存特征 checkpoint 为数组，每项包含 `encoder`、`preprocessing`、`representation`（`feature_dim`、`modality`、`rows`、`maximum_tokens`）、`scientific_readout` 与 `side_features_per_object`；纯原始联合训练权重（如 `timeseries/scits`）为对象，包含 `input_mode: "raw"`、`encoder_package`、`feature_dim`、`max_time_points`、`transport_dtype`。 |
 | `training_step` | 导出该 checkpoint 时的整数训练步数。 |
-| `training` | 可选溯源字段，由 TrainKit 导出写入（包含 `step`、`export`、`xtuner_revision`、`initialized_from`、`trainable_parameters`，以及配方记录的学习率、尺寸配置、清单版本与 `dataset.json` / `features.json` 溯源信息）。 |
+| `training` | 可选溯源字段，由 TrainKit 导出写入（包含 `step`、`export`、`xtuner_revision`、`initialized_from`、`trainable_parameters`、学习率，联合编码器训练另含 `encoder_trainable_parameters` 与 `encoder_learning_rate`，以及尺寸配置、清单版本与 `dataset.json` / `features.json` 溯源信息）。 |
 
 ## `projector` 字段说明 {#projector}
 

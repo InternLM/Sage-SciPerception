@@ -45,15 +45,15 @@ EvalKit registers all 29 published task protocols (plus community scorecards via
 
 ## Score saved predictions {#score}
 
-Run from the repository root:
+Install `scipkit` (`pip install scipkit`) and run `scip eval` (or `uv run --project evalkit scip-eval` from a local repository checkout):
 
 ```bash
 SCITS=/path/to/SciTS      # OpenTSLab/SciTS at revision 6ce690e904898cc8fd9014ea2e5bebdfa749c1d2
 RUN=/path/to/neu06-run    # holds responses.jsonl
 
-uvx --from huggingface-hub hf download OpenTSLab/SciTS meta_data.jsonl --repo-type dataset \
+hf download OpenTSLab/SciTS meta_data.jsonl --repo-type dataset \
   --revision 6ce690e904898cc8fd9014ea2e5bebdfa749c1d2 --local-dir "$SCITS"
-uv run --project evalkit scip-eval score --task scits-neu06 \
+scip eval score --task scits-neu06 \
   --references "$SCITS/meta_data.jsonl" --responses "$RUN/responses.jsonl" --out-dir "$RUN/score"
 ```
 
