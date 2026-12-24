@@ -1,0 +1,29 @@
+---
+title: pde/pde-well（流体动力学 2D 湍流 PDE（The Well））
+linkTitle: pde/pde-well
+description: glm-5.3-flash/pde/pde-well checkpoint 接口规格与评测参数。
+weight: 290
+---
+
+本页列出 `glm-5.3-flash/pde/pde-well` 的技术接口与评测参数；模态背景与数据说明请查看[模态总览](/modalities/engineering/vibration/)。
+
+| 参数 | 值 |
+|---|---|
+| 任务 ID | `glm-5.3-flash/pde/pde-well` |
+| 底座修订 | `zai-org/GLM-5.3-Flash-BF16@f9fed3bb` |
+| 冻结编码器 | `Poseidon-B` |
+| 投影结构 | `atom`（`feature_dim=768`、`hidden_dim=1024`、`max_atoms=65`、`side_dim=9`、`output_dim=4096`） |
+| EvalKit 数据集 | [`pde-well`](/docs/guides/evaluation/#datasets)（`the-well-trl2d-tcool-v1`，855 trajectory-disjoint 4-frame clips，纯标准库 CPU 计分） |
+| 发布成绩 | 宏平均 F1 **74.11%** · 准确率 **74.50%** · `log10` MAE **0.0672**（第 614 步；超越 Gate 1 `73.19%`，MAE 较文本基线降 13.1×） |
+| 权重 | [Projector（`internlm/Sage-SciPerception`）](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/pde/pde-well) · [config.json](https://huggingface.co/internlm/Sage-SciPerception/blob/main/projectors/glm-5.3-flash/pde/pde-well/config.json) |
+| 训练样例 | [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/pde/pde-well)（`samples/pde/pde-well`，config `pde-well`） |
+
+## 下载与评测
+
+```bash
+pip install "scipkit[infer]"
+scip download glm-5.3-flash/pde/pde-well --local-dir ./checkpoints
+scip eval score --task pde-well \
+  --references /path/to/test_references.jsonl \
+  --responses /path/to/responses.jsonl --out-dir /path/to/score
+```

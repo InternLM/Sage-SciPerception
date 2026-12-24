@@ -2,8 +2,8 @@
 # Modality, discipline, and wanted counts are derived automatically from
 # data/modalities.yaml by layouts/_partials/catalog-stats.html and cross-checked
 # by scripts/check_site.py.
-version: v0.3.0
-benchmarks: 37
-checkpoints: 17
-cached_checkpoints: 16
-training_overview_rows: 34
+version: v0.4.0
+benchmarks: 50
+checkpoints: 31
+cached_checkpoints: 30
+training_overview_rows: 62

@@ -43,29 +43,31 @@ modalities:
   - slug: cif
     domain: mat
     status: released
+    modality_count: 2
     en:
-      title: Crystals
-      subtitle: Periodic arrangements of atoms in 3D space
+      title: Crystals & Catalysis
+      subtitle: Periodic crystal lattices and 3D catalyst-adsorbate surfaces
       domain_label: Materials
-      format_label: CIF · Crystal Graph
+      format_label: CIF · Crystal Graph · OC20 Slab
     zh:
-      title: 晶体
-      subtitle: 原子的周期性排列
+      title: 晶体与催化表面
+      subtitle: 周期性晶格结构与催化吸附三维原子表面
       domain_label: 材料
-      format_label: CIF · 晶格图
+      format_label: CIF · 晶格图 · OC20 催化表面
   - slug: xrd
     domain: mat
     status: released
+    modality_count: 2
     en:
-      title: X-ray Diffraction
-      subtitle: Diffraction-angle fingerprints of crystal symmetry
+      title: XRD & Electron Microscopy
+      subtitle: Crystal diffraction fingerprints and SEM microstructure imaging
       domain_label: Materials
-      format_label: 1D Pattern · 2θ
+      format_label: 1D Pattern · 2θ · SEM Micrograph
     zh:
-      title: X 射线衍射
-      subtitle: 晶体的衍射角指纹
+      title: X 射线衍射与电镜
+      subtitle: 晶体衍射角指纹与材料扫描电镜微观组织
       domain_label: 材料
-      format_label: 一维图谱 · 2θ
+      format_label: 一维图谱 · 2θ · SEM 电镜
   - slug: protein
     domain: bio
     status: released
@@ -82,16 +84,17 @@ modalities:
   - slug: dna
     domain: bio
     status: released
+    modality_count: 2
     en:
-      title: DNA
-      subtitle: Four-letter genomic sequences and regulatory sites
+      title: DNA & Epigenomics
+      subtitle: Genomic sequences, splice sites, and chromatin regulatory tracks
       domain_label: Biology
-      format_label: A·C·G·T Sequence
+      format_label: A·C·G·T · ATAC / ChIP-seq
     zh:
-      title: DNA
-      subtitle: 基因组的四字母文本
+      title: DNA 与表观基因组
+      subtitle: 基因组序列、剪接位点与染色质调控轨迹
       domain_label: 生物
-      format_label: A·C·G·T 序列
+      format_label: A·C·G·T · ATAC / ChIP-seq
   - slug: rna
     domain: bio
     status: released
@@ -108,29 +111,31 @@ modalities:
   - slug: ecg
     domain: med
     status: released
+    modality_count: 2
     en:
-      title: Electrocardiogram
-      subtitle: Electrical rhythms of the heart across 12 leads
+      title: ECG & Wearable Sensors
+      subtitle: 12-lead cardiac rhythms and multi-axis wearable IMU physiology
       domain_label: Medicine
-      format_label: 12-Lead Time Series
+      format_label: 12-Lead ECG · 100 Hz IMU
     zh:
-      title: 心电图
-      subtitle: 心脏的电节律
+      title: 心电与可穿戴传感
+      subtitle: 12 导联心电节律与多轴可穿戴生理运动传感
       domain_label: 医学
-      format_label: 12 导联时间序列
+      format_label: 12 导联 ECG · 100 Hz IMU
   - slug: eeg
     domain: med
     status: released
+    modality_count: 3
     en:
-      title: Electroencephalogram
-      subtitle: Neural oscillations recorded through the scalp
+      title: Neuroimaging & 3D Medical CT
+      subtitle: Scalp EEG oscillations, resting-state fMRI connectomes, and 3D CT volumes
       domain_label: Medicine
-      format_label: Multi-Channel Time Series
+      format_label: EEG · fMRI · 3D Volumetric CT
     zh:
-      title: 脑电图
-      subtitle: 透过头皮的脑电波
+      title: 脑电、脑成像与 3D 医学影像
+      subtitle: 头皮脑电节律、静息态 fMRI 连接组与三维体积 CT
       domain_label: 医学
-      format_label: 多通道时间序列
+      format_label: EEG · fMRI · 三维体积 CT
   - slug: molecule
     domain: chem
     status: released
@@ -186,16 +191,17 @@ modalities:
   - slug: bioacoustics
     domain: bio
     status: released
+    modality_count: 2
     en:
-      title: Bioacoustics
-      subtitle: Vocalizations and acoustic ecology of wildlife
+      title: Bioacoustics & Audio Spectrograms
+      subtitle: Wildlife acoustic waveforms and 2D bioacoustic spectrograms
       domain_label: Biology
-      format_label: Raw Audio Waveform
+      format_label: Waveform · 2D Spectrogram
     zh:
-      title: 生物声学
-      subtitle: 动物鸣声与野生生物声学信号
+      title: 生物声学与声谱图
+      subtitle: 野生动物原始声学波形与二维生物声学频谱图
       domain_label: 生物
-      format_label: 原始声学波形
+      format_label: 原始波形 · 二维声谱图
   - slug: astronomy
     domain: earth
     status: released
@@ -226,53 +232,56 @@ modalities:
   - slug: weather
     domain: earth
     status: released
-    modality_count: 2
+    modality_count: 3
     en:
-      title: Weather & Climate
-      subtitle: Global 3D atmospheric grids and meteorological station series
+      title: Weather & Earth Observation
+      subtitle: Global 3D atmospheric grids, station series, and 13-band Sentinel-2 EO
       domain_label: Earth & Space
-      format_label: ERA5 3D Grid · Weather Series
+      format_label: ERA5 3D Grid · Sentinel-2 EO
     zh:
-      title: 气象与大气网格
-      subtitle: 全球三维大气网格场与气象站观测时间序列
+      title: 气象与卫星遥感观测
+      subtitle: 全球三维大气网格、气象时序与 13 波段多光谱卫星遥感
       domain_label: 地球与宇宙
-      format_label: ERA5 三维网格 · 气象时序
+      format_label: ERA5 三维网格 · 多光谱遥感
   - slug: radar
     domain: eng
     status: released
+    modality_count: 2
     en:
-      title: Radar Signals
-      subtitle: Electromagnetic echoes and modulated radar waveforms
+      title: Radar & Particle Physics Jets
+      subtitle: Modulated radar echoes and LHC high-energy particle jet point clouds
       domain_label: Engineering & Physics
-      format_label: Radar Echo · Modulation
+      format_label: Radar Echo · LHC Jet Cloud
     zh:
-      title: 雷达信号
-      subtitle: 电磁回波分段与雷达调制波形识别
+      title: 雷达信号与高能物理喷注
+      subtitle: 雷达调制回波与大型强子对撞机粒子喷注点云
       domain_label: 物理与工程
-      format_label: 雷达回波 · 调制波形
+      format_label: 雷达回波 · 粒子喷注点云
   - slug: vibration
     domain: eng
     status: released
+    modality_count: 2
     en:
-      title: Industrial Vibration
-      subtitle: High-frequency rotating machinery and bearing acoustics
+      title: Vibration & Fluid PDEs
+      subtitle: High-frequency machinery diagnostics and 2D spatiotemporal fluid PDEs
       domain_label: Engineering & Physics
-      format_label: 12 kHz Vibration Waveform
+      format_label: 12 kHz Vibration · 2D PDE Field
     zh:
-      title: 工业振动
-      subtitle: 旋转机械高频振动与轴承故障诊断
+      title: 工业振动与流体 PDE
+      subtitle: 旋转机械高频振动诊断与二维时空流体偏微分方程场
       domain_label: 物理与工程
-      format_label: 12 kHz 振动波形
+      format_label: 12 kHz 振动 · 二维 PDE 场
   - slug: microscopy
     domain: bio
     status: released
+    modality_count: 3
     en:
-      title: Microscopy
-      subtitle: Direct multi-channel fluorescence views of cells and organelles
+      title: Microscopy, Video & Pathology
+      subtitle: Multi-channel fluorescence, live-cell time-lapse video, and WSI histopathology
       domain_label: Biology
-      format_label: Multi-Channel Fluorescence TIFF
+      format_label: Fluorescence · Video · WSI H&E
     zh:
-      title: 显微成像
-      subtitle: 直接看见多通道荧光细胞与亚细胞结构
+      title: 显微成像、活细胞视频与病理
+      subtitle: 多通道荧光显微、活细胞延时视频与全切片组织病理
       domain_label: 生物
-      format_label: 多通道荧光显微图像
+      format_label: 荧光显微 · 延时视频 · 全切片病理
