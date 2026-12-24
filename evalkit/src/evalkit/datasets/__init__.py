@@ -17,6 +17,7 @@ from evalkit.datasets.llm4mat import Llm4MatJarvis
 from evalkit.datasets.med3d_ct import Med3dCt
 from evalkit.datasets.micro_bbbc021 import MicroBbbc021
 from evalkit.datasets.mol3d_qm9 import Mol3dQm9
+from evalkit.datasets.mol_multispectra import MolMultiSpectra
 from evalkit.datasets.mpbind import MpbindBa1
 from evalkit.datasets.msms_massspecgym import MsmsMassSpecGym
 from evalkit.datasets.nmr_elucidation import NmrElucidation
@@ -54,5 +55,6 @@ DATASETS: dict[str, EvalDataset[Any]] = {
         AudioBeans(),
         EoEurosat(),
         CatOc20(),
+        MolMultiSpectra(),
     )
 }

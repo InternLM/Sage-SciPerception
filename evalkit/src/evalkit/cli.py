@@ -40,6 +40,7 @@ _PRIMARY_METRICS: dict[str, tuple[str, tuple[str, ...]]] = {
     "med3d-ct": ("Macro-F1", ("score", "macro_f1")),
     "micro-bbbc021": ("Macro-F1", ("score", "macro_f1")),
     "mol3d-qm9": ("MAD/MAE", ("score", "mad_mae")),
+    "mol-multispectra": ("InChIKey14@1", ("score", "inchikey14_acc@1")),
     "mpbind-ba1": ("Per-protein F1", ("protein_mean_f1",)),
     "msms-massspecgym": ("Acc@1", ("score", "acc_at_1")),
     "nmr-elucidation": ("Acc@1", ("score", "acc@1")),

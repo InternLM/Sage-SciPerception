@@ -16,7 +16,7 @@ def test_console_entry_help() -> None:
 def test_cli_list_and_doctor_json(capsys: pytest.CaptureFixture[str]) -> None:
     cli.main(["list", "--json"])
     listed = json.loads(capsys.readouterr().out)
-    assert len(listed) == 24
+    assert len(listed) == 25
     assert any(item["task"] == "scits-neu06" for item in listed)
     assert {"task": "hpancreas", "protocol": "scgpt-hpancreas-v1"} in listed
     assert {"task": "micro-bbbc021", "protocol": "bbbc021-moa-v1"} in listed
@@ -33,10 +33,11 @@ def test_cli_list_and_doctor_json(capsys: pytest.CaptureFixture[str]) -> None:
     assert {"task": "audio-beans", "protocol": "beans-enabirds-v1"} in listed
     assert {"task": "eo-eurosat", "protocol": "eurosat-ms-spatial-v1"} in listed
     assert {"task": "cat-oc20", "protocol": "oc20-is2re-ood-v1"} in listed
+    assert {"task": "mol-multispectra", "protocol": "mol-multispectra-v1"} in listed
 
     cli.main(["doctor", "--json"])
     report = json.loads(capsys.readouterr().out)
-    assert report["datasets"] == 24
+    assert report["datasets"] == 25
     assert report["packages"]["evalkit"] or report["packages"]["scipkit"]
     assert "optional_modules" in report
 
