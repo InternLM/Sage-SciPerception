@@ -4,7 +4,9 @@
 
 <p align="center">
   <a href="https://pypi.org/project/scipkit/"><img src="https://img.shields.io/pypi/v/scipkit?style=flat&amp;labelColor=4B5563&amp;color=00866F" alt="PyPI scipkit"></a>
+<!-- BEGIN:CATALOG:public-modalities-badge-en -->
   <a href="https://internlm.github.io/Sage-SciPerception/modalities/"><img src="https://img.shields.io/badge/Modalities-33%20(50%20benchmarks)-00866F?style=flat&amp;labelColor=4B5563" alt="33 Modalities"></a>
+<!-- END:CATALOG:public-modalities-badge-en -->
   <a href="https://internlm.github.io/Sage-SciPerception/"><img src="https://img.shields.io/badge/Docs-Website-00866F?style=flat&amp;labelColor=4B5563" alt="Documentation"></a>
   <a href="https://huggingface.co/internlm/Sage-SciPerception"><img src="https://img.shields.io/badge/%F0%9F%A4%97-Weights-00866F?style=flat&amp;labelColor=4B5563" alt="Hugging Face Weights"></a>
   <a href="https://huggingface.co/datasets/internlm/Sage-SciPerception-Training"><img src="https://img.shields.io/badge/%F0%9F%A4%97-Training_Samples-00866F?style=flat&amp;labelColor=4B5563" alt="Training Samples"></a>
@@ -182,6 +184,7 @@ This repository is released under the [Apache License 2.0](LICENSE). Upstream da
 
 If you use Sage-SciPerception (`scipkit`) in your work, please cite:
 
+<!-- BEGIN:CATALOG:public-citation -->
 ```bibtex
 @misc{sage_sciperception,
   author       = {{InternLM}},
@@ -192,3 +195,4 @@ If you use Sage-SciPerception (`scipkit`) in your work, please cite:
   url          = {https://github.com/InternLM/Sage-SciPerception}
 }
 ```
+<!-- END:CATALOG:public-citation -->

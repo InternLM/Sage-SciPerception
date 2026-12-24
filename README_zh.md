@@ -4,7 +4,9 @@
 
 <p align="center">
   <a href="https://pypi.org/project/scipkit/"><img src="https://img.shields.io/pypi/v/scipkit?style=flat&amp;labelColor=4B5563&amp;color=00866F" alt="PyPI scipkit"></a>
+<!-- BEGIN:CATALOG:public-modalities-badge-zh -->
   <a href="https://internlm.github.io/Sage-SciPerception/zh/modalities/"><img src="https://img.shields.io/badge/%E6%A8%A1%E6%80%81-33%20%E7%B1%BB%20(50%20%E5%9F%BA%E5%87%86)-00866F?style=flat&amp;labelColor=4B5563" alt="支持模态"></a>
+<!-- END:CATALOG:public-modalities-badge-zh -->
   <a href="https://internlm.github.io/Sage-SciPerception/zh/"><img src="https://img.shields.io/badge/%E6%96%87%E6%A1%A3-%E5%AE%98%E7%BD%91-00866F?style=flat&amp;labelColor=4B5563" alt="文档站"></a>
   <a href="https://huggingface.co/internlm/Sage-SciPerception"><img src="https://img.shields.io/badge/%F0%9F%A4%97-%E6%A8%A1%E5%9E%8B%E6%9D%83%E9%87%8D-00866F?style=flat&amp;labelColor=4B5563" alt="Hugging Face 权重"></a>
   <a href="https://huggingface.co/datasets/internlm/Sage-SciPerception-Training"><img src="https://img.shields.io/badge/%F0%9F%A4%97-%E8%AE%AD%E7%BB%83%E6%A0%B7%E4%BE%8B-00866F?style=flat&amp;labelColor=4B5563" alt="训练样例"></a>
@@ -182,6 +184,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 
 如果你在研究或项目中使用了书生·元征（Sage-SciPerception / `scipkit`），请引用：
 
+<!-- BEGIN:CATALOG:public-citation -->
 ```bibtex
 @misc{sage_sciperception,
   author       = {{InternLM}},
@@ -192,3 +195,4 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
   url          = {https://github.com/InternLM/Sage-SciPerception}
 }
 ```
+<!-- END:CATALOG:public-citation -->
