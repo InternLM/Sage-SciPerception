@@ -39,7 +39,15 @@ Sage-SciPerception separates scientific perception into four orthogonal interfac
 2. Add a task entry in `trainkit/src/trainkit/prompt.py` / `config.json` (`scientific_inputs` and `prompt` spec).
 3. Verify data loading and sequence packing on CPU with `scip train preflight` and end-to-end inference with `examples/vllm_projector.py --sample-dir ... --dry-run`.
 
-### 3. Add a language-model backbone (`Backbone`)
+### 3. Add or customize a projector (`Projector`)
+
+Projector architectures live in `modeling_projector.py` (standalone inference) and `trainkit/src/trainkit/xtuner_ext/projector.py` / `trainkit/src/trainkit/modalities/synergistic/` (training):
+
+1. Register a `kind` (e.g., `atom` or `synergistic`) in `build(spec, output_dim, ...)` that reads its hyperparameters from `config["projector"]`.
+2. Preserve `sage-projector-v1` export compatibility (`projector.safetensors` + `config.json`) so `load_projector` and `ProjectorSession` load exported weights strictly on CPU.
+3. Add a CPU forward and strict-load roundtrip test under `tests/` and `trainkit/tests/`.
+
+### 4. Add a language-model backbone (`Backbone`)
 
 Use `scipkit.ProjectorSession` (or `evalkit.glm_prompt_embeds.ProjectorSession`):
 

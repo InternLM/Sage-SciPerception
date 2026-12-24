@@ -102,8 +102,7 @@ DATA=$WORK/training-samples/samples/eeg/neu06
 
 hf download zai-org/GLM-5.3-Flash-BF16 \
   --revision f9fed3bbc82291073373d67452e9f25317ef7577 --local-dir "$GLM"
-hf download internlm/Sage-SciPerception projectors/glm-5.3-flash/eeg/neu06/config.json \
-  --revision 7c228fc03394027fed19bda1ff26388394b0031a --local-dir "$WORK/component"
+scip download glm-5.3-flash/eeg/neu06 --local-dir "$WORK/component"
 hf download internlm/Sage-SciPerception-Training --repo-type dataset \
   --include "samples/eeg/neu06/*" --local-dir "$WORK/training-samples"
 ```
@@ -186,8 +185,7 @@ Each saved step writes `projector.safetensors` and a `config.json` whose `traini
 To continue from a published projector instead of a fresh initialization, download its weights next to the `config.json` above and name the mode:
 
 ```bash
-hf download internlm/Sage-SciPerception projectors/glm-5.3-flash/eeg/neu06/projector.safetensors \
-  --revision 7c228fc03394027fed19bda1ff26388394b0031a --local-dir "$WORK/component"
+scip download glm-5.3-flash/eeg/neu06 --local-dir "$WORK/component"
 
 export SCIP_PROJECTOR_INIT=warm-start
 export SCIP_PROJECTOR_SHA256=3abbf3868cc6977b4a062bdd8938c045b65182a1b094e9cb3a2029394cf00f7e

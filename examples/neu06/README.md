@@ -23,7 +23,7 @@ Download these files from their sources; this repository does not redistribute t
 
 ## Score existing predictions
 
-Scoring needs only Python 3.12+ and [uv](https://docs.astral.sh/uv/). Run from the repository root:
+Scoring needs only Python 3.12+ and `scipkit` (or [uv](https://docs.astral.sh/uv/)). Run from the repository root:
 
 ```bash
 SCITS=/path/to/SciTS
@@ -31,7 +31,7 @@ RUN=/path/to/neu06-run    # holds responses.jsonl
 
 uvx --from huggingface-hub hf download OpenTSLab/SciTS meta_data.jsonl --repo-type dataset \
   --revision 6ce690e904898cc8fd9014ea2e5bebdfa749c1d2 --local-dir "$SCITS"
-uv run --project evalkit scip-eval score --task scits-neu06 \
+scip eval score --task scits-neu06 \
   --references "$SCITS/meta_data.jsonl" --responses "$RUN/responses.jsonl" --out-dir "$RUN/score"
 ```
 
@@ -51,8 +51,7 @@ RUN=$WORK/run
 
 python3.12 -m venv "$WORK/venv"
 . "$WORK/venv/bin/activate"
-python -m pip install torch==2.15.0 transformers==5.24.1 scipy==1.18.1 safetensors numpy einops huggingface_hub
-python -m pip install ./evalkit
+python -m pip install "scipkit[infer]" scipy einops
 
 hf download OpenTSLab/SciTS --repo-type dataset --revision 6ce690e904898cc8fd9014ea2e5bebdfa749c1d2 \
   --include meta_data.jsonl --include "Neuroscience-Sleep-Sleep_staging-Classification/*" --local-dir "$SCITS"
@@ -60,8 +59,7 @@ hf download brain-bzh/reve-base --revision 33841986f6cc1438d9dcdbca5a2137d60f600
 hf download brain-bzh/reve-positions positions.json --revision befa5b57a455b77cf302daf610c2e9ed8140bace \
   --local-dir "$WORK/reve-positions"
 hf download zai-org/GLM-5.3-Flash-BF16 --revision f9fed3bbc82291073373d67452e9f25317ef7577 --local-dir "$GLM"
-python load_projector.py glm-5.3-flash/eeg/neu06 --revision 7c228fc03394027fed19bda1ff26388394b0031a \
-  --local-dir ./checkpoints
+scip download glm-5.3-flash/eeg/neu06 --local-dir ./checkpoints
 
 python examples/neu06/reve_features.py --scits "$SCITS" --reve "$REVE" \
   --positions "$WORK/reve-positions/positions.json" --out "$RUN/features"
@@ -98,7 +96,7 @@ Generate the answers and score them:
 python examples/neu06/generate_neu06.py --features "$RUN/features" --projector "$PROJECTOR" \
   --projector-code modeling_projector.py --base-model "$GLM" \
   --api-base http://127.0.0.1:8000/v1 --model sage-sciperception --out "$RUN/responses.jsonl"
-uv run --project evalkit scip-eval score --task scits-neu06 \
+scip eval score --task scits-neu06 \
   --references "$SCITS/meta_data.jsonl" --responses "$RUN/responses.jsonl" --out-dir "$RUN/score"
 ```
 
