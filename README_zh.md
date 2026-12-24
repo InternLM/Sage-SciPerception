@@ -117,6 +117,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 
 得分来自各任务选定 checkpoint 的生成答案。每个任务页列出对应的科学编码器、`scientific_inputs` 与训练步数。
 
+<!-- BEGIN:CATALOG:public-results-zh -->
 | 榜单 / 任务 | 指标 ↑ | 得分 | 权重 | 评测 |
 |---|---|---:|---|---|
 | [JARVIS-DFT](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/cif-jarvis/)<br>形成能预测 | MAD/MAE | **15.03** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/cif/jarvis) | [`llm4mat-jarvis`](evalkit/README.md#registered-datasets) |
@@ -149,6 +150,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 | [The Well 2D 湍流辐射 PDE](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/pde-well/)<br>流体辐射冷却时间场分类（`Poseidon-B`） | 宏平均 F1（%） | **74.11** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/pde/pde-well) | [`pde-well`](evalkit/README.md#registered-datasets) · `log10` MAE **0.0672** |
 | [ENCODE GRCh38 K562 染色质](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/epi-encode/)<br>5 类表观基因组调控态轨迹（`Enformer`） | 宏平均 F1（%） | **62.63** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/epi/epi-encode) | [`epi-encode`](evalkit/README.md#registered-datasets) · Acc **62.76** |
 | [ABIDE-I CC400 静息态 fMRI](https://internlm.github.io/Sage-SciPerception/zh/docs/tasks/neuro-fmri/)<br>跨 20 中心脑功能连接组（`BrainLM-111M`） | 宏平均 F1（%） | **55.94** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/neuro/neuro-fmri) | [`neuro-fmri`](evalkit/README.md#registered-datasets) · Acc **57.98** |
+<!-- END:CATALOG:public-results-zh -->
 
 不同任务的指标不能直接比较：**MAD/MAE 是越高越好的比值。** MPBind 使用 assembly-1 重建评测集及逐蛋白平均 F1；PSR 使用平均 Spearman。`SciTS 联合时序` 为单个纯原始信号端到端联合训练权重（覆盖 20 项中英主评测集 + CWRU 轴承诊断）；其余 29 行为独立任务模块（其中 `mol-multispectra` 含 with-side 与无读出两版，共 31 组公开权重）。
 

@@ -10,7 +10,9 @@ For all published `atom` and unified `synergistic` (`trainkit.modalities.synergi
 
 Training splits are curated from each task's public scientific dataset and kept strictly disjoint from EvalKit's held-out evaluation splits by subject, protein target, crystal geometry or composition, or year. Rather than feeding raw signals or biological sequences into training, each export stores frozen scientific encoder outputs or spectral representations paired with multi-turn instruction rows; language supervision loss is applied only to assistant response tokens while projected scientific payload positions are masked out.
 
+<!-- BEGIN:CATALOG:trainkit-samples-intro -->
 Runnable two-row exports for all **31** verified releases (**33** modalities) are published at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) (`sage-training-data-v1` cached states for the 30 task-specific checkpoints, and `sage-training-raw-v1` pure-raw waveforms for `timeseries/scits`):
+<!-- END:CATALOG:trainkit-samples-intro -->
 
 ```text
 <export>/
@@ -25,17 +27,18 @@ Runnable two-row exports for all **31** verified releases (**33** modalities) ar
     side.npy            # optional scientific readout channel (rna/ncrna, mpbind, hpancreas, and v0.3.0/v0.4.0 modalities)
 ```
 
+<!-- BEGIN:CATALOG:trainkit-samples-table -->
 | Modality / task | Sample path & HF config | Upstream dataset | Representation (`nodes.npy` / extra) |
 | --- | --- | --- | --- |
-| DNA (`dna/splice`) | `samples/dna/splice` (`splice`) | MAGICS-LAB DNABERT-2 GUE (`splice/reconstructed`) | `[2, 3]` DNABERT-2 splice readout |
-| RNA (`rna/ncrna`) | `samples/rna/ncrna` (`ncrna`) | BEACON (`NoncodingRNAFamily`) | `[238, 640]` RNA-FM states + `side.npy` (`[2, 13]`) |
-| EEG (`eeg/neu06`) | `samples/eeg/neu06` (`neu06`) | PhysioNet Sleep-EDF (`sleep-cassette`) | `[68, 512]` REVE-Base patch states |
 | Crystal (`cif/jarvis`) | `samples/cif/jarvis` (`jarvis`) | JARVIS-DFT (`jdft-3d-20221212`) | `[22, 64]` CHGNet 0.3.0 atom states |
-| ECG (`ecg/phu01`) | `samples/ecg/phu01` (`phu01`) | PTB-XL (`1.0.3`) | `[720, 768]` ST-MEM patch states |
-| Spectra (`spectra/qm9s`) | `samples/spectra/qm9s` (`qm9s`) | QM9S (`DiffSpectra`) | `[694, 50]` IR/Raman/UV patches + `modality.npy` |
-| Protein Struct (`protein-struct/psr`) | `samples/protein-struct/psr` (`psr`) | ATOM3D PSR (`PSR-split-by-year`) | `[451, 384]` ProteinMPNN `v48-020` states |
 | Protein Seq (`protein-seq/mpbind`) | `samples/protein-seq/mpbind` (`mpbind`) | MPBind BA1 | `[136, 1280]` ESM-2 states + `side.npy` (`[136, 2]`) |
+| Spectra (`spectra/qm9s`) | `samples/spectra/qm9s` (`qm9s`) | QM9S (`DiffSpectra`) | `[694, 50]` IR/Raman/UV patches + `modality.npy` |
+| ECG (`ecg/phu01`) | `samples/ecg/phu01` (`phu01`) | PTB-XL (`1.0.3`) | `[720, 768]` ST-MEM patch states |
+| DNA (`dna/splice`) | `samples/dna/splice` (`splice`) | MAGICS-LAB DNABERT-2 GUE (`splice/reconstructed`) | `[2, 3]` DNABERT-2 splice readout |
+| EEG (`eeg/neu06`) | `samples/eeg/neu06` (`neu06`) | PhysioNet Sleep-EDF (`sleep-cassette`) | `[68, 512]` REVE-Base patch states |
+| RNA (`rna/ncrna`) | `samples/rna/ncrna` (`ncrna`) | BEACON (`NoncodingRNAFamily`) | `[238, 640]` RNA-FM states + `side.npy` (`[2, 13]`) |
 | XRD (`xrd/simxrd`) | `samples/xrd/simxrd` (`simxrd`) | SimXRD-4M (`OLtrain`/`OLval`) | `[220, 512]` SimXRD residual CNN states |
+| Protein Struct (`protein-struct/psr`) | `samples/protein-struct/psr` (`psr`) | ATOM3D PSR (`PSR-split-by-year`) | `[451, 384]` ProteinMPNN `v48-020` states |
 | Single-cell RNA (`sc-rna/hpancreas`) | `samples/sc-rna/hpancreas` (`hpancreas`) | hPancreas + curated human pancreas cohorts | `[66, 512]` scGPT states + `side.npy` (`[2, 10]`) |
 | Scientific Time Series (`timeseries/scits`) | `samples/timeseries/scits` (`scits`) | SciTS bilingual raw corpus (CWRU + LEAVES sample) | Pure-raw `sage-training-raw-v1` (`raw_signals/` + online `TimeSeriesEncoder`) |
 | Fluorescence Microscopy (`microscopy/micro-bbbc021`) | `samples/microscopy/micro-bbbc021` (`micro-bbbc021`) | Broad Institute BBBC021 v1 | `[104, 384]` OpenPhenom tokens + `side.npy` (`[2, 12]`) |
@@ -58,6 +61,7 @@ Runnable two-row exports for all **31** verified releases (**33** modalities) ar
 | 2D Fluid PDE Video (`pde/pde-well`) | `samples/pde/pde-well` (`pde-well`) | The Well `turbulent_radiative_layer_2D` | `[130, 768]` Poseidon-B tokens + `side.npy` (`[2, 9]`) |
 | Epigenomics Chromatin (`epi/epi-encode`) | `samples/epi/epi-encode` (`epi-encode`) | ENCODE GRCh38 K562 | `[130, 3072]` Enformer chromatin tokens + `side.npy` (`[2, 5]`) |
 | Resting-State fMRI (`neuro/neuro-fmri`) | `samples/neuro/neuro-fmri` (`neuro-fmri`) | ABIDE-I PCP CC400 | `[132, 768]` BrainLM-111M tokens + `side.npy` (`[2, 2]`) |
+<!-- END:CATALOG:trainkit-samples-table -->
 
 Each two-row slice preserves real `array_index` and remapped offsets so you can run `scip-train preflight` end to end before preparing or requesting a full split (see [Full training data](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training#full-training-data) or [open an issue](https://github.com/InternLM/Sage-SciPerception/issues/new)).
 

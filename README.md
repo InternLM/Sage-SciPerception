@@ -117,6 +117,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 
 Scores from generated answers using selected task-specific checkpoints. Each task page documents its encoder, expected `scientific_inputs`, and training step.
 
+<!-- BEGIN:CATALOG:public-results-en -->
 | Benchmark / task | Metric ↑ | Score | Checkpoint | Evaluation |
 |---|---|---:|---|---|
 | [JARVIS-DFT](https://internlm.github.io/Sage-SciPerception/docs/tasks/cif-jarvis/)<br>Formation energy | MAD/MAE | **15.03** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/cif/jarvis) | [`llm4mat-jarvis`](evalkit/README.md#registered-datasets) |
@@ -149,6 +150,7 @@ Scores from generated answers using selected task-specific checkpoints. Each tas
 | [The Well 2D Turbulent PDE](https://internlm.github.io/Sage-SciPerception/docs/tasks/pde-well/)<br>Radiative cooling-time regime (`Poseidon-B`) | Macro-F1 (%) | **74.11** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/pde/pde-well) | [`pde-well`](evalkit/README.md#registered-datasets) · `log10` MAE **0.0672** |
 | [ENCODE GRCh38 K562 Chromatin](https://internlm.github.io/Sage-SciPerception/docs/tasks/epi-encode/)<br>5-state epigenomic regulatory tracks (`Enformer`) | Macro-F1 (%) | **62.63** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/epi/epi-encode) | [`epi-encode`](evalkit/README.md#registered-datasets) · Acc **62.76** |
 | [ABIDE-I CC400 fMRI](https://internlm.github.io/Sage-SciPerception/docs/tasks/neuro-fmri/)<br>Resting-state brain connectome (`BrainLM-111M`) | Macro-F1 (%) | **55.94** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/neuro/neuro-fmri) | [`neuro-fmri`](evalkit/README.md#registered-datasets) · Acc **57.98** |
+<!-- END:CATALOG:public-results-en -->
 
 Metrics differ across rows: **MAD/MAE is a ratio where higher is better.** MPBind uses the assembly-1 reconstructed evaluation set and mean per-protein F1; PSR uses mean Spearman. `SciTS Unified` is a single jointly trained pure-raw time-series encoder + projector checkpoint evaluated across 20 bilingual benchmarks (plus CWRU bearing fault diameter/position); the other 29 rows are task-specific checkpoints (with `mol-multispectra` releasing both with-side and readout-free variants, 31 checkpoints in total).
 

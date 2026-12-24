@@ -76,7 +76,9 @@ model weights, run `pytest tests/test_contributor_fixtures.py -k qwen` (tiny CPU
 
 ## Run with public training samples (`--sample-dir`)
 
+<!-- BEGIN:CATALOG:examples-samples-intro -->
 Two-row training slices for all **31** verified releases are hosted at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training). After downloading a `sage-training-data-v1` slice, `vllm_projector.py` automatically reads `nodes.npy`, `offsets.npy`, optional `modality.npy` (`discrete`) / `side.npy` (`side`), `payload_labels`, and `question`. For pure-raw `timeseries/scits` (`sage-training-raw-v1`), use `tools/eval_scits_glm53_checkpoint.py`.
+<!-- END:CATALOG:examples-samples-intro -->
 
 Use `--dry-run` first to verify projector loading, channel shapes, and prompt assembly on CPU without starting vLLM:
 
@@ -108,17 +110,18 @@ python examples/vllm_projector.py \
 
 When passing your own prepared arrays with `--features` instead of `--sample-dir`, match the input channels declared by the checkpoint's `config.json`:
 
+<!-- BEGIN:CATALOG:examples-channels-table -->
 | Task | Projector ID | `--features` shape | Extra CLI flags |
 | --- | --- | --- | --- |
 | Crystal formation energy | `glm-5.3-flash/cif/jarvis` | `[num_atoms, 64]` | — |
-| ECG classification | `glm-5.3-flash/ecg/phu01` | `[360, 768]` | — |
-| EEG sleep staging | `glm-5.3-flash/eeg/neu06` | `[34, 512]` | See [`neu06/`](neu06/README.md) for raw extraction |
-| DNA splice classification | `glm-5.3-flash/dna/splice` | `[1, 3]` | — |
-| Protein structure ranking | `glm-5.3-flash/protein-struct/psr` | `[<=256, 384]` | — |
-| XRD crystal system | `glm-5.3-flash/xrd/simxrd` | `[110, 512]` | — |
-| Molecular spectra | `glm-5.3-flash/spectra/qm9s` | `[347, 50]` | `--discrete modality.npy` (`[347, 1]`, values `0`/`1`/`2`) |
-| RNA family classification | `glm-5.3-flash/rna/ncrna` | `[len_seq, 640]` | `--side side.npy` (`[len_seq, 13]` broadcast per nucleotide) |
 | Protein interface sites | `glm-5.3-flash/protein-seq/mpbind` | `[len_win, 1280]` | `--side side.npy` (`[len_win, 2]`) and optional `--payload-labels` |
+| Molecular spectra | `glm-5.3-flash/spectra/qm9s` | `[347, 50]` | `--discrete modality.npy` (`[347, 1]`, values `0`/`1`/`2`) |
+| ECG classification | `glm-5.3-flash/ecg/phu01` | `[360, 768]` | — |
+| DNA splice classification | `glm-5.3-flash/dna/splice` | `[1, 3]` | — |
+| EEG sleep staging | `glm-5.3-flash/eeg/neu06` | `[34, 512]` | See [`neu06/`](neu06/README.md) for raw extraction |
+| RNA family classification | `glm-5.3-flash/rna/ncrna` | `[len_seq, 640]` | `--side side.npy` (`[len_seq, 13]` broadcast per nucleotide) |
+| XRD crystal system | `glm-5.3-flash/xrd/simxrd` | `[110, 512]` | — |
+| Protein structure ranking | `glm-5.3-flash/protein-struct/psr` | `[<=256, 384]` | — |
 | Single-cell annotation | `glm-5.3-flash/sc-rna/hpancreas` | `[<=33, 512]` | `--side side.npy` (`[<=33, 10]` broadcast per cell); see [`hpancreas/`](hpancreas/README.md) |
 | Unified scientific time series | `glm-5.3-flash/timeseries/scits` | Raw `[T, C]` waveforms | Online `TimeSeriesEncoder` bundled under `encoder/`; see [`tools/eval_scits_glm53_checkpoint.py`](../tools/eval_scits_glm53_checkpoint.py) |
 | Fluorescence microscopy (BBBC021) | `glm-5.3-flash/microscopy/micro-bbbc021` | `[52, 384]` | `--side side.npy` (`[52, 12]` broadcast per FOV); see [`micro_bbbc021/`](micro_bbbc021/README.md) |
@@ -141,6 +144,7 @@ When passing your own prepared arrays with `--features` instead of `--sample-dir
 | 2D turbulent PDE video (The Well) | `glm-5.3-flash/pde/pde-well` | `[65, 768]` | `--side side.npy` (`[65, 9]` broadcast per clip) |
 | Epigenomics chromatin (ENCODE K562) | `glm-5.3-flash/epi/epi-encode` | `[65, 3072]` | `--side side.npy` (`[65, 5]` broadcast per locus) |
 | Resting-state fMRI (ABIDE-I CC400) | `glm-5.3-flash/neuro/neuro-fmri` | `[66, 768]` | `--side side.npy` (`[66, 2]` broadcast per scan) |
+<!-- END:CATALOG:examples-channels-table -->
 
 ### Examples with `discrete`, `side`, `payload_labels`, and multi-object inputs
 
