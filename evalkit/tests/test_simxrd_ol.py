@@ -1,6 +1,7 @@
 from contextlib import closing
 import json
 import math
+import os
 from pathlib import Path
 import sqlite3
 
@@ -12,7 +13,9 @@ from evalkit.score import score_files
 
 @pytest.fixture
 def ol_database(tmp_path: Path) -> Path:
-    path = tmp_path / "OL # test?.db"
+    # Keep URI-special characters (`#`, `%`, and `?` on POSIX) while avoiding `?` on Windows NTFS.
+    filename = "OL # test%20.db" if os.name == "nt" else "OL # test?.db"
+    path = tmp_path / filename
     with closing(sqlite3.connect(path)) as connection, connection:
         connection.execute("CREATE TABLE systems (id INTEGER PRIMARY KEY, key_value_pairs TEXT)")
         connection.executemany(
