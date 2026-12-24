@@ -26,7 +26,7 @@ icon: fa-solid fa-file-code
 
 ## `projector` 字段说明 {#projector}
 
-当前已发布的九个 checkpoint 均采用 `kind: "atom"`。结合已发布配置与 `modeling_projector.build`，各字段含义如下：
+当前已发布的十七个 checkpoint 均采用 `kind: "atom"`。结合已发布配置与 `modeling_projector.build`，各字段含义如下：
 
 | 字段 | 适用范围 | 说明 |
 |---|---|---|

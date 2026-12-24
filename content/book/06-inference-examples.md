@@ -1,22 +1,28 @@
 ---
 title: Inference examples and channel guide
-description: Unified ten-task inference with vllm_projector.py and full walkthroughs for NEU06 and single-cell hPancreas.
+description: Unified multi-modality inference with vllm_projector.py and full walkthroughs across released checkpoints.
 book_kind: chapter
 book_number: 6
 weight: 60
 outputs: [HTML, print, markdown]
-linkTitle: Ten-Task Demos
+linkTitle: Inference Demos
 icon: fa-solid fa-layer-group
 ---
 
-The [`examples/`](https://github.com/InternLM/Sage-SciPerception/tree/main/examples) directory provides four runnable client workflows covering standalone single-task serving, unified ten-task serving, and raw-input feature extraction plus benchmark scoring:
+The [`examples/`](https://github.com/InternLM/Sage-SciPerception/tree/main/examples) directory provides runnable client workflows covering standalone single-task serving, unified 16-task cached-feature serving, and pure-PyTorch end-to-end pipelines across all 21 modalities:
 
 | Example | Scope | Key features |
 | --- | --- | --- |
 | [`examples/vllm_cif.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_cif.py) | Standalone crystal (`cif/jarvis`) client | Self-contained (`load_projector.py` + `modeling_projector.py`), no `evalkit`/`trainkit` install required |
-| [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py) | Unified 10-task client | Uses `GlmProjectorSession`; supports `discrete`, `side`, `counts`, `atom_numbering`, `payload_labels`, multi-object payloads, and `--sample-dir` |
+| [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py) | Unified 16-task client | Uses `GlmProjectorSession`; supports `discrete`, `side`, `counts`, `atom_numbering`, `payload_labels`, multi-object payloads, and `--sample-dir` |
 | [`examples/neu06/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/neu06/README.md) | Full SciTS NEU06 benchmark loop | Raw EEG extraction (`reve_features.py`), resumable batched generation (`generate_neu06.py`), and CPU scoring |
 | [`examples/hpancreas/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/hpancreas/README.md) | Full hPancreas single-cell loop | Pure-PyTorch B0 scGPT readout extraction (`scgpt_features.py`), `generate_hpancreas.py`, and CPU scoring |
+| [`examples/micro_bbbc021/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/micro_bbbc021/README.md) | BBBC021 fluorescence microscopy | Pure-PyTorch OpenPhenom projector client (`infer_micro_bbbc021.py`), CPU `--dry-run`, and EvalKit scoring |
+| [`examples/astro_desi/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/astro_desi/README.md) | DESI optical spectrum redshift | Pure-PyTorch `SpecFormer` + `SpectralRedshiftReadout` + projector (`infer_astro_desi.py`) |
+| [`examples/mol3d_qm9/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/mol3d_qm9/README.md) | QM9 3D molecular conformers | Pure-PyTorch `UniMolEncoder` + 5-fold `ReadoutMLP` + projector (`infer_mol3d_qm9.py`) |
+| [`examples/nmr_elucidation/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/nmr_elucidation/README.md) | 1H + 13C NMR structure elucidation | Pure-PyTorch NMR encoder + projector (`infer_nmr_projector.py`) |
+| [`examples/weather_era5/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/weather_era5/README.md) | WeatherBench2 ERA5 3D grids | Pure-PyTorch ClimaX projector client (`infer_weather_era5.py`) |
+| [`examples/msms_massspecgym/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/msms_massspecgym/README.md) | MassSpecGym MS/MS retrieval | Pure-PyTorch DreaMS + readout + projector (`infer_msms_massspecgym.py`) |
 
 ## Install client dependencies {#setup}
 
@@ -30,7 +36,7 @@ scip download glm-5.3-flash/spectra/qm9s --local-dir ./checkpoints
 
 ## Run directly from public training samples (`--sample-dir`) {#sample-dir}
 
-Two-row `sage-training-data-v1` slices for all ten verified tasks are hosted at [`yuhangzang/Sage-SciPerception-Training`](https://huggingface.co/datasets/yuhangzang/Sage-SciPerception-Training) (temporary full mirror; first 9 also at `internlm/Sage-SciPerception-Training`). After downloading a slice, `vllm_projector.py` automatically loads `nodes.npy`, `offsets.npy`, optional `modality.npy` (`discrete`) or `side.npy` (`side`), `payload_labels`, and `question`.
+Two-row training slices for all seventeen verified releases (21 modalities, 34 overview rows) are hosted at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training). After downloading a `sage-training-data-v1` slice, `vllm_projector.py` automatically loads `nodes.npy`, `offsets.npy`, optional `modality.npy` (`discrete`) or `side.npy` (`side`), `payload_labels`, and `question`. For pure-raw `timeseries/scits` (`sage-training-raw-v1`), use `tools/eval_scits_glm53_checkpoint.py`.
 
 Run `--dry-run` first to verify projector loading, channel shapes, and prompt assembly on CPU without starting vLLM:
 
@@ -58,7 +64,7 @@ python examples/vllm_projector.py \
   --model sage-sciperception
 ```
 
-## Input shapes and extra channels across all 10 tasks {#channels}
+## Input shapes and extra channels across all 17 checkpoints {#channels}
 
 When supplying your own prepared arrays with `--features`, match the input channels declared in the checkpoint's `config.json`:
 
@@ -74,6 +80,13 @@ When supplying your own prepared arrays with `--features`, match the input chann
 | RNA family classification | `glm-5.3-flash/rna/ncrna` | `[len_seq, 640]` | `--side side.npy` (`[len_seq, 13]` broadcast per nucleotide) |
 | Protein interface sites | `glm-5.3-flash/protein-seq/mpbind` | `[len_win, 1280]` | `--side side.npy` (`[len_win, 2]`) and optional `--payload-labels` |
 | Single-cell annotation | `glm-5.3-flash/sc-rna/hpancreas` | `[<=33, 512]` | `--side side.npy` (`[<=33, 10]` broadcast per cell); see [hPancreas walkthrough](#hpancreas) |
+| Unified scientific time series | `glm-5.3-flash/timeseries/scits` | Raw `[T, C]` waveforms | Bundled `encoder/` via [`tools/eval_scits_glm53_checkpoint.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/tools/eval_scits_glm53_checkpoint.py) |
+| Fluorescence microscopy (BBBC021) | `glm-5.3-flash/microscopy/micro-bbbc021` | `[52, 384]` | `--side side.npy` (`[52, 12]`); see [task page](/docs/tasks/micro-bbbc021/) |
+| DESI optical spectra | `glm-5.3-flash/astro-spectra/astro-desi` | `[64, 768]` | `--side side.npy` (`[64, 68]`); see [task page](/docs/tasks/astro-desi/) |
+| 3D molecules (QM9) | `glm-5.3-flash/mol3d/mol3d-qm9` | `[<=29, 512]` | `--side side.npy` (`[<=29, 32]`); see [task page](/docs/tasks/mol3d-qm9/) |
+| 1H + 13C NMR spectra | `glm-5.3-flash/nmr/nmr-elucidation` | `[64, 256]` | `--discrete modality.npy` (`0`/`1`) + `--side side.npy` (`[64, 64]`); see [task page](/docs/tasks/nmr-elucidation/) |
+| Weather 3D grids (ERA5) | `glm-5.3-flash/weather/weather-era5` | `[65, 1024]` | `--side side.npy` (`[65, 4]`); see [task page](/docs/tasks/weather-era5/) |
+| Tandem mass spec (MS/MS) | `glm-5.3-flash/msms/msms-massspecgym` | `[<=65, 1024]` | `--side side.npy` (`[<=65, 8]`); see [task page](/docs/tasks/msms-massspecgym/) |
 
 The examples below cover `discrete`, `side`, `payload_labels`, and multi-object inputs:
 
@@ -140,33 +153,6 @@ uvx --from huggingface-hub hf download OpenTSLab/SciTS meta_data.jsonl --repo-ty
   --revision 6ce690e904898cc8fd9014ea2e5bebdfa749c1d2 --local-dir "$SCITS"
 uv run --project evalkit scip-eval score --task scits-neu06 \
   --references "$SCITS/meta_data.jsonl" --responses "$RUN/responses.jsonl" --out-dir "$RUN/score"
-```
-
-## hPancreas Single-Cell Full Example (Raw `.h5ad` → Evaluation) {#hpancreas}
-
-[`examples/hpancreas/`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/hpancreas/README.md) runs the `glm-5.3-flash/sc-rna/hpancreas` side-only projector and B0 scGPT readout encoder (`encoders/sc-rna/hpancreas/`) on the 4,218-cell `demo_test.h5ad` query split (**79.73%** 11-class Macro-F1, **87.70%** 10-seen Macro-F1, **94.93%** accuracy) in pure PyTorch with zero `scgpt` package dependency:
-
-```bash
-pip install "scipkit[infer,bio]"
-scip download glm-5.3-flash/sc-rna/hpancreas --repo-id yuhangzang/Sage-SciPerception --local-dir ./checkpoints
-hf download yuhangzang/Sage-SciPerception --include "encoders/sc-rna/hpancreas/*" --local-dir ./checkpoints
-
-python examples/hpancreas/scgpt_features.py \
-  --h5ad /path/to/demo_test.h5ad \
-  --encoder-dir ./checkpoints/encoders/sc-rna/hpancreas \
-  --out ./run/features \
-  --device cpu
-
-python examples/hpancreas/generate_hpancreas.py \
-  --features ./run/features \
-  --projector ./checkpoints/projectors/glm-5.3-flash/sc-rna/hpancreas \
-  --base-model /path/to/GLM-5.3-Flash-BF16 \
-  --query /path/to/demo_test.h5ad \
-  --api-base http://127.0.0.1:8000/v1 \
-  --model sage-sciperception \
-  --out ./run/responses.jsonl
-
-scip-eval score --task hpancreas --references /path/to/demo_test.h5ad --responses ./run/responses.jsonl --out-dir ./run/score
 ```
 
 ### Extract REVE features, serve, generate, and score
@@ -240,8 +226,8 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
 
 ```bash
 pip install "scipkit[infer,bio]"
-scip download glm-5.3-flash/sc-rna/hpancreas --repo-id yuhangzang/Sage-SciPerception --local-dir ./checkpoints
-hf download yuhangzang/Sage-SciPerception --include "encoders/sc-rna/hpancreas/*" --local-dir ./checkpoints
+scip download glm-5.3-flash/sc-rna/hpancreas --local-dir ./checkpoints
+hf download internlm/Sage-SciPerception --include "encoders/sc-rna/hpancreas/*" --local-dir ./checkpoints
 
 python examples/hpancreas/scgpt_features.py \
   --h5ad /path/to/demo_test.h5ad \

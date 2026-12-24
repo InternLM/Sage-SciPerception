@@ -71,12 +71,25 @@ def check_html(public_dir: pathlib.Path, base_path: str) -> tuple[list[str], int
     return errors, len(html_files)
 
 
-def check_required_files(public_dir: pathlib.Path) -> list[str]:
+def check_required_files(public_dir: pathlib.Path, content_dir: pathlib.Path) -> list[str]:
     errors: list[str] = []
     for rel in ("index.html", "zh/index.html", "llms.txt", "zh/llms.txt"):
         path = public_dir / rel
         if not path.is_file() or path.stat().st_size == 0:
             errors.append(f"missing or empty required output: {path}")
+    release_dir = content_dir / "release"
+    if release_dir.is_dir():
+        for md in sorted(release_dir.glob("*.md")):
+            if md.name.startswith("_index"):
+                continue
+            if md.name.endswith(".zh.md"):
+                slug = md.name[: -len(".zh.md")]
+                expected = public_dir / "zh" / "release" / slug / "index.html"
+            else:
+                slug = md.stem
+                expected = public_dir / "release" / slug / "index.html"
+            if not expected.is_file() or expected.stat().st_size == 0:
+                errors.append(f"release note missing from built output (future date or draft?): {md} -> {expected}")
     return errors
 
 
@@ -93,7 +106,7 @@ def main() -> int:
     errors.extend(check_source_links(args.content_dir, args.data_dir))
     html_errors, page_count = check_html(args.public_dir, base_path)
     errors.extend(html_errors)
-    errors.extend(check_required_files(args.public_dir))
+    errors.extend(check_required_files(args.public_dir, args.content_dir))
 
     if errors:
         for err in errors[:50]:

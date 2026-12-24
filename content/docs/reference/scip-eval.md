@@ -19,13 +19,13 @@ scip doctor --json
 scip eval score --task <TASK> --references <PATH> --responses <PATH> [--out-dir <PATH>] [--only-responded] [--workers <N>] [--format {json,markdown}]
 ```
 
-`scip-eval` (or `scip eval`) exposes `list`, `doctor`, and `score`, and accepts `--dataset` as an alias for `--task`. The current `scipkit` version is `0.2.1`.
+`scip-eval` (or `scip eval`) exposes `list`, `doctor`, and `score`, and accepts `--dataset` as an alias for `--task` (`scip scorecard` also builds, validates, and renders community benchmark scorecards). The current `scipkit` version is `0.3.0`.
 
 ## `scip-eval score` options {#score}
 
 | Option | Required | Description |
 |---|---|---|
-| `--task`, `--dataset` | Yes | Registered dataset task ID from `evalkit.datasets.DATASETS`: `atom3d-psr`, `beacon-ncrna`, `gue-splice`, `llm4mat-jarvis`, `mpbind-ba1`, `qm9s-allspectra`, `scits-neu06`, `scits-phu01`, `simxrd-ol`. See [Registered datasets](/docs/guides/evaluation/#datasets). |
+| `--task`, `--dataset` | Yes | Registered dataset task ID from `evalkit.datasets.DATASETS` (16 tasks): `astro-desi`, `atom3d-psr`, `beacon-ncrna`, `gue-splice`, `hpancreas`, `llm4mat-jarvis`, `micro-bbbc021`, `mol3d-qm9`, `mpbind-ba1`, `msms-massspecgym`, `nmr-elucidation`, `qm9s-allspectra`, `scits-neu06`, `scits-phu01`, `simxrd-ol`, `weather-era5`. See [Registered datasets](/docs/guides/evaluation/#datasets). |
 | `--references` | Yes | Path to the frozen dataset reference file or directory (e.g., SciTS `meta_data.jsonl`). |
 | `--responses` | Yes | Path to predictions JSONL containing `eval_id`, `content`, and optional `status` / `run_id`. |
 | `--out-dir` | No | Directory where `summary.json` and `scores.jsonl` are written. |
@@ -33,7 +33,7 @@ scip eval score --task <TASK> --references <PATH> --responses <PATH> [--out-dir 
 | `--workers` | No | Worker processes for datasets with parallel metrics such as `qm9s-allspectra` (default: `1`). |
 | `--format` | No | Stdout output format: `json` (default) or `markdown` summary table. |
 
-Most datasets require only the Python 3.12 standard library on CPU; optional runtime extras apply to `atom3d-psr` (`scipy`, with `lmdb` only for raw LMDB input extraction) and `qm9s-allspectra` (`rdkit`, `myopic-mces`, `pulp`). The command prints `summary.json` to stdout.
+Most datasets require only the Python 3.12 standard library on CPU; optional runtime extras apply to `atom3d-psr` (`scipy`, with `lmdb` only for raw LMDB input extraction), `hpancreas` (`h5py`), and `qm9s-allspectra` / `nmr-elucidation` (`rdkit`, `myopic-mces`, `pulp`). The command prints `summary.json` to stdout.
 
 ## Output files {#outputs}
 

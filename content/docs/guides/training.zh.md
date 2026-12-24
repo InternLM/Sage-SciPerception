@@ -8,9 +8,9 @@ icon: fa-solid fa-graduation-cap
 
 [TrainKit](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/README.md) 基于 [XTuner](https://github.com/InternLM/xtuner) 训练科学投影模块。XTuner 负责训练器、FSDP、打包、调度器、损失与优化器；TrainKit 增加投影模块、提示词与监督掩码、打包序列中的载荷注入，以及推理示例和 [EvalKit](/docs/guides/evaluation/) 可直接读取的导出格式。
 
-TrainKit 通过 `scip-train preflight`（`neu06-preflight` 作为向后兼容别名保留）与 [`recipes/projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/projector_sft.py) 支持全部十个已发布的 `atom` 投影模块任务，涵盖可选的 `discrete`、`side`、`readout`、`task_head`、`output_scale`、`depth` 组件、多对象与 `atom_numbering` 提示词，以及单节点 EP8 冻结 FP8 专家训练（`SCIP_FP8_EXPERTS`、`SCIP_TRAIN_SIDE_ONLY=1`）。[`recipes/neu06_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/neu06_projector.py) 仍然保留，用于 NEU06 的严格校验。
+TrainKit 通过 `scip-train preflight`（`neu06-preflight` 作为向后兼容别名保留）与 [`recipes/projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/projector_sft.py) 支持全部十七组已发布的 `atom` 投影模块（21 类模态），涵盖可选的 `discrete`、`side`、`readout`、`task_head`、`output_scale`、`depth` 组件、多对象与 `atom_numbering` 提示词、纯原始波形联合 `TimeSeriesEncoder` + Projector 训练（`sage-training-raw-v1`、`SCIP_ENCODER_GRAD_CKPT=1`），以及单节点 EP8 冻结 FP8 专家训练（`SCIP_FP8_EXPERTS`、`SCIP_TRAIN_SIDE_ONLY=1`）。[`recipes/neu06_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/neu06_projector.py) 仍然保留，用于 NEU06 的严格校验。
 
-下文的完整示例是 [SciTS NEU06 睡眠分期](/docs/tasks/eeg-neu06/)，也是首个公开配方。全量 10 任务训练样例暂托管于 [`yuhangzang/Sage-SciPerception-Training`](https://huggingface.co/datasets/yuhangzang/Sage-SciPerception-Training)（前 9 个任务同步托管于 `internlm/Sage-SciPerception-Training`）。
+下文的完整示例是 [SciTS NEU06 睡眠分期](/docs/tasks/eeg-neu06/)，也是首个公开配方。全部 17 组已发布任务的 2-row 训练样例均托管于 [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)。
 
 > [!NOTE] 数据准备不在本仓库范围内
 > 训练读取已准备好的 `sage-training-data-v1` 导出：清单、某个切分的数据行，以及行内 `array_index` 指向的冻结编码器状态。数据准备、信号处理与特征编码不属于本仓库。
@@ -19,7 +19,7 @@ TrainKit 通过 `scip-train preflight`（`neu06-preflight` 作为向后兼容别
 
 各任务的训练集均整理自对应公开科学数据集，并按受试者、蛋白 target、晶体几何或组分、或年份与 [EvalKit](/docs/guides/evaluation/) 官方保留评测集严格隔离。训练不直接输入原始信号或生物序列文本，而是读取冻结科学编码器输出（或谱图片段表征）与多轮对话行；计算语言监督损失时仅监督助手回复 token，科学载荷占位部分不参与 loss。
 
-目前已通过验证的全部 10 个任务（9 类模态）2-row 可运行训练样例托管于 [`yuhangzang/Sage-SciPerception-Training`](https://huggingface.co/datasets/yuhangzang/Sage-SciPerception-Training)，采用 `sage-training-data-v1` 目录契约：
+目前已通过验证的全部 17 组发布（21 类模态，总览 34 行）2-row 可运行训练样例托管于 [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)，其中 16 个单任务采用 `sage-training-data-v1` 缓存特征契约，`timeseries/scits` 采用 `sage-training-raw-v1` 纯原始波形契约：
 
 ```text
 <export>/
@@ -46,6 +46,13 @@ TrainKit 通过 `scip-train preflight`（`neu06-preflight` 作为向后兼容别
 | [蛋白质序列（`protein-seq/mpbind`）](/docs/tasks/protein-seq-mpbind/) | `samples/protein-seq/mpbind`（`mpbind`） | MPBind BA1 | `[136, 1280]` ESM-2 状态 + `side.npy`（`[136, 2]`） |
 | [X 射线衍射（`xrd/simxrd`）](/docs/tasks/xrd-simxrd/) | `samples/xrd/simxrd`（`simxrd`） | SimXRD-4M（`OLtrain`/`OLval`） | `[220, 512]` SimXRD 残差 CNN 状态 |
 | [单细胞转录组（`sc-rna/hpancreas`）](/docs/tasks/sc-rna-hpancreas/) | `samples/sc-rna/hpancreas`（`hpancreas`） | hPancreas + 精选 CELLxGENE | `[66, 512]` scGPT 状态 + `side.npy`（`[2, 10]`） |
+| [科学时序（`timeseries/scits`）](/docs/tasks/timeseries-scits/) | `samples/timeseries/scits`（`scits`） | SciTS 中英双语原始波形（CWRU + LEAVES） | 纯原始 `sage-training-raw-v1`（`raw_signals/` + 在线 `TimeSeriesEncoder`） |
+| [荧光显微成像（`microscopy/micro-bbbc021`）](/docs/tasks/micro-bbbc021/) | `samples/microscopy/micro-bbbc021`（`micro-bbbc021`） | Broad Institute BBBC021 v1 | `[104, 384]` OpenPhenom 状态 + `side.npy`（`[2, 12]`） |
+| [天文光学光谱（`astro-spectra/astro-desi`）](/docs/tasks/astro-desi/) | `samples/astro-spectra/astro-desi`（`astro-desi`） | DESI EDR SV3（`MultimodalUniverse/desi`） | `[128, 768]` SpecFormer 状态 + `side.npy`（`[2, 68]`） |
+| [3D 分子（`mol3d/mol3d-qm9`）](/docs/tasks/mol3d-qm9/) | `samples/mol3d/mol3d-qm9`（`mol3d-qm9`） | QM9 3D 构象（`qm9_v3`） | `[32, 512]` Uni-Mol 原子状态 + `side.npy`（`[2, 32]`） |
+| [核磁共振（`nmr/nmr-elucidation`）](/docs/tasks/nmr-elucidation/) | `samples/nmr/nmr-elucidation`（`nmr-elucidation`） | Alberts 1H+13C NMR（`nmiracle-datasets`） | `[128, 256]` 1D ResNet-Transformer + `modality.npy` + `side.npy`（`[2, 64]`） |
+| [气象三维网格（`weather/weather-era5`）](/docs/tasks/weather-era5/) | `samples/weather/weather-era5`（`weather-era5`） | WeatherBench2 ERA5 5.625° | `[130, 1024]` ClimaX 状态 + `side.npy`（`[2, 4]`） |
+| [串联质谱（`msms/msms-massspecgym`）](/docs/tasks/msms-massspecgym/) | `samples/msms/msms-massspecgym`（`msms-massspecgym`） | MassSpecGym（MCES 隔离） | `[100, 1024]` DreaMS SSL 状态 + `side.npy`（`[2, 8]`） |
 
 每份两行切片均保留真实的 `array_index` 与重映射后的偏移，可直接跑通 `scip-train preflight`。需要完整训练切分时，可按[完整数据集申请说明](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training#full-training-data)或[仓库 Issue](https://github.com/InternLM/Sage-SciPerception/issues/new)联系。
 

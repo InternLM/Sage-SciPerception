@@ -19,7 +19,7 @@ icon: fa-solid fa-scale-balanced
 @misc{sage_sciperception,
   author       = {{InternLM}},
   title        = {{Sage-SciPerception}},
-  version      = {0.2.1},
+  version      = {0.3.0},
   note         = {GitHub repository},
   year         = {2026},
   url          = {https://github.com/InternLM/Sage-SciPerception}

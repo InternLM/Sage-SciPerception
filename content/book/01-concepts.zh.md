@@ -25,7 +25,7 @@ Hugging Face 仓库根目录的 `config.json` 将组件 ID 映射到相应目录
 
 字段含义详见[配置参考](/docs/reference/config-json/)。
 
-## 已发布检查点（15 类模态） {#modalities}
+## 已发布检查点（21 类模态） {#modalities}
 
 下表的组件后缀均与前缀 `glm-5.3-flash/` 一起使用。每行特征可以对应一个原子、残基、分块或任务定义的其他单位。
 
@@ -43,6 +43,12 @@ Hugging Face 仓库根目录的 `config.json` 将组件 ID 映射到相应目录
 | `protein-struct/psr` | ProteinMPNN 残基状态或连续区间均值 | [蛋白质结构排序](/docs/tasks/protein-struct-psr/) |
 | `sc-rna/hpancreas` | 微调 scGPT 状态及温度校准 10 类读出 | [单细胞注释](/docs/tasks/sc-rna-hpancreas/) |
 | `timeseries/scits` | 随附 `TimeSeriesEncoder` 在线编码的纯原始波形 | [纯原始联合科学时序（20+1 集）](/docs/tasks/timeseries-scits/) |
+| `microscopy/micro-bbbc021` | OpenPhenom 多尺度视野表征及校准 12 类 MoA 读出 | [荧光显微成像 MoA 分类](/docs/tasks/micro-bbbc021/) |
+| `astro-spectra/astro-desi` | SpecFormer 光学光谱表征及校准红移读出 | [天文光学光谱红移估计](/docs/tasks/astro-desi/) |
+| `mol3d/mol3d-qm9` | Uni-Mol 三维原子表征及 5-fold 校准能隙读出 | [3D 分子 HOMO-LUMO 能隙](/docs/tasks/mol3d-qm9/) |
+| `nmr/nmr-elucidation` | 1D ResNet-Transformer 1H+13C 核磁表征、谱型索引及子结构读出 | [核磁共振结构解析](/docs/tasks/nmr-elucidation/) |
+| `weather/weather-era5` | ClimaX-5.625° 三维全球大气表征及校准 4 类环流读出 | [气象三维环流分型预报](/docs/tasks/weather-era5/) |
+| `msms/msms-massspecgym` | DreaMS SSL 碎片峰表征及校准 8 选 1 异构体检索读出 | [串联质谱结构检索](/docs/tasks/msms-massspecgym/) |
 {{< /tbl >}}
 
 生成预测前，请在[任务页面](/docs/tasks/)核对具体表征。部分检查点还依赖需要另行获取的科学编码器或经任务适配的权重。

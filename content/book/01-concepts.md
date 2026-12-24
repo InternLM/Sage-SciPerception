@@ -25,7 +25,7 @@ The Hugging Face repository's root `config.json` maps component IDs to directori
 
 See the [configuration reference](/docs/reference/config-json/) for field definitions.
 
-## Released checkpoints across 15 modalities {#modalities}
+## Released checkpoints across 21 modalities {#modalities}
 
 Each suffix below is used with the prefix `glm-5.3-flash/`. A row can represent an atom, residue, patch, or another unit defined by the task.
 
@@ -43,6 +43,12 @@ Each suffix below is used with the prefix `glm-5.3-flash/`. A row can represent 
 | `protein-struct/psr` | ProteinMPNN residue states or contiguous mean bins | [Protein structure ranking](/docs/tasks/protein-struct-psr/) |
 | `sc-rna/hpancreas` | Fine-tuned scGPT states and calibrated 10-class readout | [Single-cell annotation](/docs/tasks/sc-rna-hpancreas/) |
 | `timeseries/scits` | Raw waveforms encoded online via bundled `TimeSeriesEncoder` | [Unified scientific time series (20+1 sets)](/docs/tasks/timeseries-scits/) |
+| `microscopy/micro-bbbc021` | OpenPhenom multi-scale FOV tokens and calibrated 12-class MoA readout | [Fluorescence microscopy MoA](/docs/tasks/micro-bbbc021/) |
+| `astro-spectra/astro-desi` | SpecFormer optical spectrum tokens and calibrated redshift readout | [DESI optical spectrum redshift](/docs/tasks/astro-desi/) |
+| `mol3d/mol3d-qm9` | Uni-Mol 3D atomic states and 5-fold calibrated HOMO-LUMO gap readout | [3D molecular HOMO-LUMO gap](/docs/tasks/mol3d-qm9/) |
+| `nmr/nmr-elucidation` | 1D ResNet-Transformer 1H+13C NMR tokens, spectrum-type index, and substructure readout | [NMR structure elucidation](/docs/tasks/nmr-elucidation/) |
+| `weather/weather-era5` | ClimaX-5.625° global 3D atmospheric tokens and calibrated 4-regime readout | [WeatherBench2 ERA5 forecast](/docs/tasks/weather-era5/) |
+| `msms/msms-massspecgym` | DreaMS SSL peak tokens and calibrated 8-choice isomer retrieval readout | [Tandem MS/MS retrieval](/docs/tasks/msms-massspecgym/) |
 {{< /tbl >}}
 
 Check the [task pages](/docs/tasks/) for the exact representation before generating predictions. Several checkpoints depend on separately obtained scientific encoders or task-adapted weights.

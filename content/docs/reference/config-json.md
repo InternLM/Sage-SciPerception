@@ -26,7 +26,7 @@ Every released component directory contains `projector.safetensors` and a `confi
 
 ## `projector` block fields {#projector}
 
-All nine currently released checkpoints use `kind: "atom"`. Across the released checkpoints and `modeling_projector.build`, the following fields apply:
+All seventeen currently released checkpoints use `kind: "atom"`. Across the released checkpoints and `modeling_projector.build`, the following fields apply:
 
 | Field | Scope | Description |
 |---|---|---|

@@ -8,9 +8,9 @@ icon: fa-solid fa-graduation-cap
 
 [TrainKit](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/README.md) trains a scientific projector with [XTuner](https://github.com/InternLM/xtuner). XTuner owns the trainer, FSDP, packing, the scheduler, the losses and the optimizer; TrainKit adds the projector, the prompt and supervision mask, payload injection into the packed sequence, and an export that the inference example and [EvalKit](/docs/guides/evaluation/) read unchanged.
 
-TrainKit covers all ten published `atom` projector tasks through `scip-train preflight` (`neu06-preflight` remains available as a backward-compatible alias) and [`recipes/projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/projector_sft.py), which support optional `discrete`, `side`, `readout`, `task_head`, `output_scale` and `depth` components, multi-object and `atom_numbering` prompts, and single-node EP8 frozen-FP8 training (`SCIP_FP8_EXPERTS`, `SCIP_TRAIN_SIDE_ONLY=1`). [`recipes/neu06_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/neu06_projector.py) remains available for strict NEU06 validation.
+TrainKit covers all seventeen published `atom` projector releases (21 modalities) through `scip-train preflight` (`neu06-preflight` remains available as a backward-compatible alias) and [`recipes/projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/projector_sft.py), which support optional `discrete`, `side`, `readout`, `task_head`, `output_scale` and `depth` components, multi-object and `atom_numbering` prompts, pure-raw joint `TimeSeriesEncoder` + projector training (`sage-training-raw-v1`, `SCIP_ENCODER_GRAD_CKPT=1`), and single-node EP8 frozen-FP8 training (`SCIP_FP8_EXPERTS`, `SCIP_TRAIN_SIDE_ONLY=1`). [`recipes/neu06_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/neu06_projector.py) remains available for strict NEU06 validation.
 
-The worked example below is [SciTS NEU06 sleep staging](/docs/tasks/eeg-neu06/), the first published recipe. Training samples are published in [`sage-training-data-v1`](https://huggingface.co/datasets/yuhangzang/Sage-SciPerception-Training) (temporary full 10-task mirror at `yuhangzang/Sage-SciPerception-Training`; the initial 9 tasks are also at `internlm/Sage-SciPerception-Training`).
+The worked example below is [SciTS NEU06 sleep staging](/docs/tasks/eeg-neu06/), the first published recipe. Training samples for all 17 releases are published at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training).
 
 > [!NOTE] Data preparation is out of scope
 > Training reads a prepared `sage-training-data-v1` export — a manifest, the rows of a split, and the frozen encoder states a row's `array_index` names. Data preparation, signal processing and feature encoding are not part of the repository.
@@ -19,7 +19,7 @@ The worked example below is [SciTS NEU06 sleep staging](/docs/tasks/eeg-neu06/),
 
 Training splits are curated from each task's public scientific dataset and kept strictly disjoint from [EvalKit](/docs/guides/evaluation/)'s held-out evaluation sets by subject, protein target, crystal geometry or composition, or year. Rather than feeding raw signals or biological sequences into training, each export stores frozen scientific encoder outputs or spectral representations paired with multi-turn instruction rows; language supervision loss is applied only to assistant response tokens while projected scientific payload positions are masked out.
 
-Runnable two-row exports for all ten verified tasks are published at [`yuhangzang/Sage-SciPerception-Training`](https://huggingface.co/datasets/yuhangzang/Sage-SciPerception-Training) (first 9 also at `internlm/Sage-SciPerception-Training`) using the `sage-training-data-v1` layout:
+Runnable two-row exports for all seventeen verified releases (21 modalities, 34 overview rows) are published at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) using the `sage-training-data-v1` cached-feature layout (16 task-specific checkpoints) and `sage-training-raw-v1` pure-raw layout (`timeseries/scits`):
 
 ```text
 <export>/
@@ -46,6 +46,13 @@ Runnable two-row exports for all ten verified tasks are published at [`yuhangzan
 | [Protein Seq (`protein-seq/mpbind`)](/docs/tasks/protein-seq-mpbind/) | `samples/protein-seq/mpbind` (`mpbind`) | MPBind BA1 | `[136, 1280]` ESM-2 states + `side.npy` (`[136, 2]`) |
 | [XRD (`xrd/simxrd`)](/docs/tasks/xrd-simxrd/) | `samples/xrd/simxrd` (`simxrd`) | SimXRD-4M (`OLtrain`/`OLval`) | `[220, 512]` SimXRD residual CNN states |
 | [Single-Cell RNA (`sc-rna/hpancreas`)](/docs/tasks/sc-rna-hpancreas/) | `samples/sc-rna/hpancreas` (`hpancreas`) | hPancreas + curated CELLxGENE | `[66, 512]` scGPT states + `side.npy` (`[2, 10]`) |
+| [Scientific Time Series (`timeseries/scits`)](/docs/tasks/timeseries-scits/) | `samples/timeseries/scits` (`scits`) | SciTS bilingual raw corpus (CWRU + LEAVES) | Pure-raw `sage-training-raw-v1` (`raw_signals/` + online `TimeSeriesEncoder`) |
+| [Fluorescence Microscopy (`microscopy/micro-bbbc021`)](/docs/tasks/micro-bbbc021/) | `samples/microscopy/micro-bbbc021` (`micro-bbbc021`) | Broad Institute BBBC021 v1 | `[104, 384]` OpenPhenom tokens + `side.npy` (`[2, 12]`) |
+| [Astronomy Optical Spectra (`astro-spectra/astro-desi`)](/docs/tasks/astro-desi/) | `samples/astro-spectra/astro-desi` (`astro-desi`) | DESI EDR SV3 (`MultimodalUniverse/desi`) | `[128, 768]` SpecFormer tokens + `side.npy` (`[2, 68]`) |
+| [3D Molecules (`mol3d/mol3d-qm9`)](/docs/tasks/mol3d-qm9/) | `samples/mol3d/mol3d-qm9` (`mol3d-qm9`) | QM9 3D conformers (`qm9_v3`) | `[32, 512]` Uni-Mol atom states + `side.npy` (`[2, 32]`) |
+| [NMR Spectra (`nmr/nmr-elucidation`)](/docs/tasks/nmr-elucidation/) | `samples/nmr/nmr-elucidation` (`nmr-elucidation`) | Alberts 1H+13C NMR (`nmiracle-datasets`) | `[128, 256]` 1D ResNet-Transformer + `modality.npy` + `side.npy` (`[2, 64]`) |
+| [Weather 3D Grids (`weather/weather-era5`)](/docs/tasks/weather-era5/) | `samples/weather/weather-era5` (`weather-era5`) | WeatherBench2 ERA5 5.625° | `[130, 1024]` ClimaX tokens + `side.npy` (`[2, 4]`) |
+| [Tandem Mass Spec (`msms/msms-massspecgym`)](/docs/tasks/msms-massspecgym/) | `samples/msms/msms-massspecgym` (`msms-massspecgym`) | MassSpecGym (MCES-disjoint) | `[100, 1024]` DreaMS SSL tokens + `side.npy` (`[2, 8]`) |
 
 Each two-row slice preserves real `array_index` and remapped offsets so you can run `scip-train preflight` end to end before preparing or requesting a full split (see [Full training data](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training#full-training-data) or [open an issue](https://github.com/InternLM/Sage-SciPerception/issues/new)).
 
