@@ -100,7 +100,7 @@ def _try_rdkit_analyze(smiles: str) -> dict[str, Any] | None:
         smarts = {
             "hydroxyl": "[OX2H]", "amine": "[NX3;H2,H1;!$(NC=O)]", "carbonyl": "[CX3]=[OX1]",
             "triple_bond": "[CX2]#[CX2,NX1]", "aromatic": "a1aaaaa1",
-            "c_o_stretch": "[#6][OX2][#6,#1]", "aldehyde": "[CX3H1](=O)[#6,#1]", "alkene": "[CX3]=[CX3]",
+            "c_o_stretch": "[#6][OX2]", "aldehyde": "[CX3H1](=O)[#6,#1]", "alkene": "[CX3]=[CX3]",
         }
         groups = {k for k, p in smarts.items() if (q := Chem.MolFromSmarts(p)) and mol.HasSubstructMatch(q)}
         ranks = list(Chem.CanonicalRankAtoms(mol, breakTies=False))

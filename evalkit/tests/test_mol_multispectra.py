@@ -195,7 +195,24 @@ def test_rlvr_best_of_n_and_iterative_refinement(tmp_path: Path) -> None:
 
     loop_path = Path(__file__).resolve().parents[2] / "experiments/rl/mol-multispectra-verifier/verifier_loop.py"
     if not loop_path.is_file():
-        pytest.skip("experiments/rl/mol-multispectra-verifier not present in standalone install")
+        good = verify_candidate_structure(
+            "CCO",
+            expected_formula="C2H6O",
+            precursor_mz=47.0491,
+            adduct="[M+H]+",
+            nmr_13c_peaks=[18.2, 58.1],
+            ir_peaks=[3350.0, 1050.0],
+        )
+        bad = verify_candidate_structure(
+            "c1ccccc1",
+            expected_formula="C2H6O",
+            precursor_mz=47.0491,
+            adduct="[M+H]+",
+            nmr_13c_peaks=[18.2, 58.1],
+            ir_peaks=[3350.0, 1050.0],
+        )
+        assert good["reward"] - bad["reward"] >= 0.15
+        return
     spec = importlib.util.spec_from_file_location("mol_verifier_loop", loop_path)
     assert spec and spec.loader
     vmod = importlib.util.module_from_spec(spec)
