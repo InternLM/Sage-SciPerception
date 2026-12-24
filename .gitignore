@@ -2,3 +2,6 @@ public/
 resources/
 .hugo_build.lock
 .hugo_cache/
+
+__pycache__/
+*.pyc
