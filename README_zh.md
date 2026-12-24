@@ -149,6 +149,9 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
     <td align="center">
       <a href="https://github.com/zxzx818"><img src="https://github.com/zxzx818.png?size=128" width="64" height="64" alt="zxzx818"><br><sub><b>zxzx818</b></sub></a>
     </td>
+    <td align="center">
+      <a href="https://github.com/sushu0"><img src="https://github.com/sushu0.png?size=128" width="64" height="64" alt="sushu0"><br><sub><b>sushu0</b></sub></a>
+    </td>
   </tr>
 </table>
 
