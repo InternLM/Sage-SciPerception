@@ -1,0 +1,15 @@
+{
+  "schema": "scip-scorecard-v1",
+  "task": "cat-oc20",
+  "protocol": "oc20-is2re-ood-v1",
+  "metric": "MAD/MAE",
+  "score": 2.5974,
+  "scope": "full frozen test set",
+  "model": "Sage-SciPerception (catalysis/cat-oc20)",
+  "backbone": "zai-org/GLM-5.3-Flash-BF16",
+  "encoder": "EquiformerV2-31M + calibrated readout",
+  "date": "2026-12-24",
+  "projector": "glm-5.3-flash/catalysis/cat-oc20",
+  "url": "https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/catalysis/cat-oc20",
+  "submitted_by": "InternLM"
+}

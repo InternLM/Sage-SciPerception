@@ -1,0 +1,15 @@
+{
+  "schema": "scip-scorecard-v1",
+  "task": "neuro-fmri",
+  "protocol": "abide-pcp-cc400-v1",
+  "metric": "Macro-F1",
+  "score": 0.5594,
+  "scope": "full frozen test set",
+  "model": "Sage-SciPerception (neuro/neuro-fmri)",
+  "backbone": "zai-org/GLM-5.3-Flash-BF16",
+  "encoder": "BrainLM-111M + calibrated readout",
+  "date": "2026-12-24",
+  "projector": "glm-5.3-flash/neuro/neuro-fmri",
+  "url": "https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/neuro/neuro-fmri",
+  "submitted_by": "InternLM"
+}

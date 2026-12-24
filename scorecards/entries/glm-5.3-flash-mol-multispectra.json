@@ -1,0 +1,15 @@
+{
+  "schema": "scip-scorecard-v1",
+  "task": "mol-multispectra",
+  "protocol": "mol-multispectra-v1",
+  "metric": "InChIKey14@1",
+  "score": 0.0708,
+  "scope": "full frozen test set",
+  "model": "Sage-SciPerception (mol-multispectra/mol-multispectra-noside)",
+  "backbone": "zai-org/GLM-5.3-Flash-BF16",
+  "encoder": "MultiSpectraAligner (readout-free + RDKit verifier)",
+  "date": "2026-12-24",
+  "projector": "glm-5.3-flash/mol-multispectra/mol-multispectra-noside",
+  "url": "https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/mol-multispectra/mol-multispectra-noside",
+  "submitted_by": "InternLM"
+}

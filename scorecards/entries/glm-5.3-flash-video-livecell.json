@@ -1,0 +1,15 @@
+{
+  "schema": "scip-scorecard-v1",
+  "task": "video-livecell",
+  "protocol": "livecell-timelapse-v1",
+  "metric": "Macro-F1",
+  "score": 1.0,
+  "scope": "full frozen test set",
+  "model": "Sage-SciPerception (video/video-livecell)",
+  "backbone": "zai-org/GLM-5.3-Flash-BF16",
+  "encoder": "V-JEPA 2 + calibrated readout",
+  "date": "2026-12-24",
+  "projector": "glm-5.3-flash/video/video-livecell",
+  "url": "https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/video/video-livecell",
+  "submitted_by": "InternLM"
+}

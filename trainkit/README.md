@@ -21,8 +21,8 @@ Runnable two-row exports for all **31** verified releases (**33** modalities) ar
     index.jsonl         # per-object metadata
     offsets.npy         # slice boundaries per object
     nodes.npy           # frozen encoder states or spectral patch arrays
-    modality.npy        # optional discrete channel (spectra/qm9s 3-way index; nmr/nmr-elucidation 1H/13C index)
-    side.npy            # optional scientific readout channel (rna/ncrna, mpbind, hpancreas, and v0.3.0 modalities)
+    modality.npy        # optional discrete channel (spectra/qm9s, nmr-elucidation, sensor-pamap2, cat-oc20, mol-multispectra)
+    side.npy            # optional scientific readout channel (rna/ncrna, mpbind, hpancreas, and v0.3.0/v0.4.0 modalities)
 ```
 
 | Modality / task | Sample path & HF config | Upstream dataset | Representation (`nodes.npy` / extra) |
@@ -120,7 +120,7 @@ SCIP_PACK_MAX_LENGTH=${SCIP_PACK_MAX_LENGTH:-2048}
 SCIP_GLOBAL_BATCH_SIZE=${SCIP_GLOBAL_BATCH_SIZE:-2}
 SCIP_PACK_CHUNK_SIZE=${SCIP_PACK_CHUNK_SIZE:-1}
 SCIP_TOTAL_EPOCH=${SCIP_TOTAL_EPOCH:-1}
-PYTHONPATH="$XTUNER" scip-train neu06-preflight \
+PYTHONPATH="$XTUNER" scip-train preflight \
   --manifest "$DATA/dataset.json" --model "$GLM" \
   --projector-config "$PROJECTOR/config.json" --work-dir "$RUN/preflight" \
   --pack-max-length "$SCIP_PACK_MAX_LENGTH" --global-batch-size "$SCIP_GLOBAL_BATCH_SIZE" \
@@ -161,7 +161,7 @@ python -m torch.distributed.run \
   --master_addr "${MASTER_ADDR:?set to the rank-0 host}" \
   --master_port "${MASTER_PORT:?pick one free port, the same on both replicas}" \
   "$XTUNER/xtuner/v1/train/cli/sft.py" \
-  --config "$REPO/trainkit/recipes/neu06_projector.py"
+  --config "$REPO/trainkit/recipes/projector_sft.py"
 ```
 
 `SCIP_PROJECTOR_SEED` is recorded in the export. For the full data, set these values in your training shell, then rerun the Preflight and Train commands above.

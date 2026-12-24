@@ -1,0 +1,15 @@
+{
+  "schema": "scip-scorecard-v1",
+  "task": "wsi-pathology",
+  "protocol": "pcam-camelyon16-v1",
+  "metric": "Macro-F1",
+  "score": 0.9077,
+  "scope": "full frozen test set",
+  "model": "Sage-SciPerception (wsi/wsi-pathology)",
+  "backbone": "zai-org/GLM-5.3-Flash-BF16",
+  "encoder": "Phikon ViT-B/16 + calibrated readout",
+  "date": "2026-12-24",
+  "projector": "glm-5.3-flash/wsi/wsi-pathology",
+  "url": "https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/wsi/wsi-pathology",
+  "submitted_by": "InternLM"
+}

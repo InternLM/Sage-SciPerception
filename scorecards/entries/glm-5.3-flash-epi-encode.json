@@ -1,0 +1,15 @@
+{
+  "schema": "scip-scorecard-v1",
+  "task": "epi-encode",
+  "protocol": "encode-k562-chromatin-v1",
+  "metric": "Macro-F1",
+  "score": 0.6263,
+  "scope": "full frozen test set",
+  "model": "Sage-SciPerception (epi/epi-encode)",
+  "backbone": "zai-org/GLM-5.3-Flash-BF16",
+  "encoder": "Enformer + calibrated readout",
+  "date": "2026-12-24",
+  "projector": "glm-5.3-flash/epi/epi-encode",
+  "url": "https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/epi/epi-encode",
+  "submitted_by": "InternLM"
+}

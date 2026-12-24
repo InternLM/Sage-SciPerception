@@ -1,0 +1,15 @@
+{
+  "schema": "scip-scorecard-v1",
+  "task": "sensor-pamap2",
+  "protocol": "pamap2-har-subject-disjoint-v1",
+  "metric": "Macro-F1",
+  "score": 0.8832,
+  "scope": "full frozen test set",
+  "model": "Sage-SciPerception (sensor/sensor-pamap2)",
+  "backbone": "zai-org/GLM-5.3-Flash-BF16",
+  "encoder": "MOMENT-1-base + calibrated readout",
+  "date": "2026-12-24",
+  "projector": "glm-5.3-flash/sensor/sensor-pamap2",
+  "url": "https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/sensor/sensor-pamap2",
+  "submitted_by": "InternLM"
+}

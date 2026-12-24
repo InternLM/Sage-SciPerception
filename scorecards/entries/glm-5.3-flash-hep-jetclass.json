@@ -1,0 +1,15 @@
+{
+  "schema": "scip-scorecard-v1",
+  "task": "hep-jetclass",
+  "protocol": "jetclass2-10class-v1",
+  "metric": "Macro-F1",
+  "score": 0.6697,
+  "scope": "full frozen test set",
+  "model": "Sage-SciPerception (hep/hep-jetclass)",
+  "backbone": "zai-org/GLM-5.3-Flash-BF16",
+  "encoder": "ParT + calibrated readout",
+  "date": "2026-12-24",
+  "projector": "glm-5.3-flash/hep/hep-jetclass",
+  "url": "https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/hep/hep-jetclass",
+  "submitted_by": "InternLM"
+}
