@@ -10,6 +10,7 @@ from evalkit.datasets.beacon import BeaconNcRna
 from evalkit.datasets.cat_oc20 import CatOc20
 from evalkit.datasets.em_uhcsdb import EmUhcsdb
 from evalkit.datasets.eo_eurosat import EoEurosat
+from evalkit.datasets.epi_encode import EpiEncode
 from evalkit.datasets.gue import GueSplice
 from evalkit.datasets.hep_jetclass import HepJetClass
 from evalkit.datasets.hpancreas import HPancreas
@@ -20,7 +21,9 @@ from evalkit.datasets.mol3d_qm9 import Mol3dQm9
 from evalkit.datasets.mol_multispectra import MolMultiSpectra
 from evalkit.datasets.mpbind import MpbindBa1
 from evalkit.datasets.msms_massspecgym import MsmsMassSpecGym
+from evalkit.datasets.neuro_fmri import NeuroFmri
 from evalkit.datasets.nmr_elucidation import NmrElucidation
+from evalkit.datasets.pde_well import PdeWell
 from evalkit.datasets.qm9s import Qm9sAllSpectra
 from evalkit.datasets.scits import ScitsNeu06, ScitsPhu01
 from evalkit.datasets.sensor_pamap2 import SensorPamap2
@@ -58,5 +61,8 @@ DATASETS: dict[str, EvalDataset[Any]] = {
         CatOc20(),
         MolMultiSpectra(),
         VideoLiveCell(),
+        PdeWell(),
+        NeuroFmri(),
+        EpiEncode(),
     )
 }

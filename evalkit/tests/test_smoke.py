@@ -16,7 +16,7 @@ def test_console_entry_help() -> None:
 def test_cli_list_and_doctor_json(capsys: pytest.CaptureFixture[str]) -> None:
     cli.main(["list", "--json"])
     listed = json.loads(capsys.readouterr().out)
-    assert len(listed) == 26
+    assert len(listed) == 29
     assert any(item["task"] == "scits-neu06" for item in listed)
     assert {"task": "hpancreas", "protocol": "scgpt-hpancreas-v1"} in listed
     assert {"task": "micro-bbbc021", "protocol": "bbbc021-moa-v1"} in listed
@@ -35,10 +35,13 @@ def test_cli_list_and_doctor_json(capsys: pytest.CaptureFixture[str]) -> None:
     assert {"task": "cat-oc20", "protocol": "oc20-is2re-ood-v1"} in listed
     assert {"task": "mol-multispectra", "protocol": "mol-multispectra-v1"} in listed
     assert {"task": "video-livecell", "protocol": "livecell-timelapse-v1"} in listed
+    assert {"task": "pde-well", "protocol": "the-well-trl2d-tcool-v1"} in listed
+    assert {"task": "neuro-fmri", "protocol": "abide-pcp-cc400-v1"} in listed
+    assert {"task": "epi-encode", "protocol": "encode-k562-chromatin-v1"} in listed
 
     cli.main(["doctor", "--json"])
     report = json.loads(capsys.readouterr().out)
-    assert report["datasets"] == 26
+    assert report["datasets"] == 29
     assert report["packages"]["evalkit"] or report["packages"]["scipkit"]
     assert "optional_modules" in report
 

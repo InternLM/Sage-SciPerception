@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://pypi.org/project/scipkit/"><img src="https://img.shields.io/pypi/v/scipkit?style=flat&amp;labelColor=4B5563&amp;color=00866F" alt="PyPI scipkit"></a>
-  <a href="https://internlm.github.io/Sage-SciPerception/modalities/"><img src="https://img.shields.io/badge/Modalities-30%20(47%20benchmarks)-00866F?style=flat&amp;labelColor=4B5563" alt="30 Modalities"></a>
+  <a href="https://internlm.github.io/Sage-SciPerception/modalities/"><img src="https://img.shields.io/badge/Modalities-33%20(50%20benchmarks)-00866F?style=flat&amp;labelColor=4B5563" alt="33 Modalities"></a>
   <a href="https://internlm.github.io/Sage-SciPerception/"><img src="https://img.shields.io/badge/Docs-Website-00866F?style=flat&amp;labelColor=4B5563" alt="Documentation"></a>
   <a href="https://huggingface.co/internlm/Sage-SciPerception"><img src="https://img.shields.io/badge/%F0%9F%A4%97-Weights-00866F?style=flat&amp;labelColor=4B5563" alt="Hugging Face Weights"></a>
   <a href="https://huggingface.co/datasets/internlm/Sage-SciPerception-Training"><img src="https://img.shields.io/badge/%F0%9F%A4%97-Training_Samples-00866F?style=flat&amp;labelColor=4B5563" alt="Training Samples"></a>
@@ -38,6 +38,7 @@ Sage-SciPerception standardizes the four orthogonal seams between scientific rep
 
 ## News
 
+- **2026-12 (`v0.4.0-batch4`)**: Completed all 12 new `v0.4.0` scientific modalities by shipping **Live-Cell Microscopy Video** (`video-livecell`, **100.00%** Macro-F1 / Acc), **2D Spatiotemporal Fluid PDEs** (`pde-well`, **74.11%** Macro-F1 / **0.0672** `log10` MAE, beating Gate 1), **Epigenomics & Chromatin Tracks** (`epi-encode`, **62.63%** Macro-F1 / **62.76%** Acc), and **Resting-State fMRI Connectomics** (`neuro-fmri`, **55.94%** Macro-F1 / **57.98%** Acc), bringing total coverage to **33 representation modalities, 50 benchmarks, and 31 released checkpoints**.
 - **2026-12 (`v0.4.0-flagship`)**: Shipped **Flagship Multi-Spectra Molecular Alignment, Completion & De Novo Structure Elucidation** (`mol-multispectra`, 27,271 unique molecules across 3D/IR/Raman/UV/NMR/MS-MS, 0 Murcko scaffold overlap: monotonic multi-instrument Tanimoto **0.2083 → 0.2443 → 0.2490**, readout-free `no-side` **0.2618** Tanimoto, and 2-round RDKit Forward-Physics Verifier refinement **7.08%** InChIKey14@1 / **72.92%** Formula Valid / **0.8468** reward; **23.53%** InChIKey14@1 on 4-modality intersection), bringing released checkpoints to **27** (**46 benchmarks**).
 - **2026-12 (`v0.4.0-batch2`)**: Completed all 8 Wave 1 frontier modalities by shipping **Bioacoustic Spectrograms** (`audio-beans`, **33.54%** Macro-F1 / **66.39%** Sample-F1), **Multispectral Satellite EO** (`eo-eurosat`, **94.69%** Macro-F1 / **96.41%** Acc), and **3D Catalyst-Adsorbate Surfaces** (`cat-oc20`, **2.5974** MAD/MAE / **0.6283 eV** MAE), bringing total coverage to **29 representation modalities, 45 benchmarks, and 25 released checkpoints**.
 - **2026-12 (`v0.4.0-batch1`)**: Shipped **5 new scientific modalities** end-to-end—**Wearable IMU Sensors** (`sensor-pamap2`, **88.32%** Macro-F1 / **90.93%** Acc), **3D Volumetric CT** (`med3d-ct`, **90.05%** Macro-F1 / **89.34%** Acc), **Materials SEM Microscopy** (`em-uhcsdb`, **61.38%** Macro-F1 / **81.39%** Acc), **High-Energy Physics Particle Jets** (`hep-jetclass`, **66.97%** Macro-F1 / **66.92%** Acc), and **Whole-Slide Histopathology** (`wsi-pathology`, **90.77%** Macro-F1 / **90.82%** Acc)—plus the unified **`SynergisticProjector`** (`kind: "synergistic"`), multi-modal temperature mixture (`trainkit.mixture`), and transfer/interference diagnostics (`evalkit.transfer`), bringing total coverage to **26 representation modalities, 42 benchmarks, and 22 released checkpoints**.
@@ -102,7 +103,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 
 | Topic | Documentation | Repository entry points |
 |---|---|---|
-| Modalities | [Supported modalities](https://internlm.github.io/Sage-SciPerception/modalities/) | Overview, common datasets, and demos across 30 modalities (47 benchmarks) |
+| Modalities | [Supported modalities](https://internlm.github.io/Sage-SciPerception/modalities/) | Overview, common datasets, and demos across 33 modalities (50 benchmarks) |
 | Quick start | [Get started](https://internlm.github.io/Sage-SciPerception/docs/start/) | [`load_projector.py`](load_projector.py), [`modeling_projector.py`](modeling_projector.py) |
 | Inference with vLLM | [Inference guide](https://internlm.github.io/Sage-SciPerception/docs/guides/inference/) | [`examples/README.md`](examples/README.md), [`examples/vllm_projector.py`](examples/vllm_projector.py), [`examples/vllm_cif.py`](examples/vllm_cif.py) |
 | Training a projector | [Training guide](https://internlm.github.io/Sage-SciPerception/docs/guides/training/) | [`trainkit/README.md`](trainkit/README.md) · [Training samples](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) |
@@ -142,8 +143,11 @@ Scores from generated answers using selected task-specific checkpoints. Each tas
 | OC20 IS2RE OOD<br>Catalyst-adsorbate 3D adsorption energy (`EquiformerV2-31M`) | MAD/MAE | **2.60** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/catalysis/cat-oc20) | [`cat-oc20`](evalkit/README.md#registered-datasets) · MAE **0.6283 eV** |
 | Multi-Spectra Molecules (Flagship)<br>3D+IR/Raman/UV+NMR+MS/MS de novo elucidation + RLVR | Tanimoto / InChIKey14@1 | **0.2790 / 7.08%** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/mol-multispectra/mol-multispectra-noside) | [`mol-multispectra`](evalkit/README.md#registered-datasets) · 4-mod **23.53%** |
 | LIVECell Time-Lapse Video<br>8-cell-line microscopy dynamics (`V-JEPA 2`) | Macro-F1 (%) | **100.00** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/video/video-livecell) | [`video-livecell`](evalkit/README.md#registered-datasets) · Acc **100.00** |
+| The Well 2D Turbulent PDE<br>Radiative cooling-time regime (`Poseidon-B`) | Macro-F1 (%) | **74.11** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/pde/pde-well) | [`pde-well`](evalkit/README.md#registered-datasets) · `log10` MAE **0.0672** |
+| ENCODE GRCh38 K562 Chromatin<br>5-state epigenomic regulatory tracks (`Enformer`) | Macro-F1 (%) | **62.63** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/epi/epi-encode) | [`epi-encode`](evalkit/README.md#registered-datasets) · Acc **62.76** |
+| ABIDE-I CC400 fMRI<br>Resting-state brain connectome (`BrainLM-111M`) | Macro-F1 (%) | **55.94** | [Files](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/neuro/neuro-fmri) | [`neuro-fmri`](evalkit/README.md#registered-datasets) · Acc **57.98** |
 
-Metrics differ across rows: **MAD/MAE is a ratio where higher is better.** MPBind uses the assembly-1 reconstructed evaluation set and mean per-protein F1; PSR uses mean Spearman. `SciTS Unified` is a single jointly trained pure-raw time-series encoder + projector checkpoint evaluated across 20 bilingual benchmarks (plus CWRU bearing fault diameter/position); the other 24 rows are task-specific checkpoints.
+Metrics differ across rows: **MAD/MAE is a ratio where higher is better.** MPBind uses the assembly-1 reconstructed evaluation set and mean per-protein F1; PSR uses mean Spearman. `SciTS Unified` is a single jointly trained pure-raw time-series encoder + projector checkpoint evaluated across 20 bilingual benchmarks (plus CWRU bearing fault diameter/position); the other 27 rows are task-specific checkpoints.
 
 ## Contributing & Roadmap
 
