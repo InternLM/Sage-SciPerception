@@ -1,7 +1,9 @@
 """Minimal contributor fixture tests for adding a custom EvalDataset or non-GLM Backbone."""
 
+import base64
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+import io
 import json
 from pathlib import Path
 from typing import Any
@@ -65,7 +67,10 @@ def test_minimal_eval_dataset_fixture(tmp_path: Path) -> None:
     assert result.metrics["valid"] == 2
 
 
-def test_minimal_custom_backbone_fixture(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("qwen", [False, True], ids=["minimal", "qwen3.8-27b"])
+def test_minimal_custom_backbone_fixture(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, qwen: bool,
+) -> None:
     class _MinimalTokenizer:
         pad_token_id = 0
         _vocab: dict[str, int] = {}
@@ -76,7 +81,10 @@ def test_minimal_custom_backbone_fixture(tmp_path: Path, monkeypatch: pytest.Mon
 
         def apply_chat_template(
             self, messages: list[dict[str, str]], *, tokenize: bool, add_generation_prompt: bool,
+            **kwargs: Any,
         ) -> str:
+            assert not tokenize and add_generation_prompt
+            assert kwargs == ({"enable_thinking": False} if qwen else {})
             return " ".join(m["content"] for m in messages) + " <asst>"
 
         def __call__(self, text: str, add_special_tokens: bool = True) -> dict[str, list[int]]:
@@ -86,9 +94,18 @@ def test_minimal_custom_backbone_fixture(tmp_path: Path, monkeypatch: pytest.Mon
 
     base = tmp_path / "backbone"
     base.mkdir()
-    (base / "config.json").write_text(json.dumps({"eos_token_id": [99]}))
-    save_file({"model.embed_tokens.weight": torch.zeros((64, 8))}, str(base / "model.safetensors"))
+    if qwen:
+        config = {"text_config": {"eos_token_id": 248044}}
+        key = "model.language_model.embed_tokens.weight"
+        shard = "model-00003-of-00018.safetensors"
+        (base / "model.safetensors.index.json").write_text(json.dumps({"weight_map": {key: shard}}))
+    else:
+        config = {"eos_token_id": [99]}
+        key, shard = "model.embed_tokens.weight", "model.safetensors"
+    (base / "config.json").write_text(json.dumps(config))
+    save_file({key: torch.zeros((64, 8))}, str(base / shard))
 
+    torch.manual_seed(0)
     ckpt = tmp_path / "proj"
     ckpt.mkdir()
     spec = {
@@ -96,15 +113,37 @@ def test_minimal_custom_backbone_fixture(tmp_path: Path, monkeypatch: pytest.Mon
         "hidden_dim": 16, "index_dim": 4, "max_atoms": 8,
     }
     save_file(build(spec, 8).state_dict(), str(ckpt / "projector.safetensors"))
+    prompt_cfg: dict[str, Any] = {"system": "Read payload.", "names": [["crystal"]], "atom_numbering": False}
+    if qwen:
+        prompt_cfg["template_kwargs"] = {"enable_thinking": False}
     (ckpt / "config.json").write_text(json.dumps({
         "task": "cif/jarvis",
         "projector": spec,
         "output_dim": 8,
         "weights": "projector.safetensors",
         "base_model": {"repo_id": "custom/backbone"},
-        "prompt": {"system": "Read payload.", "names": [["crystal"]], "atom_numbering": False},
+        "prompt": prompt_cfg,
     }))
 
-    session = ProjectorSession(base, ckpt, Path("modeling_projector.py").resolve(), template_kwargs={})
-    body = session.body(torch.ones((3, 4)), question="Predict energy.")
-    assert body["stop_token_ids"] == [99]
+    session = ProjectorSession(
+        base, ckpt, Path("modeling_projector.py").resolve(),
+        embed_key=key if qwen else None, template_kwargs={"enable_thinking": False} if qwen else {},
+    )
+    question = "Predict energy."
+    ids, spans, _, _ = session.prompt_spec(question, 3)
+    body = session.body(torch.ones((3, 4)), question=question)
+    assert body["stop_token_ids"] == ([248044] if qwen else [99])
+    embeds = torch.load(io.BytesIO(base64.b64decode(body["prompt_embeds"])), weights_only=True)
+    assert embeds.shape == (len(ids), 8)
+    [(start, count)] = spans
+    assert count == 3
+    # Text rows are zeros, so only the preserved marker should contain projected features.
+    assert embeds[:start].count_nonzero() == embeds[start + count:].count_nonzero() == 0
+    assert embeds[start:start + count].count_nonzero() > 0
+    if qwen:
+        # Auto-detection (used by examples/vllm_projector.py) should resolve the same shard key and template_kwargs.
+        auto_session = ProjectorSession(base, ckpt, Path("modeling_projector.py").resolve())
+        auto_body = auto_session.body(torch.ones((3, 4)), question=question)
+        assert auto_body["stop_token_ids"] == [248044]
+        auto_embeds = torch.load(io.BytesIO(base64.b64decode(auto_body["prompt_embeds"])), weights_only=True)
+        assert torch.equal(auto_embeds, embeds)
