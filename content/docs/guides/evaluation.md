@@ -7,7 +7,7 @@ icon: fa-solid fa-ruler
 
 [EvalKit](https://github.com/InternLM/Sage-SciPerception/tree/main/evalkit) maintains versioned evaluation protocols, scoring, and the prediction generation loop. Scoring runs on CPU and needs neither torch, transformers, nor network access — only Python 3.12 and [uv](https://docs.astral.sh/uv/).
 
-EvalKit registers all sixteen published task protocols (plus community scorecards via `scip scorecard`), with [SciTS NEU06](/docs/tasks/eeg-neu06/) as the worked end-to-end example below.
+EvalKit registers all 29 published task protocols (plus community scorecards via `scip scorecard`), with [SciTS NEU06](/docs/tasks/eeg-neu06/) as the worked end-to-end example below.
 
 ## Registered datasets {#datasets}
 
@@ -29,6 +29,19 @@ EvalKit registers all sixteen published task protocols (plus community scorecard
 | `nmr-elucidation` | [Alberts 1H/13C NMR](/docs/tasks/nmr-elucidation/) | `alberts-nmr-v1` | `rdkit`, `myopic-mces`, `pulp` (for molecular scoring) |
 | `weather-era5` | [WeatherBench2 ERA5](/docs/tasks/weather-era5/) | `weatherbench2-synoptic-v1` | none (stdlib) |
 | `msms-massspecgym` | [MassSpecGym MS/MS](/docs/tasks/msms-massspecgym/) | `massspecgym-v1` | none (stdlib) |
+| `sensor-pamap2` | [PAMAP2 100 Hz IMU](/docs/tasks/sensor-pamap2/) | `pamap2-har-subject-disjoint-v1` | none (stdlib) |
+| `med3d-ct` | [OrganMNIST3D 64³ CT](/docs/tasks/med3d-ct/) | `medmnist3d-organ-v1` | none (stdlib) |
+| `em-uhcsdb` | [UHCSDB SEM](/docs/tasks/em-uhcsdb/) | `uhcsdb-microconstituent-v1` | none (stdlib) |
+| `hep-jetclass` | [CERN JetClass-II](/docs/tasks/hep-jetclass/) | `jetclass2-10class-v1` | none (stdlib) |
+| `wsi-pathology` | [PatchCamelyon WSI](/docs/tasks/wsi-pathology/) | `pcam-camelyon16-v1` | none (stdlib) |
+| `audio-beans` | [BEANS ENAbirds](/docs/tasks/audio-beans/) | `beans-enabirds-v1` | none (stdlib) |
+| `eo-eurosat` | [EuroSAT 13-band](/docs/tasks/eo-eurosat/) | `eurosat-ms-spatial-v1` | none (stdlib) |
+| `cat-oc20` | [OC20 IS2RE OOD](/docs/tasks/cat-oc20/) | `oc20-is2re-ood-v1` | none (stdlib) |
+| `mol-multispectra` | [Multi-Spectra Molecules](/docs/tasks/mol-multispectra-noside/) | `mol-multispectra-v1` | `rdkit` (for molecular structure & physics verifier scoring) |
+| `video-livecell` | [LIVECell Video](/docs/tasks/video-livecell/) | `livecell-timelapse-v1` | none (stdlib) |
+| `pde-well` | [The Well 2D PDE](/docs/tasks/pde-well/) | `the-well-trl2d-tcool-v1` | none (stdlib) |
+| `neuro-fmri` | [ABIDE-I CC400 fMRI](/docs/tasks/neuro-fmri/) | `abide-pcp-cc400-v1` | none (stdlib) |
+| `epi-encode` | [ENCODE GRCh38 K562](/docs/tasks/epi-encode/) | `encode-k562-chromatin-v1` | none (stdlib) |
 
 ## Score saved predictions {#score}
 
@@ -89,7 +102,8 @@ Both runs cover all 1,024 items. They are separate runs, and per-item prediction
 | `datasets/__init__.py` | The `DATASETS` registry |
 | `contract.py`, `score.py`, `cli.py` | Prediction file reading, score dispatch, result writing, and `scip-eval score` |
 | `generation.py` | The generation loop: concurrency, OpenAI-compatible `/completions` requests recording `http_status`, run-bound appends and resume |
-| `glm_prompt_embeds.py` | The vLLM `prompt_embeds` adapters (`GlmProjectorPrompt` and reusable variable-length `GlmProjectorSession`) for GLM plus a projector payload across all sixteen cached-feature `atom` projector tasks, with multi-object support, `atom_numbering`/`payload_labels` and optional `discrete`/`side`/`counts` passthrough; needs torch, transformers and safetensors at run time |
+| `glm_prompt_embeds.py` | The vLLM `prompt_embeds` adapters (`GlmProjectorPrompt` and reusable variable-length `ProjectorSession` / `GlmProjectorSession`) across all {{% stat "cached_checkpoints" %}} cached-feature projector tasks, with multi-object support, `atom_numbering`/`payload_labels` and optional `discrete`/`side`/`counts` passthrough; needs torch, transformers and safetensors at run time |
+| `transfer.py` | Multi-modal joint-training transfer and interference diagnostics |
 
 **A new dataset or task**: implement an `EvalDataset` subclass in a suite module, register it in `datasets/__init__.py`, and add fixtures under `tests/`. Dispatch and the CLI need no change.
 

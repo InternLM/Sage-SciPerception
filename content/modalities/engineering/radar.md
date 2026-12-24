@@ -1,5 +1,5 @@
 ---
-title: Radar Signals
+title: Radar & Particle Physics Jets
 linkTitle: Radar Signals
 description: Radar echo segment and modulation waveform classification supported by the unified SciTS checkpoint.
 weight: 10
@@ -29,3 +29,9 @@ Sage-SciPerception processes raw radar waveforms through the jointly trained **T
 
 - Evaluation script: [`tools/eval_scits_glm53_checkpoint.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/tools/eval_scits_glm53_checkpoint.py)
 - Public raw training slice: [`samples/timeseries/scits/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/timeseries/scits)
+## v0.4.0 Extension: High-Energy Physics Particle Jets (`hep-jetclass`)
+
+In `v0.4.0`, this modality group expands to **LHC high-energy particle jet point clouds** via **CERN JetClass-II** (`jetclass2-10class-v1`). Variable-length 128-dim tokens from frozen **ParT** (`ParT_full.pt`, `[<=128, 128]`) paired with a 10-class calibrated jet readout (`side.npy`) reach **Macro-F1 = 66.97%** and **Accuracy = 66.92%**.
+
+- Checkpoint specification: [CERN JetClass-II task reference](/docs/tasks/hep-jetclass/)
+- Public training slice: [`samples/hep/hep-jetclass/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/hep/hep-jetclass)

@@ -1,5 +1,5 @@
 ---
-title: DNA（基因组序列）
+title: DNA 与表观基因组
 linkTitle: DNA
 description: 人类基因组 DNA 序列模态介绍、常见数据集与 GUE 剪接位点分类实测效果。
 weight: 50
@@ -30,3 +30,9 @@ Sage-SciPerception 借助在多物种基因组上预训练的 **DNABERT-2** 作�
 - 技术参数与配置细节：[GUE splice 任务规格卡](/docs/tasks/dna-splice/)
 - 公开推理示例：[`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py)
 - 公开训练样例：[HF `samples/dna/splice/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/dna/splice)
+## v0.4.0 扩展：表观基因组染色质轨迹（`epi-encode`）
+
+`v0.4.0` 在本模态分组中新增**表观基因组染色质调控态预测**（**ENCODE GRCh38 K562**，`encode-k562-chromatin-v1`，chr8/chr9 染色体隔离测试集）。使用冻结 **Enformer** 提取链等变 3,072 维染色质表征（`[65, 3072]`）并结合 5 类校准读出（`side.npy`），取得 **Macro-F1 = 62.63%**、**准确率 = 62.76%**。
+
+- 技术参数与配置细节：[ENCODE K562 染色质任务规格卡](/docs/tasks/epi-encode/)
+- 公开训练样例：[HF `samples/epi/epi-encode/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/epi/epi-encode)

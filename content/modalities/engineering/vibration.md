@@ -1,5 +1,5 @@
 ---
-title: Industrial Vibration
+title: Vibration & Fluid PDEs
 linkTitle: Industrial Vibration
 description: Rotating machinery bearing fault vibration diagnosis supported by the unified SciTS checkpoint.
 weight: 20
@@ -28,3 +28,9 @@ Sage-SciPerception encodes raw 12 kHz bearing vibration segments directly with t
 
 - Evaluation script: [`tools/eval_scits_glm53_checkpoint.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/tools/eval_scits_glm53_checkpoint.py)
 - Public raw training slice: [`samples/timeseries/scits/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/timeseries/scits)
+## v0.4.0 Extension: 2D Spatiotemporal Fluid PDEs (`pde-well`)
+
+In `v0.4.0`, this modality group expands to **2D spatiotemporal fluid dynamics PDE fields** via **The Well `turbulent_radiative_layer_2D`** (`the-well-trl2d-tcool-v1`). Frozen **Poseidon-B** spatiotemporal tokens (`[65, 768]`) paired with a 9-class calibrated cooling-time readout (`side.npy`) reach **Macro-F1 = 74.11%** and **`log10` MAE = 0.0672**.
+
+- Checkpoint specification: [The Well 2D PDE task reference](/docs/tasks/pde-well/)
+- Public training slice: [`samples/pde/pde-well/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/pde/pde-well)

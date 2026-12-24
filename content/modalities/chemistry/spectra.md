@@ -32,3 +32,9 @@ Because spectra are dense, continuous curves spanned across distinct physical re
 - Checkpoint specification: [QM9S task reference](/docs/tasks/spectra-qm9s/)
 - Inference example: [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py) (`--discrete` and `--sample-dir`)
 - Public training slice: [`samples/spectra/qm9s/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/spectra/qm9s)
+## v0.4.0 Flagship: Cross-Instrument Multi-Spectra Molecular Elucidation (`mol-multispectra`)
+
+In `v0.4.0`, Sage-SciPerception ships **flagship multi-instrument molecular alignment, completion, and de novo structure elucidation** (`mol-multispectra-v1`) across 3D conformers, IR/Raman/UV-Vis, 1H/13C NMR, and MS/MS (27,271 unique molecules, 0 Murcko scaffold overlap). Both with-side (`Tanimoto = 0.2490`) and readout-free `no-side` + 2-round RDKit Forward-Physics Verifier refinement (**Tanimoto = 0.2790**, **InChIKey14@1 = 7.08%**, **23.53%** on 4-modality intersection) checkpoints are released.
+
+- Checkpoint specifications: [Multi-Spectra (with-side)](/docs/tasks/mol-multispectra/) · [Multi-Spectra (no-side + RLVR)](/docs/tasks/mol-multispectra-noside/)
+- Public training slices: [`samples/mol-multispectra/mol-multispectra/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/mol-multispectra/mol-multispectra) · [`samples/mol-multispectra/mol-multispectra-noside/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/mol-multispectra/mol-multispectra-noside)

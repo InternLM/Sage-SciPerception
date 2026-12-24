@@ -1,5 +1,5 @@
 ---
-title: Crystals (CIF)
+title: Crystals & Catalysis
 linkTitle: Crystals
 description: 3D periodic crystal structure overview, common materials databases, and JARVIS-DFT formation energy results.
 weight: 20
@@ -33,3 +33,9 @@ Raw CIF text alone buries interatomic distances and local bonding motifs across 
 - Checkpoint specification: [CIF/JARVIS task reference](/docs/tasks/cif-jarvis/)
 - Inference examples: [`examples/vllm_cif.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_cif.py) and [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py) (including multi-crystal comparison)
 - Public training slice: [`samples/cif/jarvis/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/cif/jarvis)
+## v0.4.0 Extension: 3D Catalyst-Adsorbate Surfaces (`cat-oc20`)
+
+In `v0.4.0`, this modality group expands to **3D catalyst-adsorbate surfaces** via **OC20 IS2RE OOD** (`oc20-is2re-ood-v1`). Variable-length 512-dim atomic tokens from frozen **EquiformerV2-31M** are paired with a discrete slab/adsorbate index (`modality.npy`) and calibrated 32-dim energy readout (`side.npy`), reaching **MAD/MAE = 2.60** (**MAE = 0.6283 eV**).
+
+- Checkpoint specification: [OC20 IS2RE OOD task reference](/docs/tasks/cat-oc20/)
+- Public training slice: [`samples/catalysis/cat-oc20/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/catalysis/cat-oc20)

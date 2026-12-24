@@ -1,5 +1,5 @@
 ---
-title: 气象时序
+title: 气象与卫星遥感观测
 linkTitle: 气象时序
 description: 联合纯原始 SciTS 权重支持的温度、降水与气象站时间序列模态介绍及实测效果。
 weight: 30
@@ -32,3 +32,9 @@ Sage-SciPerception 通过联合训练的纯原始 **TimeSeriesEncoder** 与统�
 
 - 评测入口：[`tools/eval_scits_glm53_checkpoint.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/tools/eval_scits_glm53_checkpoint.py)
 - 公开原始训练样例：[HF `samples/timeseries/scits/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/timeseries/scits)
+## v0.4.0 扩展：多光谱卫星对地观测（`eo-eurosat`）
+
+`v0.4.0` 在本模态分组中新增**13 波段哨兵二号多光谱卫星遥感分类**（**EuroSAT**，`eurosat-ms-spatial-v1`）。使用冻结 **Clay v1.5** 对地观测基座表征（`[65, 1024]`）与 10 类地物校准读出（`side.npy`），取得 **Macro-F1 = 94.69%**、**准确率 = 96.41%**。
+
+- 技术参数与配置细节：[EuroSAT 多光谱遥感任务规格卡](/docs/tasks/eo-eurosat/)
+- 公开训练样例：[HF `samples/eo/eo-eurosat/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/eo/eo-eurosat)

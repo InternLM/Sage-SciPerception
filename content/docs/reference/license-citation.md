@@ -19,7 +19,7 @@ If you use Sage-SciPerception in your work, please cite it using the metadata in
 @misc{sage_sciperception,
   author       = {{InternLM}},
   title        = {{Sage-SciPerception}},
-  version      = {0.3.0},
+  version      = {0.4.0},
   note         = {GitHub repository},
   year         = {2026},
   url          = {https://github.com/InternLM/Sage-SciPerception}

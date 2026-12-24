@@ -31,7 +31,7 @@ All {{% stat "checkpoints" %}} currently released checkpoints use `kind: "atom"`
 | Field | Scope | Description |
 |---|---|---|
 | `id` | Common (`atom`) | Architecture identifier (e.g., `"scientific-cif-positions"`). |
-| `kind` | Common | `"atom"`, `"atom-set"`, or lead projector fallback when neither is set. |
+| `kind` | Common | `"atom"`, `"synergistic"` (unified multi-modal `SynergisticProjector` with adaptive gating), `"atom-set"`, or lead projector fallback when unset. |
 | `modality` | Common (`atom`) | Modality identifier (e.g., `"cif"`, `"eeg"`, `"spectra"`). |
 | `feature_dim` | Common | Input scientific feature dimension per token or atom. |
 | `tokens` | Lead / `atom` | `null` for `atom` checkpoints; integer slot count for `LeadProjector`. |

@@ -1,5 +1,5 @@
 ---
-title: X 射线衍射（XRD）
+title: X 射线衍射与电镜
 linkTitle: X 射线衍射
 description: 粉末 X 射线衍射一维图谱模态介绍、常见数据集与 SimXRD OL 晶系分类实测效果。
 weight: 30
@@ -30,3 +30,9 @@ url: /zh/modalities/xrd/
 - 技术参数与配置细节：[SimXRD OL 任务规格卡](/docs/tasks/xrd-simxrd/)
 - 公开推理示例：[`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py)
 - 公开训练样例：[HF `samples/xrd/simxrd/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/xrd/simxrd)
+## v0.4.0 扩展：材料扫描电镜微观组织（`em-uhcsdb`）
+
+`v0.4.0` 在本模态分组中新增**材料扫描电镜（SEM）微观组织分类**（**UHCSDB**，`uhcsdb-microconstituent-v1`）。使用冻结 **DINOv2-base** 提取多尺度电镜图像表征（`[48, 768]`）并结合 7 类校准读出（`side.npy`），取得 **Macro-F1 = 61.38%**、**准确率 = 81.39%**。
+
+- 技术参数与配置细节：[UHCSDB SEM 任务规格卡](/docs/tasks/em-uhcsdb/)
+- 公开训练样例：[HF `samples/em/em-uhcsdb/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/em/em-uhcsdb)

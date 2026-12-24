@@ -19,13 +19,13 @@ scip doctor --json
 scip eval score --task <TASK> --references <PATH> --responses <PATH> [--out-dir <PATH>] [--only-responded] [--workers <N>] [--format {json,markdown}]
 ```
 
-`scip-eval` (or `scip eval`) exposes `list`, `doctor`, and `score`, and accepts `--dataset` as an alias for `--task` (`scip scorecard` also builds, validates, and renders community benchmark scorecards). The current `scipkit` version is `0.3.0`.
+`scip-eval` (or `scip eval`) exposes `list`, `doctor`, and `score`, and accepts `--dataset` as an alias for `--task` (`scip scorecard` also builds, validates, and renders community benchmark scorecards). The current `scipkit` version is `0.4.0`.
 
 ## `scip-eval score` options {#score}
 
 | Option | Required | Description |
 |---|---|---|
-| `--task`, `--dataset` | Yes | Registered dataset task ID from `evalkit.datasets.DATASETS` (16 tasks): `astro-desi`, `atom3d-psr`, `beacon-ncrna`, `gue-splice`, `hpancreas`, `llm4mat-jarvis`, `micro-bbbc021`, `mol3d-qm9`, `mpbind-ba1`, `msms-massspecgym`, `nmr-elucidation`, `qm9s-allspectra`, `scits-neu06`, `scits-phu01`, `simxrd-ol`, `weather-era5`. See [Registered datasets](/docs/guides/evaluation/#datasets). |
+| `--task`, `--dataset` | Yes | Registered dataset task ID from `evalkit.datasets.DATASETS` (29 tasks): `astro-desi`, `atom3d-psr`, `audio-beans`, `beacon-ncrna`, `cat-oc20`, `em-uhcsdb`, `eo-eurosat`, `epi-encode`, `gue-splice`, `hep-jetclass`, `hpancreas`, `llm4mat-jarvis`, `med3d-ct`, `micro-bbbc021`, `mol-multispectra`, `mol3d-qm9`, `mpbind-ba1`, `msms-massspecgym`, `neuro-fmri`, `nmr-elucidation`, `pde-well`, `qm9s-allspectra`, `scits-neu06`, `scits-phu01`, `sensor-pamap2`, `simxrd-ol`, `video-livecell`, `weather-era5`, `wsi-pathology`. See [Registered datasets](/docs/guides/evaluation/#datasets). |
 | `--references` | Yes | Path to the frozen dataset reference file or directory (e.g., SciTS `meta_data.jsonl`). |
 | `--responses` | Yes | Path to predictions JSONL containing `eval_id`, `content`, and optional `status` / `run_id`. |
 | `--out-dir` | No | Directory where `summary.json` and `scores.jsonl` are written. |
@@ -33,7 +33,7 @@ scip eval score --task <TASK> --references <PATH> --responses <PATH> [--out-dir 
 | `--workers` | No | Worker processes for datasets with parallel metrics such as `qm9s-allspectra` (default: `1`). |
 | `--format` | No | Stdout output format: `json` (default) or `markdown` summary table. |
 
-Most datasets require only the Python 3.12 standard library on CPU; optional runtime extras apply to `atom3d-psr` (`scipy`, with `lmdb` only for raw LMDB input extraction), `hpancreas` (`h5py`), and `qm9s-allspectra` / `nmr-elucidation` (`rdkit`, `myopic-mces`, `pulp`). The command prints `summary.json` to stdout.
+Most datasets require only the Python 3.12 standard library on CPU; optional runtime extras apply to `atom3d-psr` (`scipy`, with `lmdb` only for raw LMDB input extraction), `hpancreas` (`h5py`), `mol-multispectra` (`rdkit`), and `qm9s-allspectra` / `nmr-elucidation` (`rdkit`, `myopic-mces`, `pulp`). The command prints `summary.json` to stdout.
 
 ## Output files {#outputs}
 

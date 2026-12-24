@@ -1,5 +1,5 @@
 ---
-title: 心电图（ECG）
+title: 心电与可穿戴传感
 linkTitle: 心电图
 description: 12 导联心电生理时间序列模态介绍、常见公开数据集与 SciTS PHU01 诊断分类实测效果。
 weight: 70
@@ -31,3 +31,9 @@ Sage-SciPerception 对原始 500 Hz 12 导联记录降采样至 250 Hz（取中�
 - 技术参数与配置细节：[SciTS PHU01 任务规格卡](/docs/tasks/ecg-phu01/)
 - 公开推理示例：[`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py)
 - 公开训练样例：[HF `samples/ecg/phu01/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/ecg/phu01)
+## v0.4.0 扩展：可穿戴多轴 IMU 传感（`sensor-pamap2`）
+
+`v0.4.0` 在本模态分组中新增**多轴可穿戴惯性传感活动识别**（**PAMAP2 100 Hz**，`pamap2-har-subject-disjoint-v1`，受试者隔离测试集）。使用冻结 **MOMENT-1-base** 与传感统计特征（`[40, 776]`）、离散模态索引（`modality.npy`）及 12 类校准读出（`side.npy`），取得 **Macro-F1 = 88.32%**、**准确率 = 90.93%**。
+
+- 技术参数与配置细节：[PAMAP2 可穿戴传感任务规格卡](/docs/tasks/sensor-pamap2/)
+- 公开训练样例：[HF `samples/sensor/sensor-pamap2/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/sensor/sensor-pamap2)

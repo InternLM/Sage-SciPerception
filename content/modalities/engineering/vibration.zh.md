@@ -1,5 +1,5 @@
 ---
-title: 工业振动
+title: 工业振动与流体 PDE
 linkTitle: 工业振动
 description: 联合纯原始 SciTS 权重支持的旋转机械轴承振动故障诊断模态介绍及实测效果。
 weight: 20
@@ -28,3 +28,9 @@ Sage-SciPerception 通过联合训练的纯原始 **TimeSeriesEncoder** 与统�
 
 - 评测入口：[`tools/eval_scits_glm53_checkpoint.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/tools/eval_scits_glm53_checkpoint.py)
 - 公开原始训练样例：[HF `samples/timeseries/scits/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/timeseries/scits)
+## v0.4.0 扩展：二维时空流体动力学 PDE 场（`pde-well`）
+
+`v0.4.0` 在本模态分组中新增**二维时空流体辐射冷却 PDE 场分类**（**The Well `turbulent_radiative_layer_2D`**，`the-well-trl2d-tcool-v1`）。使用冻结 **Poseidon-B** 时空场表征（`[65, 768]`）与 9 类校准读出（`side.npy`），取得 **Macro-F1 = 74.11%**、**`log10` MAE = 0.0672**。
+
+- 技术参数与配置细节：[The Well 2D PDE 任务规格卡](/docs/tasks/pde-well/)
+- 公开训练样例：[HF `samples/pde/pde-well/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/pde/pde-well)

@@ -1,5 +1,5 @@
 ---
-title: Electrocardiogram (ECG)
+title: ECG & Wearable Sensors
 linkTitle: ECG
 description: 12-lead ECG physiological time-series overview, common clinical datasets, and SciTS PHU01 results.
 weight: 70
@@ -31,3 +31,9 @@ Sage-SciPerception resamples 500 Hz 12-lead recordings to 250 Hz (central 9 s, 0
 - Checkpoint specification: [SciTS PHU01 task reference](/docs/tasks/ecg-phu01/)
 - Inference example: [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py)
 - Public training slice: [`samples/ecg/phu01/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/ecg/phu01)
+## v0.4.0 Extension: Wearable IMU Sensors (`sensor-pamap2`)
+
+In `v0.4.0`, this modality group expands to **multi-axis wearable IMU sensing** via **PAMAP2 100 Hz** (`pamap2-har-subject-disjoint-v1`, subject-disjoint test split). Frozen **MOMENT-1-base** + sensor-statistics tokens (`[40, 776]`), discrete modality index (`modality.npy`), and 12-class calibrated HAR readout (`side.npy`) reach **Macro-F1 = 88.32%** and **Accuracy = 90.93%**.
+
+- Checkpoint specification: [PAMAP2 Wearable IMU task reference](/docs/tasks/sensor-pamap2/)
+- Public training slice: [`samples/sensor/sensor-pamap2/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/sensor/sensor-pamap2)

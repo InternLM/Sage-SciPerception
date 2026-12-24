@@ -1,5 +1,5 @@
 ---
-title: X-ray Diffraction (XRD)
+title: XRD & Electron Microscopy
 linkTitle: X-ray Diffraction
 description: Powder X-ray diffraction overview, common datasets, and SimXRD OL crystal-system classification results.
 weight: 30
@@ -30,3 +30,9 @@ Distinguishing the seven crystal systems depends on subtle peak splitting, relat
 - Checkpoint specification: [SimXRD OL task reference](/docs/tasks/xrd-simxrd/)
 - Inference example: [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py)
 - Public training slice: [`samples/xrd/simxrd/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/xrd/simxrd)
+## v0.4.0 Extension: Materials SEM Electron Microscopy (`em-uhcsdb`)
+
+In `v0.4.0`, this modality group expands to **materials scanning electron microscopy (SEM)** via **UHCSDB** (`uhcsdb-microconstituent-v1`). Frozen **DINOv2-base** multi-scale micrograph tokens (`[48, 768]`) paired with a 7-class calibrated microconstituent readout (`side.npy`) reach **Macro-F1 = 61.38%** and **Accuracy = 81.39%**.
+
+- Checkpoint specification: [UHCSDB SEM task reference](/docs/tasks/em-uhcsdb/)
+- Public training slice: [`samples/em/em-uhcsdb/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/em/em-uhcsdb)

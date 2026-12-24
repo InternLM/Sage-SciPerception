@@ -8,7 +8,7 @@ icon: fa-solid fa-graduation-cap
 
 [TrainKit](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/README.md) 基于 [XTuner](https://github.com/InternLM/xtuner) 训练科学投影模块。XTuner 负责训练器、FSDP、打包、调度器、损失与优化器；TrainKit 增加投影模块、提示词与监督掩码、打包序列中的载荷注入，以及推理示例和 [EvalKit](/docs/guides/evaluation/) 可直接读取的导出格式。
 
-TrainKit 通过 `scip-train preflight`（`neu06-preflight` 作为向后兼容别名保留）与 [`recipes/projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/projector_sft.py) 支持全部 {{% stat "checkpoints" %}} 组已发布的 `atom` 投影模块（{{% stat "modalities" %}} 类模态），涵盖可选的 `discrete`、`side`、`readout`、`task_head`、`output_scale`、`depth` 组件、多对象与 `atom_numbering` 提示词、纯原始波形联合 `TimeSeriesEncoder` + Projector 训练（`sage-training-raw-v1`、`SCIP_ENCODER_GRAD_CKPT=1`），以及单节点 EP8 冻结 FP8 专家训练（`SCIP_FP8_EXPERTS`、`SCIP_TRAIN_SIDE_ONLY=1`）。[`recipes/neu06_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/neu06_projector.py) 仍然保留，用于 NEU06 的严格校验。
+TrainKit 通过 `scip-train preflight`（`neu06-preflight` 作为向后兼容别名保留）与 [`recipes/projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/projector_sft.py) 支持全部 {{% stat "checkpoints" %}} 组已发布的 `atom` 与统一协同 `synergistic`（`trainkit.modalities.synergistic`）投影模块（{{% stat "modalities" %}} 类模态），涵盖可选的 `discrete`、`side`、`readout`、`task_head`、`output_scale`、`depth` 组件、多对象与 `atom_numbering` 提示词、多模态温度混合调度（`trainkit.mixture`）、纯原始波形联合 `TimeSeriesEncoder` + Projector 训练（`sage-training-raw-v1`、`SCIP_ENCODER_GRAD_CKPT=1`），以及单节点 EP8 冻结 FP8 专家训练（`SCIP_FP8_EXPERTS`、`SCIP_TRAIN_SIDE_ONLY=1`）。[`recipes/neu06_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/neu06_projector.py) 仍然保留，用于 NEU06 的严格校验。
 
 下文的完整示例是 [SciTS NEU06 睡眠分期](/docs/tasks/eeg-neu06/)，也是首个公开配方。全部 {{% stat "checkpoints" %}} 组已发布任务的 2-row 训练样例均托管于 [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training)。
 
@@ -30,8 +30,8 @@ TrainKit 通过 `scip-train preflight`（`neu06-preflight` 作为向后兼容别
     index.jsonl         # 逐科学对象索引
     offsets.npy         # 逐对象特征切片偏移
     nodes.npy           # 冻结编码器状态或谱图片段数组
-    modality.npy        # 可选离散通道（如 spectra/qm9s 的三路光谱索引）
-    side.npy            # 可选科学读出侧通道（rna/ncrna 序列概率、protein-seq/mpbind 逐残基读出）
+    modality.npy        # 可选离散通道（spectra/qm9s、nmr-elucidation、sensor-pamap2、cat-oc20、mol-multispectra）
+    side.npy            # 可选科学读出侧通道（rna/ncrna、mpbind、hpancreas 及 v0.3.0/v0.4.0 各模态）
 ```
 
 | 模态 / 任务 | 样例路径与 HF 配置 | 上游数据集 | 特征表示（`nodes.npy` / 附加通道） |
@@ -53,6 +53,20 @@ TrainKit 通过 `scip-train preflight`（`neu06-preflight` 作为向后兼容别
 | [核磁共振（`nmr/nmr-elucidation`）](/docs/tasks/nmr-elucidation/) | `samples/nmr/nmr-elucidation`（`nmr-elucidation`） | Alberts 1H+13C NMR（`nmiracle-datasets`） | `[128, 256]` 1D ResNet-Transformer + `modality.npy` + `side.npy`（`[2, 64]`） |
 | [气象三维网格（`weather/weather-era5`）](/docs/tasks/weather-era5/) | `samples/weather/weather-era5`（`weather-era5`） | WeatherBench2 ERA5 5.625° | `[130, 1024]` ClimaX 状态 + `side.npy`（`[2, 4]`） |
 | [串联质谱（`msms/msms-massspecgym`）](/docs/tasks/msms-massspecgym/) | `samples/msms/msms-massspecgym`（`msms-massspecgym`） | MassSpecGym（MCES 隔离） | `[100, 1024]` DreaMS SSL 状态 + `side.npy`（`[2, 8]`） |
+| [可穿戴多轴传感（`sensor/sensor-pamap2`）](/docs/tasks/sensor-pamap2/) | `samples/sensor/sensor-pamap2`（`sensor-pamap2`） | PAMAP2 100 Hz IMU | `[80, 776]` MOMENT-1-base 状态 + `modality.npy` + `side.npy`（`[2, 12]`） |
+| [3D 医学体积 CT（`med3d/med3d-ct`）](/docs/tasks/med3d-ct/) | `samples/med3d/med3d-ct`（`med3d-ct`） | MedMNIST3D OrganMNIST3D | `[132, 768]` M3D-CLIP 状态 + `side.npy`（`[2, 11]`） |
+| [材料扫描电镜（`em/em-uhcsdb`）](/docs/tasks/em-uhcsdb/) | `samples/em/em-uhcsdb`（`em-uhcsdb`） | UHCSDB 钢材电镜图 | `[96, 768]` DINOv2-base 状态 + `side.npy`（`[2, 7]`） |
+| [高能物理粒子喷注（`hep/hep-jetclass`）](/docs/tasks/hep-jetclass/) | `samples/hep/hep-jetclass`（`hep-jetclass`） | CERN JetClass-II | `[92, 128]` ParT 粒子点云状态 + `side.npy`（`[2, 10]`） |
+| [全切片病理（`wsi/wsi-pathology`）](/docs/tasks/wsi-pathology/) | `samples/wsi/wsi-pathology`（`wsi-pathology`） | PatchCamelyon（Camelyon16） | `[44, 768]` Phikon ViT-B/16 状态 + `side.npy`（`[2, 2]`） |
+| [生物声学谱图（`audio/audio-beans`）](/docs/tasks/audio-beans/) | `samples/audio/audio-beans`（`audio-beans`） | BEANS ENAbirds | `[130, 768]` AST 声谱状态 + `side.npy`（`[2, 33]`） |
+| [卫星多光谱遥感（`eo/eo-eurosat`）](/docs/tasks/eo-eurosat/) | `samples/eo/eo-eurosat`（`eo-eurosat`） | EuroSAT 13 波段 Sentinel-2 | `[130, 1024]` Clay v1.5 状态 + `side.npy`（`[2, 10]`） |
+| [催化表面 3D 原子系统（`catalysis/cat-oc20`）](/docs/tasks/cat-oc20/) | `samples/catalysis/cat-oc20`（`cat-oc20`） | OC20 IS2RE OOD | `[139, 512]` EquiformerV2-31M 状态 + `modality.npy` + `side.npy`（`[2, 32]`） |
+| [多谱分子跨仪器（`mol-multispectra/mol-multispectra`）](/docs/tasks/mol-multispectra/) | `samples/mol-multispectra/mol-multispectra`（`mol-multispectra`） | QM9 / Multi-Spectra / MassSpecGym | `[64, 256]` MultiSpectraAligner 状态 + `modality.npy` + `side.npy`（`[2, 64]`） |
+| [多谱分子无读出（`mol-multispectra/mol-multispectra-noside`）](/docs/tasks/mol-multispectra-noside/) | `samples/mol-multispectra/mol-multispectra-noside`（`mol-multispectra-noside`） | QM9 / Multi-Spectra / MassSpecGym | `[64, 256]` MultiSpectraAligner 状态 + `modality.npy`（无读出） |
+| [活细胞显微延时视频（`video/video-livecell`）](/docs/tasks/video-livecell/) | `samples/video/video-livecell`（`video-livecell`） | LIVECell 8 细胞系视频 | `[80, 1024]` V-JEPA 2 tubelet 状态 + `side.npy`（`[2, 8]`） |
+| [2D 流体 PDE 场视频（`pde/pde-well`）](/docs/tasks/pde-well/) | `samples/pde/pde-well`（`pde-well`） | The Well `turbulent_radiative_layer_2D` | `[130, 768]` Poseidon-B 状态 + `side.npy`（`[2, 9]`） |
+| [表观基因组染色质轨迹（`epi/epi-encode`）](/docs/tasks/epi-encode/) | `samples/epi/epi-encode`（`epi-encode`） | ENCODE GRCh38 K562 | `[130, 3072]` Enformer 染色质状态 + `side.npy`（`[2, 5]`） |
+| [静息态 fMRI 脑连接组（`neuro/neuro-fmri`）](/docs/tasks/neuro-fmri/) | `samples/neuro/neuro-fmri`（`neuro-fmri`） | ABIDE-I PCP CC400 | `[132, 768]` BrainLM-111M 状态 + `side.npy`（`[2, 2]`） |
 
 每份两行切片均保留真实的 `array_index` 与重映射后的偏移，可直接跑通 `scip-train preflight`。需要完整训练切分时，可按[完整数据集申请说明](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training#full-training-data)或[仓库 Issue](https://github.com/InternLM/Sage-SciPerception/issues/new)联系。
 

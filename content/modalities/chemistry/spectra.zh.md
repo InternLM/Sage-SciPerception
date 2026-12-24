@@ -33,3 +33,9 @@ url: /zh/modalities/spectra/
 - 技术参数与配置细节：[QM9S 任务规格卡](/docs/tasks/spectra-qm9s/)
 - 公开推理示例：[`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py)（支持 `--discrete` 与 `--sample-dir`）
 - 公开训练样例：[HF `samples/spectra/qm9s/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/spectra/qm9s)
+## v0.4.0 旗舰任务：多谱分子跨仪器对齐与结构解析（`mol-multispectra`）
+
+`v0.4.0` 发布**多谱分子跨仪器对齐、补全、de novo 结构解析与物理 Verifier / RLVR**（`mol-multispectra-v1`），融合 3D 构象、IR/Raman/UV-Vis、1H/13C NMR 与 MS/MS（27,271 个唯一分子，0 Murcko 骨架泄漏）。同时发布 with-side（**Tanimoto = 0.2490**）与无读出 `no-side` + 2 轮 RDKit 物理 Verifier 迭代（**Tanimoto = 0.2790**、**InChIKey14@1 = 7.08%**，4 模态交集达 **23.53%**）两组权重。
+
+- 技术参数与配置细节：[多谱分子（with-side）](/docs/tasks/mol-multispectra/) · [多谱分子（no-side + RLVR）](/docs/tasks/mol-multispectra-noside/)
+- 公开训练样例：[HF `mol-multispectra`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/mol-multispectra/mol-multispectra) · [HF `mol-multispectra-noside`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/mol-multispectra/mol-multispectra-noside)

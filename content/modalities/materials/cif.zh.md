@@ -1,5 +1,5 @@
 ---
-title: 晶体（CIF / Crystal Graph）
+title: 晶体与催化表面
 linkTitle: 晶体
 description: 三维周期性晶体结构模态介绍、常见材料数据库与 JARVIS-DFT 形成能预测实测效果。
 weight: 20
@@ -33,3 +33,9 @@ url: /zh/modalities/cif/
 - 技术参数与配置细节：[CIF/JARVIS 任务规格卡](/docs/tasks/cif-jarvis/)
 - 公开推理示例：[`examples/vllm_cif.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_cif.py) 与 [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py)（支持双晶体多对象比较）
 - 公开训练样例：[HF `samples/cif/jarvis/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/cif/jarvis)
+## v0.4.0 扩展：催化表面三维原子系统（`cat-oc20`）
+
+`v0.4.0` 在本模态分组中新增**催化表面三维原子吸附能预测**（**OC20 IS2RE OOD**，`oc20-is2re-ood-v1`）。使用冻结 **EquiformerV2-31M** 提取变长 512 维原子状态，结合基底/吸附物离散索引（`modality.npy`）与 32 维校准能量读出（`side.npy`），取得 **MAD/MAE = 2.60**（**MAE = 0.6283 eV**）。
+
+- 技术参数与配置细节：[OC20 IS2RE OOD 任务规格卡](/docs/tasks/cat-oc20/)
+- 公开训练样例：[HF `samples/catalysis/cat-oc20/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/catalysis/cat-oc20)

@@ -1,5 +1,5 @@
 ---
-title: Electroencephalogram (EEG)
+title: Neuroimaging & 3D Medical CT
 linkTitle: EEG
 description: Scalp EEG time-series overview, common datasets, and full end-to-end SciTS NEU06 sleep-staging results.
 weight: 80
@@ -31,3 +31,9 @@ Sage-SciPerception applies a 0.3–40 Hz fourth-order Butterworth bandpass filte
 - Checkpoint specification: [SciTS NEU06 task reference](/docs/tasks/eeg-neu06/)
 - Full walkthrough: [NEU06 example](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/neu06/README.md) · [Book: End-to-end evaluation](/book/04-end-to-end-eval/)
 - Inference & training slice: [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py) · [`samples/eeg/neu06/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/eeg/neu06)
+## v0.4.0 Extensions: 3D Volumetric CT (`med3d-ct`) & Resting-State fMRI (`neuro-fmri`)
+
+In `v0.4.0`, this modality group expands to **3D volumetric medical imaging** and **resting-state fMRI connectomics**:
+
+- **3D Volumetric CT (`med3d-ct`, `medmnist3d-organ-v1`)**: Frozen **M3D-CLIP** 64³ CT volume tokens (`[66, 768]`) + 11-class calibrated organ readout (`side.npy`) reach **Macro-F1 = 90.05%** / **Accuracy = 89.34%**. See [OrganMNIST3D CT task reference](/docs/tasks/med3d-ct/) and [`samples/med3d/med3d-ct/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/med3d/med3d-ct).
+- **Resting-State fMRI (`neuro-fmri`, `abide-pcp-cc400-v1`)**: Frozen **BrainLM-111M** + Craddock-400 connectome tokens (`[66, 768]`) + 2-class calibrated diagnostic readout (`side.npy`) reach **Macro-F1 = 55.94%** / **Accuracy = 57.98%**. See [ABIDE-I CC400 fMRI task reference](/docs/tasks/neuro-fmri/) and [`samples/neuro/neuro-fmri/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/neuro/neuro-fmri).

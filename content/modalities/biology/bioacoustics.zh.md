@@ -1,5 +1,5 @@
 ---
-title: 生物声学
+title: 生物声学与声谱图
 linkTitle: 生物声学
 description: 联合纯原始 SciTS 权重支持的动物鸣声与野生生物声学分类模态介绍及实测效果。
 weight: 50
@@ -30,3 +30,9 @@ Sage-SciPerception 通过联合训练的纯原始 **TimeSeriesEncoder** 与统�
 
 - 评测入口：[`tools/eval_scits_glm53_checkpoint.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/tools/eval_scits_glm53_checkpoint.py)
 - 公开原始训练样例：[HF `samples/timeseries/scits/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/timeseries/scits)
+## v0.4.0 扩展：二维生物声学谱图多标签分类（`audio-beans`）
+
+`v0.4.0` 在 `timeseries/scits` 原始声学波形之外，新增**二维生物声学谱图多标签分类**（**BEANS ENAbirds**，`beans-enabirds-v1`）。使用冻结 **AST** 声谱编码器表征（`[65, 768]`）与 33 维校准多标签读出（`side.npy`），取得 **Macro-F1 = 33.54%**、**Sample-F1 = 66.39%**。
+
+- 技术参数与配置细节：[BEANS ENAbirds 任务规格卡](/docs/tasks/audio-beans/)
+- 公开训练样例：[HF `samples/audio/audio-beans/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/audio/audio-beans)

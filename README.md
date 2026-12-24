@@ -27,4 +27,4 @@ hugo --cleanDestinationDir --gc --minify --environment production --printPathWar
 python3 scripts/check_site.py --public-dir public --base-path /Sage-SciPerception
 ```
 
-A push to this branch builds, checks links, and publishes the site.
+To publish the static site locally to `gh-pages`, run `bash scripts/deploy_pages.sh` after verification.

@@ -1,5 +1,5 @@
 ---
-title: DNA (Genomic Sequences)
+title: DNA & Epigenomics
 linkTitle: DNA
 description: Genomic DNA sequence overview, common benchmarks, and GUE splice-site classification results.
 weight: 50
@@ -30,3 +30,9 @@ Sage-SciPerception pairs **DNABERT-2** task-adapted probability readouts (`[1, 3
 - Checkpoint specification: [GUE splice task reference](/docs/tasks/dna-splice/)
 - Inference example: [`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py)
 - Public training slice: [`samples/dna/splice/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/dna/splice)
+## v0.4.0 Extension: Epigenomics & Chromatin Tracks (`epi-encode`)
+
+In `v0.4.0`, this modality group expands to **epigenomic chromatin regulatory tracks** via **ENCODE GRCh38 K562** (`encode-k562-chromatin-v1`, chr8/chr9 chromosome-disjoint test split). Strand-equivariant 3,072-dim **Enformer** tokens (`[65, 3072]`) paired with a 5-state calibrated readout (`side.npy`) reach **Macro-F1 = 62.63%** and **Accuracy = 62.76%**.
+
+- Checkpoint specification: [ENCODE K562 Chromatin task reference](/docs/tasks/epi-encode/)
+- Public training slice: [`samples/epi/epi-encode/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/epi/epi-encode)

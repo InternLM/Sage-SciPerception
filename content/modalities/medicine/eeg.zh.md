@@ -1,5 +1,5 @@
 ---
-title: 脑电图（EEG）
+title: 脑电、脑成像与 3D 医学影像
 linkTitle: 脑电图
 description: 头皮脑电时间序列模态介绍、常见公开数据集，以及 SciTS NEU06 睡眠分期全链路实测效果。
 weight: 80
@@ -31,3 +31,9 @@ Sage-SciPerception 对 30 秒 Fpz-Cz 单通道脑电执行 0.3–40 Hz 四阶 Bu
 - 技术参数与配置细节：[SciTS NEU06 任务规格卡](/docs/tasks/eeg-neu06/)
 - 完整端到端示例：[NEU06 示例指南](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/neu06/README.md) · [教程：端到端评测](/book/04-end-to-end-eval/)
 - 公开推理与训练入口：[`examples/vllm_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/examples/vllm_projector.py) · [HF `samples/eeg/neu06/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/eeg/neu06)
+## v0.4.0 扩展：3D 医学体积 CT（`med3d-ct`）与静息态 fMRI 脑连接组（`neuro-fmri`）
+
+`v0.4.0` 在本模态分组中新增**三维医学体积影像**与**静息态功能磁共振脑连接组**：
+
+- **3D 腹部医学体积 CT（`med3d-ct`，`medmnist3d-organ-v1`）**：冻结 **M3D-CLIP** 64³ 体积 CT 表征（`[66, 768]`）+ 11 类器官校准读出（`side.npy`），取得 **Macro-F1 = 90.05%**、**准确率 = 89.34%**。见 [OrganMNIST3D CT 任务规格卡](/docs/tasks/med3d-ct/) 与 [HF `samples/med3d/med3d-ct/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/med3d/med3d-ct)。
+- **静息态 fMRI 脑连接组（`neuro-fmri`，`abide-pcp-cc400-v1`）**：冻结 **BrainLM-111M** + CC400 连接组表征（`[66, 768]`）+ 2 类诊断校准读出（`side.npy`），取得 **Macro-F1 = 55.94%**、**准确率 = 57.98%**。见 [ABIDE-I CC400 fMRI 任务规格卡](/docs/tasks/neuro-fmri/) 与 [HF `samples/neuro/neuro-fmri/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/neuro/neuro-fmri)。

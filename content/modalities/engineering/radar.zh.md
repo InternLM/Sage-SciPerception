@@ -1,5 +1,5 @@
 ---
-title: 雷达信号
+title: 雷达信号与高能物理喷注
 linkTitle: 雷达信号
 description: 联合纯原始 SciTS 权重支持的雷达回波分段与调制波形分类模态介绍及实测效果。
 weight: 10
@@ -29,3 +29,9 @@ Sage-SciPerception 通过联合训练的纯原始 **TimeSeriesEncoder** 与统�
 
 - 评测入口：[`tools/eval_scits_glm53_checkpoint.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/tools/eval_scits_glm53_checkpoint.py)
 - 公开原始训练样例：[HF `samples/timeseries/scits/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/timeseries/scits)
+## v0.4.0 扩展：高能物理粒子喷注点云（`hep-jetclass`）
+
+`v0.4.0` 在本模态分组中新增**大型强子对撞机（LHC）粒子喷注分类**（**CERN JetClass-II**，`jetclass2-10class-v1`）。使用冻结 **ParT**（`ParT_full.pt`）提取变长 128 维粒子点云表征（`[<=128, 128]`）并结合 10 类校准读出（`side.npy`），取得 **Macro-F1 = 66.97%**、**准确率 = 66.92%**。
+
+- 技术参数与配置细节：[CERN JetClass-II 任务规格卡](/docs/tasks/hep-jetclass/)
+- 公开训练样例：[HF `samples/hep/hep-jetclass/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/hep/hep-jetclass)

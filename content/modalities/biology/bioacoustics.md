@@ -1,5 +1,5 @@
 ---
-title: Bioacoustics
+title: Bioacoustics & Audio Spectrograms
 linkTitle: Bioacoustics
 description: Wildlife vocalization and acoustic ecology classification supported by the unified SciTS checkpoint.
 weight: 50
@@ -30,3 +30,9 @@ Sage-SciPerception encodes raw bioacoustic waveforms online via the jointly trai
 
 - Evaluation script: [`tools/eval_scits_glm53_checkpoint.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/tools/eval_scits_glm53_checkpoint.py)
 - Public raw training slice: [`samples/timeseries/scits/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/timeseries/scits)
+## v0.4.0 Extension: 2D Bioacoustic Spectrograms (`audio-beans`)
+
+In `v0.4.0`, alongside raw acoustic waveforms in `timeseries/scits`, this group adds **2D bioacoustic spectrogram multi-label classification** via **BEANS ENAbirds** (`beans-enabirds-v1`). Frozen **AST** (`MIT/ast-finetuned-audioset-10-10-0.4593`) spectrogram tokens (`[65, 768]`) + 33-dim calibrated multi-label readout (`side.npy`) reach **Macro-F1 = 33.54%** and **Sample-F1 = 66.39%**.
+
+- Checkpoint specification: [BEANS ENAbirds task reference](/docs/tasks/audio-beans/)
+- Public training slice: [`samples/audio/audio-beans/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/audio/audio-beans)

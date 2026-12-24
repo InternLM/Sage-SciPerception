@@ -8,7 +8,7 @@ icon: fa-solid fa-graduation-cap
 
 [TrainKit](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/README.md) trains a scientific projector with [XTuner](https://github.com/InternLM/xtuner). XTuner owns the trainer, FSDP, packing, the scheduler, the losses and the optimizer; TrainKit adds the projector, the prompt and supervision mask, payload injection into the packed sequence, and an export that the inference example and [EvalKit](/docs/guides/evaluation/) read unchanged.
 
-TrainKit covers all {{% stat "checkpoints" %}} published `atom` projector releases ({{% stat "modalities" %}} modalities) through `scip-train preflight` (`neu06-preflight` remains available as a backward-compatible alias) and [`recipes/projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/projector_sft.py), which support optional `discrete`, `side`, `readout`, `task_head`, `output_scale` and `depth` components, multi-object and `atom_numbering` prompts, pure-raw joint `TimeSeriesEncoder` + projector training (`sage-training-raw-v1`, `SCIP_ENCODER_GRAD_CKPT=1`), and single-node EP8 frozen-FP8 training (`SCIP_FP8_EXPERTS`, `SCIP_TRAIN_SIDE_ONLY=1`). [`recipes/neu06_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/neu06_projector.py) remains available for strict NEU06 validation.
+TrainKit covers all {{% stat "checkpoints" %}} published `atom` and unified `synergistic` (`trainkit.modalities.synergistic`) projector releases ({{% stat "modalities" %}} modalities) through `scip-train preflight` (`neu06-preflight` remains available as a backward-compatible alias) and [`recipes/projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/projector_sft.py), which support optional `discrete`, `side`, `readout`, `task_head`, `output_scale` and `depth` components, multi-object and `atom_numbering` prompts, multi-modal temperature mixture scheduling (`trainkit.mixture`), pure-raw joint `TimeSeriesEncoder` + projector training (`sage-training-raw-v1`, `SCIP_ENCODER_GRAD_CKPT=1`), and single-node EP8 frozen-FP8 training (`SCIP_FP8_EXPERTS`, `SCIP_TRAIN_SIDE_ONLY=1`). [`recipes/neu06_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/neu06_projector.py) remains available for strict NEU06 validation.
 
 The worked example below is [SciTS NEU06 sleep staging](/docs/tasks/eeg-neu06/), the first published recipe. Training samples for all {{% stat "checkpoints" %}} releases are published at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training).
 
@@ -30,8 +30,8 @@ Runnable two-row exports for all {{% stat "checkpoints" %}} verified releases ({
     index.jsonl         # per-object metadata
     offsets.npy         # slice boundaries per object
     nodes.npy           # frozen encoder states or spectral patch arrays
-    modality.npy        # optional discrete channel (3-way index for spectra/qm9s)
-    side.npy            # optional scientific readout channel (rna/ncrna, protein-seq/mpbind)
+    modality.npy        # optional discrete channel (spectra/qm9s, nmr-elucidation, sensor-pamap2, cat-oc20, mol-multispectra)
+    side.npy            # optional scientific readout channel (rna/ncrna, mpbind, hpancreas, and v0.3.0/v0.4.0 modalities)
 ```
 
 | Modality / task | Sample path & HF config | Upstream dataset | Representation (`nodes.npy` / extra) |
@@ -53,6 +53,20 @@ Runnable two-row exports for all {{% stat "checkpoints" %}} verified releases ({
 | [NMR Spectra (`nmr/nmr-elucidation`)](/docs/tasks/nmr-elucidation/) | `samples/nmr/nmr-elucidation` (`nmr-elucidation`) | Alberts 1H+13C NMR (`nmiracle-datasets`) | `[128, 256]` 1D ResNet-Transformer + `modality.npy` + `side.npy` (`[2, 64]`) |
 | [Weather 3D Grids (`weather/weather-era5`)](/docs/tasks/weather-era5/) | `samples/weather/weather-era5` (`weather-era5`) | WeatherBench2 ERA5 5.625° | `[130, 1024]` ClimaX tokens + `side.npy` (`[2, 4]`) |
 | [Tandem Mass Spec (`msms/msms-massspecgym`)](/docs/tasks/msms-massspecgym/) | `samples/msms/msms-massspecgym` (`msms-massspecgym`) | MassSpecGym (MCES-disjoint) | `[100, 1024]` DreaMS SSL tokens + `side.npy` (`[2, 8]`) |
+| [Wearable IMU Sensors (`sensor/sensor-pamap2`)](/docs/tasks/sensor-pamap2/) | `samples/sensor/sensor-pamap2` (`sensor-pamap2`) | PAMAP2 100 Hz IMU | `[80, 776]` MOMENT-1-base tokens + `modality.npy` + `side.npy` (`[2, 12]`) |
+| [3D Volumetric CT (`med3d/med3d-ct`)](/docs/tasks/med3d-ct/) | `samples/med3d/med3d-ct` (`med3d-ct`) | MedMNIST3D OrganMNIST3D | `[132, 768]` M3D-CLIP tokens + `side.npy` (`[2, 11]`) |
+| [Materials SEM (`em/em-uhcsdb`)](/docs/tasks/em-uhcsdb/) | `samples/em/em-uhcsdb` (`em-uhcsdb`) | UHCSDB steel micrographs | `[96, 768]` DINOv2-base tokens + `side.npy` (`[2, 7]`) |
+| [HEP Particle Jets (`hep/hep-jetclass`)](/docs/tasks/hep-jetclass/) | `samples/hep/hep-jetclass` (`hep-jetclass`) | CERN JetClass-II | `[92, 128]` ParT particle-cloud tokens + `side.npy` (`[2, 10]`) |
+| [Whole-Slide Histopathology (`wsi/wsi-pathology`)](/docs/tasks/wsi-pathology/) | `samples/wsi/wsi-pathology` (`wsi-pathology`) | PatchCamelyon (Camelyon16) | `[44, 768]` Phikon ViT-B/16 tokens + `side.npy` (`[2, 2]`) |
+| [2D Audio Spectrograms (`audio/audio-beans`)](/docs/tasks/audio-beans/) | `samples/audio/audio-beans` (`audio-beans`) | BEANS ENAbirds | `[130, 768]` AST spectrogram tokens + `side.npy` (`[2, 33]`) |
+| [Multispectral Satellite EO (`eo/eo-eurosat`)](/docs/tasks/eo-eurosat/) | `samples/eo/eo-eurosat` (`eo-eurosat`) | EuroSAT 13-band Sentinel-2 | `[130, 1024]` Clay v1.5 tokens + `side.npy` (`[2, 10]`) |
+| [3D Catalyst Surfaces (`catalysis/cat-oc20`)](/docs/tasks/cat-oc20/) | `samples/catalysis/cat-oc20` (`cat-oc20`) | OC20 IS2RE OOD | `[139, 512]` EquiformerV2-31M tokens + `modality.npy` + `side.npy` (`[2, 32]`) |
+| [Multi-Spectra Molecules (`mol-multispectra/mol-multispectra`)](/docs/tasks/mol-multispectra/) | `samples/mol-multispectra/mol-multispectra` (`mol-multispectra`) | QM9 / Multi-Spectra / MassSpecGym | `[64, 256]` MultiSpectraAligner tokens + `modality.npy` + `side.npy` (`[2, 64]`) |
+| [Multi-Spectra Molecules (`mol-multispectra/mol-multispectra-noside`)](/docs/tasks/mol-multispectra-noside/) | `samples/mol-multispectra/mol-multispectra-noside` (`mol-multispectra-noside`) | QM9 / Multi-Spectra / MassSpecGym | `[64, 256]` MultiSpectraAligner tokens + `modality.npy` (readout-free) |
+| [Live-Cell Video (`video/video-livecell`)](/docs/tasks/video-livecell/) | `samples/video/video-livecell` (`video-livecell`) | LIVECell 8-cell-line clips | `[80, 1024]` V-JEPA 2 tubelet tokens + `side.npy` (`[2, 8]`) |
+| [2D Fluid PDE Video (`pde/pde-well`)](/docs/tasks/pde-well/) | `samples/pde/pde-well` (`pde-well`) | The Well `turbulent_radiative_layer_2D` | `[130, 768]` Poseidon-B tokens + `side.npy` (`[2, 9]`) |
+| [Epigenomics Chromatin (`epi/epi-encode`)](/docs/tasks/epi-encode/) | `samples/epi/epi-encode` (`epi-encode`) | ENCODE GRCh38 K562 | `[130, 3072]` Enformer chromatin tokens + `side.npy` (`[2, 5]`) |
+| [Resting-State fMRI (`neuro/neuro-fmri`)](/docs/tasks/neuro-fmri/) | `samples/neuro/neuro-fmri` (`neuro-fmri`) | ABIDE-I PCP CC400 | `[132, 768]` BrainLM-111M tokens + `side.npy` (`[2, 2]`) |
 
 Each two-row slice preserves real `array_index` and remapped offsets so you can run `scip-train preflight` end to end before preparing or requesting a full split (see [Full training data](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training#full-training-data) or [open an issue](https://github.com/InternLM/Sage-SciPerception/issues/new)).
 

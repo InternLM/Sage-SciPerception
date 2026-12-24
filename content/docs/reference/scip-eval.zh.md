@@ -19,13 +19,13 @@ scip doctor --json
 scip eval score --task <TASK> --references <PATH> --responses <PATH> [--out-dir <PATH>] [--only-responded] [--workers <N>] [--format {json,markdown}]
 ```
 
-`scip-eval`（及 `scip eval`）提供 `list`、`doctor` 与 `score` 子命令，并支持以 `--dataset` 作为 `--task` 别名（同时提供 `scip scorecard` 用于生成、校验与渲染社区评测榜单）。当前 `scipkit` 版本为 `0.3.0`。
+`scip-eval`（及 `scip eval`）提供 `list`、`doctor` 与 `score` 子命令，并支持以 `--dataset` 作为 `--task` 别名（同时提供 `scip scorecard` 用于生成、校验与渲染社区评测榜单）。当前 `scipkit` 版本为 `0.4.0`。
 
 ## `scip-eval score` 参数 {#score}
 
 | 选项 | 必填 | 说明 |
 |---|---|---|
-| `--task`、`--dataset` | 是 | `evalkit.datasets.DATASETS` 中注册的 16 个任务 ID：`astro-desi`、`atom3d-psr`、`beacon-ncrna`、`gue-splice`、`hpancreas`、`llm4mat-jarvis`、`micro-bbbc021`、`mol3d-qm9`、`mpbind-ba1`、`msms-massspecgym`、`nmr-elucidation`、`qm9s-allspectra`、`scits-neu06`、`scits-phu01`、`simxrd-ol`、`weather-era5`。详见[已注册数据集](/docs/guides/evaluation/#datasets)。 |
+| `--task`、`--dataset` | 是 | `evalkit.datasets.DATASETS` 中注册的 29 个任务 ID：`astro-desi`、`atom3d-psr`、`audio-beans`、`beacon-ncrna`、`cat-oc20`、`em-uhcsdb`、`eo-eurosat`、`epi-encode`、`gue-splice`、`hep-jetclass`、`hpancreas`、`llm4mat-jarvis`、`med3d-ct`、`micro-bbbc021`、`mol-multispectra`、`mol3d-qm9`、`mpbind-ba1`、`msms-massspecgym`、`neuro-fmri`、`nmr-elucidation`、`pde-well`、`qm9s-allspectra`、`scits-neu06`、`scits-phu01`、`sensor-pamap2`、`simxrd-ol`、`video-livecell`、`weather-era5`、`wsi-pathology`。详见[已注册数据集](/docs/guides/evaluation/#datasets)。 |
 | `--references` | 是 | 冻结参考集文件或目录路径（例如 SciTS `meta_data.jsonl`）。 |
 | `--responses` | 是 | 预测结果 JSONL 路径，每行包含 `eval_id`、`content` 及可选 `status`、`run_id`。 |
 | `--out-dir` | 否 | 输出目录；指定后写入 `summary.json` 与 `scores.jsonl`。 |
@@ -33,7 +33,7 @@ scip eval score --task <TASK> --references <PATH> --responses <PATH> [--out-dir 
 | `--workers` | 否 | 并行指标数据集（如 `qm9s-allspectra`）的工作进程数（默认：`1`）。 |
 | `--format` | 否 | 标准输出格式：`json`（默认）或 `markdown` 汇总表。 |
 
-大多数数据集在 CPU 上仅依赖 Python 3.12 标准库；可选运行时依赖适用于 `atom3d-psr`（`scipy`，仅原始 LMDB 输入提取需 `lmdb`）、`hpancreas`（`h5py`）以及 `qm9s-allspectra` / `nmr-elucidation`（`rdkit`、`myopic-mces`、`pulp`）。命令执行后会在标准输出打印 `summary.json` 的内容。
+大多数数据集在 CPU 上仅依赖 Python 3.12 标准库；可选运行时依赖适用于 `atom3d-psr`（`scipy`，仅原始 LMDB 输入提取需 `lmdb`）、`hpancreas`（`h5py`）、`mol-multispectra`（`rdkit`）以及 `qm9s-allspectra` / `nmr-elucidation`（`rdkit`、`myopic-mces`、`pulp`）。命令执行后会在标准输出打印 `summary.json` 的内容。
 
 ## 输出结构 {#outputs}
 

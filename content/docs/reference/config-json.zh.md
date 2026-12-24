@@ -31,7 +31,7 @@ icon: fa-solid fa-file-code
 | 字段 | 适用范围 | 说明 |
 |---|---|---|
 | `id` | 通用（`atom`） | 架构标识（例如 `"scientific-cif-positions"`）。 |
-| `kind` | 通用 | `"atom"`、`"atom-set"`，或非以上两者时退回 lead projector。 |
+| `kind` | 通用 | `"atom"`、`"synergistic"`（带自适应门控路由的统一多模态 `SynergisticProjector`）、`"atom-set"`，或未设置时退回 lead projector。 |
 | `modality` | 通用（`atom`） | 模态标识（例如 `"cif"`、`"eeg"`、`"spectra"`）。 |
 | `feature_dim` | 通用 | 每个科学 token 或原子的输入特征维度。 |
 | `tokens` | Lead / `atom` | `atom` 配置为 `null`；`LeadProjector` 为整数槽位数。 |

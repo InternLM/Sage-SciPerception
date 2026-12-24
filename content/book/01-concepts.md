@@ -49,6 +49,20 @@ Each suffix below is used with the prefix `glm-5.3-flash/`. A row can represent 
 | `nmr/nmr-elucidation` | 1D ResNet-Transformer 1H+13C NMR tokens, spectrum-type index, and substructure readout | [NMR structure elucidation](/docs/tasks/nmr-elucidation/) |
 | `weather/weather-era5` | ClimaX-5.625° global 3D atmospheric tokens and calibrated 4-regime readout | [WeatherBench2 ERA5 forecast](/docs/tasks/weather-era5/) |
 | `msms/msms-massspecgym` | DreaMS SSL peak tokens and calibrated 8-choice isomer retrieval readout | [Tandem MS/MS retrieval](/docs/tasks/msms-massspecgym/) |
+| `sensor/sensor-pamap2` | MOMENT-1-base 100 Hz IMU tokens, modality index, and calibrated 12-class HAR readout | [Wearable sensor HAR](/docs/tasks/sensor-pamap2/) |
+| `med3d/med3d-ct` | M3D-CLIP 64³ volumetric CT tokens and calibrated 11-class organ readout | [3D abdominal organ CT](/docs/tasks/med3d-ct/) |
+| `em/em-uhcsdb` | DINOv2-base multi-scale SEM tokens and calibrated 7-class microconstituent readout | [Materials SEM microscopy](/docs/tasks/em-uhcsdb/) |
+| `hep/hep-jetclass` | ParT variable-length particle-cloud tokens and calibrated 10-class jet readout | [HEP particle jet tagging](/docs/tasks/hep-jetclass/) |
+| `wsi/wsi-pathology` | Phikon ViT-B/16 histopathology tokens and calibrated metastasis readout | [WSI histopathology](/docs/tasks/wsi-pathology/) |
+| `audio/audio-beans` | AST 2D spectrogram tokens and calibrated 26-species multi-label readout | [Bioacoustic spectrograms](/docs/tasks/audio-beans/) |
+| `eo/eo-eurosat` | Clay v1.5 13-band Sentinel-2 tokens and calibrated 10-class land-use readout | [Multispectral satellite EO](/docs/tasks/eo-eurosat/) |
+| `catalysis/cat-oc20` | EquiformerV2-31M 3D atomic tokens, slab/adsorbate index, and calibrated energy readout | [Catalyst 3D adsorption energy](/docs/tasks/cat-oc20/) |
+| `mol-multispectra/mol-multispectra` | MultiSpectraAligner 3D/IR/Raman/UV/NMR/MS-MS tokens, instrument index, and substructure readout | [Multi-spectra molecular elucidation (with-side)](/docs/tasks/mol-multispectra/) |
+| `mol-multispectra/mol-multispectra-noside` | MultiSpectraAligner multi-instrument tokens and instrument index (readout-free + RDKit verifier) | [Multi-spectra molecular elucidation (no-side + RLVR)](/docs/tasks/mol-multispectra-noside/) |
+| `video/video-livecell` | V-JEPA 2 dual-scale tubelet tokens and calibrated 8-cell-line readout | [Live-cell microscopy video](/docs/tasks/video-livecell/) |
+| `pde/pde-well` | Poseidon-B spatiotemporal PDE tokens and calibrated cooling-time readout | [2D turbulent fluid PDEs](/docs/tasks/pde-well/) |
+| `epi/epi-encode` | Enformer strand-equivariant chromatin tokens and calibrated 5-state readout | [Epigenomics chromatin tracks](/docs/tasks/epi-encode/) |
+| `neuro/neuro-fmri` | BrainLM-111M + CC400 connectome tokens and calibrated diagnostic readout | [Resting-state fMRI connectomics](/docs/tasks/neuro-fmri/) |
 {{< /tbl >}}
 
 Check the [task pages](/docs/tasks/) for the exact representation before generating predictions. Several checkpoints depend on separately obtained scientific encoders or task-adapted weights.

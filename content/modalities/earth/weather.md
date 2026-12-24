@@ -1,5 +1,5 @@
 ---
-title: Meteorology
+title: Weather & Earth Observation
 linkTitle: Meteorology
 description: Temperature, rainfall, and weather station time-series analysis supported by the unified SciTS checkpoint.
 weight: 30
@@ -32,3 +32,9 @@ Sage-SciPerception ingests raw meteorological time series directly through the j
 
 - Evaluation script: [`tools/eval_scits_glm53_checkpoint.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/tools/eval_scits_glm53_checkpoint.py)
 - Public raw training slice: [`samples/timeseries/scits/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/timeseries/scits)
+## v0.4.0 Extension: Multispectral Satellite Earth Observation (`eo-eurosat`)
+
+In `v0.4.0`, this modality group expands to **13-band Sentinel-2 multispectral satellite imagery** via **EuroSAT** (`eurosat-ms-spatial-v1`). Frozen **Clay v1.5** EO foundation-model tokens (`[65, 1024]`) paired with a 10-class calibrated land-use readout (`side.npy`) reach **Macro-F1 = 94.69%** and **Accuracy = 96.41%**.
+
+- Checkpoint specification: [EuroSAT Multispectral EO task reference](/docs/tasks/eo-eurosat/)
+- Public training slice: [`samples/eo/eo-eurosat/`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training/tree/main/samples/eo/eo-eurosat)

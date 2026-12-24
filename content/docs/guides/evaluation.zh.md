@@ -7,7 +7,7 @@ icon: fa-solid fa-ruler
 
 [EvalKit](https://github.com/InternLM/Sage-SciPerception/tree/main/evalkit) 维护版本化评测协议、评分和预测生成循环。评分在 CPU 上运行，不需要 torch、transformers 或网络，只需 Python 3.12 和 [uv](https://docs.astral.sh/uv/)。
 
-EvalKit 已注册全部十六个已发布任务的评测协议（并支持通过 `scip scorecard` 生成与校验社区评测榜单记录），下文以 [SciTS NEU06](/docs/tasks/eeg-neu06/) 作为端到端示例。
+EvalKit 已注册全部 29 个已发布任务的评测协议（并支持通过 `scip scorecard` 生成与校验社区评测榜单记录），下文以 [SciTS NEU06](/docs/tasks/eeg-neu06/) 作为端到端示例。
 
 ## 已注册数据集 {#datasets}
 
@@ -29,6 +29,19 @@ EvalKit 已注册全部十六个已发布任务的评测协议（并支持通过
 | `nmr-elucidation` | [Alberts 1H/13C NMR](/docs/tasks/nmr-elucidation/) | `alberts-nmr-v1` | `rdkit`、`myopic-mces`、`pulp`（分子结构评分） |
 | `weather-era5` | [WeatherBench2 ERA5](/docs/tasks/weather-era5/) | `weatherbench2-synoptic-v1` | 无（仅标准库） |
 | `msms-massspecgym` | [MassSpecGym MS/MS](/docs/tasks/msms-massspecgym/) | `massspecgym-v1` | 无（仅标准库） |
+| `sensor-pamap2` | [PAMAP2 100 Hz IMU](/docs/tasks/sensor-pamap2/) | `pamap2-har-subject-disjoint-v1` | 无（仅标准库） |
+| `med3d-ct` | [OrganMNIST3D 64³ CT](/docs/tasks/med3d-ct/) | `medmnist3d-organ-v1` | 无（仅标准库） |
+| `em-uhcsdb` | [UHCSDB SEM](/docs/tasks/em-uhcsdb/) | `uhcsdb-microconstituent-v1` | 无（仅标准库） |
+| `hep-jetclass` | [CERN JetClass-II](/docs/tasks/hep-jetclass/) | `jetclass2-10class-v1` | 无（仅标准库） |
+| `wsi-pathology` | [PatchCamelyon WSI](/docs/tasks/wsi-pathology/) | `pcam-camelyon16-v1` | 无（仅标准库） |
+| `audio-beans` | [BEANS ENAbirds](/docs/tasks/audio-beans/) | `beans-enabirds-v1` | 无（仅标准库） |
+| `eo-eurosat` | [EuroSAT 13 波段](/docs/tasks/eo-eurosat/) | `eurosat-ms-spatial-v1` | 无（仅标准库） |
+| `cat-oc20` | [OC20 IS2RE OOD](/docs/tasks/cat-oc20/) | `oc20-is2re-ood-v1` | 无（仅标准库） |
+| `mol-multispectra` | [多谱分子跨仪器](/docs/tasks/mol-multispectra-noside/) | `mol-multispectra-v1` | `rdkit`（分子结构与物理 Verifier 评分） |
+| `video-livecell` | [LIVECell 显微延时视频](/docs/tasks/video-livecell/) | `livecell-timelapse-v1` | 无（仅标准库） |
+| `pde-well` | [The Well 2D PDE](/docs/tasks/pde-well/) | `the-well-trl2d-tcool-v1` | 无（仅标准库） |
+| `neuro-fmri` | [ABIDE-I CC400 fMRI](/docs/tasks/neuro-fmri/) | `abide-pcp-cc400-v1` | 无（仅标准库） |
+| `epi-encode` | [ENCODE GRCh38 K562](/docs/tasks/epi-encode/) | `encode-k562-chromatin-v1` | 无（仅标准库） |
 
 ## 为已保存的预测评分 {#score}
 
@@ -89,7 +102,8 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
 | `datasets/__init__.py` | 注册表 `DATASETS` |
 | `contract.py`、`score.py`、`cli.py` | 预测文件读取、评分调度、结果写出和 `scip-eval score` |
 | `generation.py` | 生成循环：并发、记录 `http_status` 的 OpenAI 兼容 `/completions` 请求、运行绑定的追加与续跑 |
-| `glm_prompt_embeds.py` | GLM 加 projector 载荷的 vLLM `prompt_embeds` 适配器（`GlmProjectorPrompt` 与可复用的变长 `GlmProjectorSession`），覆盖全部十六个缓存特征 `atom` 投影模块任务（支持多对象、`atom_numbering`/`payload_labels` 及可选的 `discrete`/`side`/`counts` 透传），运行时需要 torch、transformers、safetensors |
+| `glm_prompt_embeds.py` | GLM 与通用底座的 vLLM `prompt_embeds` 适配器（`GlmProjectorPrompt` 与可复用的变长 `ProjectorSession` / `GlmProjectorSession`），覆盖全部 {{% stat "cached_checkpoints" %}} 个缓存特征投影模块任务（支持多对象、`atom_numbering`/`payload_labels` 及可选的 `discrete`/`side`/`counts` 透传），运行时需要 torch、transformers、safetensors |
+| `transfer.py` | 多模态联合训练的迁移与干扰诊断工具 |
 
 **新增数据集或任务**：在套件模块中实现一个 `EvalDataset` 子类，在 `datasets/__init__.py` 登记，并在 `tests/` 加固定样例。调度和 CLI 不需要改动。
 
