@@ -10,7 +10,11 @@ icon: fa-solid fa-code
 
 ## 命令行下载 {#cli}
 
+安装 `scipkit`（`pip install scipkit`）后可直接使用统一命令 `scip download`，也可在源码根目录直接运行 `load_projector.py`：
+
 ```bash
+scip download <projector_id> [--repo-id REPO_ID] [--revision REVISION] [--local-dir PATH]
+# 或在源码根目录直接运行：
 python load_projector.py <projector_id> [--repo-id REPO_ID] [--revision REVISION] [--local-dir PATH]
 ```
 

@@ -55,7 +55,7 @@ The NEU06 loader checks the count and SHA-256 of its frozen reference pairs. Sco
 
 ## Choose another dataset {#datasets}
 
-Use `--dataset` as an alias for `--task`. Pass `--workers` to set the number of processes for metrics that support parallel scoring, such as QM9S. Install any additional packages into the scoring environment for the corresponding task.
+Run `scip eval list` (or `scip-eval list`) to inspect all 29 registered datasets. Use `--dataset` as an alias for `--task`, `--workers` for parallel metrics such as QM9S or NMR, and `--format markdown` (paired with `scip scorecard`) to generate community benchmark scorecards. Install any optional CPU extras for the corresponding task:
 
 
 | Dataset ID | Evaluation task | Additional CPU dependencies |
@@ -69,6 +69,26 @@ Use `--dataset` as an alias for `--task`. Pass `--workers` to set the number of 
 | `beacon-ncrna` | RNA family classification | — |
 | `mpbind-ba1` | Protein interface sites | — |
 | `simxrd-ol` | Crystal-system classification | — |
+| `hpancreas` | Single-cell annotation | `h5py` (`scipkit[bio]`) |
+| `micro-bbbc021` | Fluorescence microscopy MoA classification | — |
+| `astro-desi` | Optical galaxy spectrum redshift | — |
+| `mol3d-qm9` | 3D molecular HOMO-LUMO gap | — |
+| `nmr-elucidation` | 1H + 13C NMR structure elucidation | `rdkit`, `myopic-mces`, `pulp` |
+| `weather-era5` | 3D atmospheric synoptic regime forecast | — |
+| `msms-massspecgym` | Tandem MS/MS molecular retrieval | — |
+| `sensor-pamap2` | Wearable IMU activity recognition | — |
+| `med3d-ct` | 3D volumetric CT organ classification | — |
+| `em-uhcsdb` | Steel SEM microconstituent classification | — |
+| `hep-jetclass` | 10-class LHC particle jet tagging | — |
+| `wsi-pathology` | Whole-slide histopathology metastasis | — |
+| `audio-beans` | Bioacoustic spectrogram species detection | — |
+| `eo-eurosat` | Multispectral satellite land-use classification | — |
+| `cat-oc20` | 3D catalyst-adsorbate adsorption energy | — |
+| `mol-multispectra` | Multi-spectra molecular de novo elucidation & RLVR verifier | `rdkit` |
+| `video-livecell` | Live-cell time-lapse microscopy video classification | — |
+| `pde-well` | 2D turbulent fluid PDE cooling-time regime | — |
+| `epi-encode` | Epigenomic chromatin state classification | — |
+| `neuro-fmri` | Resting-state fMRI connectome classification | — |
 
 
 Reference formats and protocol versions are linked from the [evaluation guide](/docs/guides/evaluation/).

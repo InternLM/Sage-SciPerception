@@ -55,7 +55,7 @@ NEU06 加载器会检查固定参考集的条数和参考键值对的 SHA-256。
 
 ## 选择其他数据集 {#datasets}
 
-`--dataset` 是 `--task` 的别名。`--workers` 指定支持并行的指标所用的进程数，QM9S 的评分就是一例。若任务有额外依赖，请将相应软件包装到评分环境中。
+运行 `scip eval list`（或 `scip-eval list`）可查看全部 29 个已注册数据集。`--dataset` 是 `--task` 的别名，`--workers` 指定支持并行指标（如 QM9S、NMR）的进程数，`--format markdown`（配合 `scip scorecard`）可生成社区评测榜单条目。若任务有额外依赖，请安装到评分环境中：
 
 
 | 数据集 ID | 评测任务 | 额外 CPU 依赖 |
@@ -69,6 +69,26 @@ NEU06 加载器会检查固定参考集的条数和参考键值对的 SHA-256。
 | `beacon-ncrna` | RNA 家族分类 | — |
 | `mpbind-ba1` | 蛋白质界面位点预测 | — |
 | `simxrd-ol` | 晶系分类 | — |
+| `hpancreas` | 单细胞类型注释 | `h5py`（`scipkit[bio]`） |
+| `micro-bbbc021` | 荧光显微作用机制（MoA）分类 | — |
+| `astro-desi` | 天文光学光谱红移估计 | — |
+| `mol3d-qm9` | 3D 分子 HOMO-LUMO 能隙预测 | — |
+| `nmr-elucidation` | 1H + 13C NMR 分子结构解析 | `rdkit`, `myopic-mces`, `pulp` |
+| `weather-era5` | 三维大气天气型态预报 | — |
+| `msms-massspecgym` | 串联质谱（MS/MS）分子检索 | — |
+| `sensor-pamap2` | 可穿戴 IMU 活动识别 | — |
+| `med3d-ct` | 3D 体积 CT 器官分类 | — |
+| `em-uhcsdb` | 钢材电镜（SEM）显微组织分类 | — |
+| `hep-jetclass` | 高能物理 10 类粒子喷注标记 | — |
+| `wsi-pathology` | 全切片组织病理转移检测 | — |
+| `audio-beans` | 生物声学谱图物种识别 | — |
+| `eo-eurosat` | 多光谱卫星遥感地物分类 | — |
+| `cat-oc20` | 3D 催化表面吸附能预测 | — |
+| `mol-multispectra` | 多谱分子从头解析与 RLVR 物理验证 | `rdkit` |
+| `video-livecell` | 活细胞延时显微视频分类 | — |
+| `pde-well` | 2D 湍流流体 PDE 冷却时间态分类 | — |
+| `epi-encode` | 表观基因组染色质状态分类 | — |
+| `neuro-fmri` | 静息态 fMRI 脑连接组分类 | — |
 
 
 各数据集的参考文件格式与协议版本见[评测指南](/docs/guides/evaluation/)。

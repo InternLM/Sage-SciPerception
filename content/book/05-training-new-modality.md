@@ -9,21 +9,21 @@ linkTitle: Train & Extend
 icon: fa-solid fa-sliders
 ---
 
-TrainKit leaves feature extraction upstream and trains the projector against a frozen GLM-5.3-Flash backbone. XTuner provides the trainer, FSDP, packing, optimizer, and loss. TrainKit supplies the prompt, supervision mask, and insertion of projected payloads into the packed sequence.
+TrainKit trains scientific projectors against a frozen language-model backbone (GLM-5.3-Flash or Qwen3). It supports both frozen-feature exports (`sage-training-data-v1`) and pure-raw joint time-series encoder + projector training (`sage-training-raw-v1`). XTuner provides the trainer, FSDP, packing, optimizer, and loss; TrainKit supplies the projector (`atom` or unified `synergistic`), prompt and supervision mask, and payload injection into the packed sequence.
 
 ## Read a training export {#data}
 
-The [public sample dataset](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) includes an NEU06 example under `samples/eeg/neu06/`. In a `sage-training-data-v1` export:
+The [public sample dataset](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) provides two-row exports for all {{% stat "checkpoints" %}} releases (30 `sage-training-data-v1` slices plus pure-raw `samples/timeseries/scits/`), including NEU06 under `samples/eeg/neu06/`. In a `sage-training-data-v1` export:
 
 - `dataset.json` declares the schema, split JSONL files, and the path to `features.json`. Resolve paths relative to the manifest.
 - A split row describes a training example. Its `array_index` identifies objects in the frozen feature cache, in prompt order.
-- `features.json` describes the cache. `offsets.npy` locates each object's span in `nodes.npy`, which holds its features. Some components also require discrete columns or side features.
+- `features.json` describes the cache. `offsets.npy` locates each object's span in `nodes.npy`, which holds its features. Some components also require discrete columns (`modality.npy`) or side features (`side.npy`).
 
 Use the component's `scientific_inputs` and `prompt` to decide what your export must contain. The [TrainKit reader](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/src/trainkit/dataset.py) shows how the manifest and cache are opened.
 
 ## Check packing before training {#preflight}
 
-Start from the public repository root. Install the [pinned XTuner checkout and dependencies](/docs/guides/training/#install), set `XTUNER` to that checkout, and set `GLM` to the matching local backbone directory. These commands also use `hf` from `huggingface_hub` and the root projector requirements from the [CPU chapter](/book/02-quickstart-cpu/). The preflight reads the projector configuration. The downloaded component weights are available for an optional warm start.
+Start from the public repository root. Install the [pinned XTuner checkout and dependencies](/docs/guides/training/#install), set `XTUNER` to that checkout, and set `GLM` to the matching local backbone directory. These commands also use `hf` from `huggingface_hub` and the root projector requirements from the [CPU chapter](/book/02-quickstart-cpu/). The preflight reads the projector configuration (and automatically dispatches `sage-training-raw-v1` manifests to raw preflight). The downloaded component weights are available for an optional warm start.
 
 ```bash
 WORK=./training-work
@@ -33,8 +33,7 @@ COMPONENT=./checkpoints/projectors/glm-5.3-flash/eeg/neu06
 pip install scipkit   # or from a local checkout: pip install -e .
 hf download internlm/Sage-SciPerception-Training --repo-type dataset \
   --include "samples/eeg/neu06/*" --local-dir "$WORK/training-samples"
-scip download glm-5.3-flash/eeg/neu06 \
-  --revision 7c228fc03394027fed19bda1ff26388394b0031a --local-dir ./checkpoints
+scip download glm-5.3-flash/eeg/neu06 --local-dir ./checkpoints
 
 PYTHONPATH="$XTUNER" scip train preflight \
   --manifest "$DATA/dataset.json" --model "$GLM" \
@@ -47,7 +46,7 @@ The preflight runs the recipe's dataset, sampler, and collator on CPU. Read `siz
 
 ## Choose a recipe and export {#train}
 
-Use [`recipes/projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/projector_sft.py) for the common path across all {{% stat "checkpoints" %}} published `atom` releases ({{% stat "modalities" %}} modalities). Use [`recipes/neu06_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/neu06_projector.py) when you need strict NEU06 checks. Follow the [training guide](/docs/guides/training/#train) to pass the preflight sizing to XTuner. The exported `config.json` and `projector.safetensors` use the same component interface as the public checkpoints, so compatible serving clients can load the export and EvalKit can score the resulting predictions.
+Use [`recipes/projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/projector_sft.py) for all {{% stat "checkpoints" %}} published releases ({{% stat "modalities" %}} modalities), supporting both `atom` and unified `synergistic` projectors, multi-node BF16 or single-node 8-GPU EP8 frozen-FP8 (`SCIP_FP8_EXPERTS`), and pure-raw joint time-series training (`SCIP_INPUT_MODE=raw`, `SCIP_TRAIN_ENCODER=1`). Use [`recipes/qwen3_projector_sft.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/qwen3_projector_sft.py) for Qwen3 backbones, or [`recipes/neu06_projector.py`](https://github.com/InternLM/Sage-SciPerception/blob/main/trainkit/recipes/neu06_projector.py) when you need strict NEU06 checks. Follow the [training guide](/docs/guides/training/#train) to pass the preflight sizing to XTuner. The exported `config.json` and `projector.safetensors` use the same component interface as the public checkpoints, so compatible serving clients can load the export and EvalKit can score the resulting predictions.
 
 ## Add an evaluation dataset {#extend}
 

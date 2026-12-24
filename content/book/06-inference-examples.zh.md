@@ -87,6 +87,20 @@ python examples/vllm_projector.py \
 | 1H + 13C NMR 谱 | `glm-5.3-flash/nmr/nmr-elucidation` | `[64, 256]` | `--discrete modality.npy`（`0`/`1`）+ `--side side.npy`（`[64, 64]`）；见[任务页](/docs/tasks/nmr-elucidation/) |
 | 气象三维网格（ERA5） | `glm-5.3-flash/weather/weather-era5` | `[65, 1024]` | `--side side.npy`（`[65, 4]`）；见[任务页](/docs/tasks/weather-era5/) |
 | 串联质谱（MS/MS） | `glm-5.3-flash/msms/msms-massspecgym` | `[<=65, 1024]` | `--side side.npy`（`[<=65, 8]`）；见[任务页](/docs/tasks/msms-massspecgym/) |
+| 可穿戴 IMU 传感（PAMAP2） | `glm-5.3-flash/sensor/sensor-pamap2` | `[40, 776]` | `--discrete modality.npy` + `--side side.npy`（`[40, 12]`）；见[任务页](/docs/tasks/sensor-pamap2/) |
+| 3D 体积 CT（OrganMNIST3D） | `glm-5.3-flash/med3d/med3d-ct` | `[66, 768]` | `--side side.npy`（`[66, 11]`）；见[任务页](/docs/tasks/med3d-ct/) |
+| 材料电镜显微（UHCSDB） | `glm-5.3-flash/em/em-uhcsdb` | `[48, 768]` | `--side side.npy`（`[48, 7]`）；见[任务页](/docs/tasks/em-uhcsdb/) |
+| 高能物理粒子喷注（JetClass-II） | `glm-5.3-flash/hep/hep-jetclass` | `[<=128, 128]` | `--side side.npy`（`[<=128, 10]`）；见[任务页](/docs/tasks/hep-jetclass/) |
+| 组织病理切片（PatchCamelyon） | `glm-5.3-flash/wsi/wsi-pathology` | `[22, 768]` | `--side side.npy`（`[22, 2]`）；见[任务页](/docs/tasks/wsi-pathology/) |
+| 生物声学谱图（BEANS） | `glm-5.3-flash/audio/audio-beans` | `[65, 768]` | `--side side.npy`（`[65, 33]`）；见[任务页](/docs/tasks/audio-beans/) |
+| 多光谱卫星遥感（EuroSAT） | `glm-5.3-flash/eo/eo-eurosat` | `[65, 1024]` | `--side side.npy`（`[65, 10]`）；见[任务页](/docs/tasks/eo-eurosat/) |
+| 3D 催化表面（OC20） | `glm-5.3-flash/catalysis/cat-oc20` | `[num_atoms, 512]` | `--discrete modality.npy` + `--side side.npy`（`[num_atoms, 32]`）；见[任务页](/docs/tasks/cat-oc20/) |
+| 多谱分子解析（含侧通道） | `glm-5.3-flash/mol-multispectra/mol-multispectra` | `[32, 256]` | `--discrete modality.npy` + `--side side.npy`（`[32, 64]`）；见[任务页](/docs/tasks/mol-multispectra/) |
+| 多谱分子解析（无侧通道） | `glm-5.3-flash/mol-multispectra/mol-multispectra-noside` | `[32, 256]` | `--discrete modality.npy`（无 readout，`side_dim=0`）；见[任务页](/docs/tasks/mol-multispectra-noside/) |
+| 活细胞显微视频（LIVECell） | `glm-5.3-flash/video/video-livecell` | `[40, 1024]` | `--side side.npy`（`[40, 8]`）；见[任务页](/docs/tasks/video-livecell/) |
+| 2D 湍流流体 PDE 视频（The Well） | `glm-5.3-flash/pde/pde-well` | `[65, 768]` | `--side side.npy`（`[65, 9]`）；见[任务页](/docs/tasks/pde-well/) |
+| 表观基因组染色质轨道（ENCODE K562） | `glm-5.3-flash/epi/epi-encode` | `[65, 3072]` | `--side side.npy`（`[65, 5]`）；见[任务页](/docs/tasks/epi-encode/) |
+| 静息态脑功能连接（ABIDE-I CC400） | `glm-5.3-flash/neuro/neuro-fmri` | `[66, 768]` | `--side side.npy`（`[66, 2]`）；见[任务页](/docs/tasks/neuro-fmri/) |
 
 以下示例覆盖 `discrete`、`side`、`payload_labels` 与多对象拼接场景：
 

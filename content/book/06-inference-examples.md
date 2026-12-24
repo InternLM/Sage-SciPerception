@@ -87,6 +87,20 @@ When supplying your own prepared arrays with `--features`, match the input chann
 | 1H + 13C NMR spectra | `glm-5.3-flash/nmr/nmr-elucidation` | `[64, 256]` | `--discrete modality.npy` (`0`/`1`) + `--side side.npy` (`[64, 64]`); see [task page](/docs/tasks/nmr-elucidation/) |
 | Weather 3D grids (ERA5) | `glm-5.3-flash/weather/weather-era5` | `[65, 1024]` | `--side side.npy` (`[65, 4]`); see [task page](/docs/tasks/weather-era5/) |
 | Tandem mass spec (MS/MS) | `glm-5.3-flash/msms/msms-massspecgym` | `[<=65, 1024]` | `--side side.npy` (`[<=65, 8]`); see [task page](/docs/tasks/msms-massspecgym/) |
+| Wearable IMU sensors (PAMAP2) | `glm-5.3-flash/sensor/sensor-pamap2` | `[40, 776]` | `--discrete modality.npy` + `--side side.npy` (`[40, 12]`); see [task page](/docs/tasks/sensor-pamap2/) |
+| 3D volumetric CT (OrganMNIST3D) | `glm-5.3-flash/med3d/med3d-ct` | `[66, 768]` | `--side side.npy` (`[66, 11]`); see [task page](/docs/tasks/med3d-ct/) |
+| Materials SEM microscopy (UHCSDB) | `glm-5.3-flash/em/em-uhcsdb` | `[48, 768]` | `--side side.npy` (`[48, 7]`); see [task page](/docs/tasks/em-uhcsdb/) |
+| HEP particle jets (JetClass-II) | `glm-5.3-flash/hep/hep-jetclass` | `[<=128, 128]` | `--side side.npy` (`[<=128, 10]`); see [task page](/docs/tasks/hep-jetclass/) |
+| Whole-slide histopathology (PCam) | `glm-5.3-flash/wsi/wsi-pathology` | `[22, 768]` | `--side side.npy` (`[22, 2]`); see [task page](/docs/tasks/wsi-pathology/) |
+| Bioacoustic spectrograms (BEANS) | `glm-5.3-flash/audio/audio-beans` | `[65, 768]` | `--side side.npy` (`[65, 33]`); see [task page](/docs/tasks/audio-beans/) |
+| Multispectral satellite EO (EuroSAT) | `glm-5.3-flash/eo/eo-eurosat` | `[65, 1024]` | `--side side.npy` (`[65, 10]`); see [task page](/docs/tasks/eo-eurosat/) |
+| 3D catalyst surfaces (OC20) | `glm-5.3-flash/catalysis/cat-oc20` | `[num_atoms, 512]` | `--discrete modality.npy` + `--side side.npy` (`[num_atoms, 32]`); see [task page](/docs/tasks/cat-oc20/) |
+| Multi-spectra molecules (with-side) | `glm-5.3-flash/mol-multispectra/mol-multispectra` | `[32, 256]` | `--discrete modality.npy` + `--side side.npy` (`[32, 64]`); see [task page](/docs/tasks/mol-multispectra/) |
+| Multi-spectra molecules (no-side) | `glm-5.3-flash/mol-multispectra/mol-multispectra-noside` | `[32, 256]` | `--discrete modality.npy` (readout-free, `side_dim=0`); see [task page](/docs/tasks/mol-multispectra-noside/) |
+| Live-cell microscopy video (LIVECell) | `glm-5.3-flash/video/video-livecell` | `[40, 1024]` | `--side side.npy` (`[40, 8]`); see [task page](/docs/tasks/video-livecell/) |
+| 2D turbulent PDE video (The Well) | `glm-5.3-flash/pde/pde-well` | `[65, 768]` | `--side side.npy` (`[65, 9]`); see [task page](/docs/tasks/pde-well/) |
+| Epigenomics chromatin (ENCODE K562) | `glm-5.3-flash/epi/epi-encode` | `[65, 3072]` | `--side side.npy` (`[65, 5]`); see [task page](/docs/tasks/epi-encode/) |
+| Resting-state fMRI (ABIDE-I CC400) | `glm-5.3-flash/neuro/neuro-fmri` | `[66, 768]` | `--side side.npy` (`[66, 2]`); see [task page](/docs/tasks/neuro-fmri/) |
 
 The examples below cover `discrete`, `side`, `payload_labels`, and multi-object inputs:
 

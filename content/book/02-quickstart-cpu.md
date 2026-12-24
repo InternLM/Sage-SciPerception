@@ -12,16 +12,14 @@ icon: fa-solid fa-terminal
 
 Use the public JARVIS formation-energy checkpoint for a small test of the download, weight loading, and tensor interface. The commands require Python and run without a language-model download or a GPU.
 
-## Download from the pinned snapshot {#download}
+## Download a checkpoint {#download}
 
 ```bash
 pip install "scipkit[infer]"
-scip download glm-5.3-flash/cif/jarvis \
-  --revision 7c228fc03394027fed19bda1ff26388394b0031a \
-  --local-dir ./checkpoints
+scip download glm-5.3-flash/cif/jarvis --local-dir ./checkpoints
 ```
 
-`scip download` resolves the ID in the Hugging Face repository index, then downloads the component configuration and weights from the same snapshot (or run `python load_projector.py ...` from a local checkout). With `--local-dir`, the command also copies the index into `./checkpoints` and prints the local component directory. [Browse the pinned snapshot](https://huggingface.co/internlm/Sage-SciPerception/tree/7c228fc03394027fed19bda1ff26388394b0031a).
+`scip download` resolves the ID in the Hugging Face repository index, then downloads the component configuration and weights from the same snapshot (pass `--revision <commit-or-tag>` to pin a specific release, or run `python load_projector.py ...` from a local checkout). With `--local-dir`, the command also copies the index into `./checkpoints` and prints the local component directory. [Browse the Hugging Face repository](https://huggingface.co/internlm/Sage-SciPerception).
 
 ## Load and exercise the module {#forward}
 

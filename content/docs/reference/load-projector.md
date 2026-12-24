@@ -10,7 +10,11 @@ icon: fa-solid fa-code
 
 ## CLI downloader {#cli}
 
+After installing `scipkit` (`pip install scipkit`), use the unified `scip download` subcommand, or run `load_projector.py` directly from a repository checkout:
+
 ```bash
+scip download <projector_id> [--repo-id REPO_ID] [--revision REVISION] [--local-dir PATH]
+# Or directly from a local checkout:
 python load_projector.py <projector_id> [--repo-id REPO_ID] [--revision REVISION] [--local-dir PATH]
 ```
 

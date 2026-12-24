@@ -12,16 +12,14 @@ icon: fa-solid fa-terminal
 
 使用公开的 JARVIS 形成能检查点，验证下载、权重加载与张量接口。以下命令需要 Python，无需下载语言模型，也无需使用 GPU。
 
-## 从固定快照下载 {#download}
+## 下载检查点 {#download}
 
 ```bash
 pip install "scipkit[infer]"
-scip download glm-5.3-flash/cif/jarvis \
-  --revision 7c228fc03394027fed19bda1ff26388394b0031a \
-  --local-dir ./checkpoints
+scip download glm-5.3-flash/cif/jarvis --local-dir ./checkpoints
 ```
 
-`scip download` 先在 Hugging Face 仓库索引中查找组件 ID，再从同一快照下载组件配置和权重（在源码目录下亦可运行 `python load_projector.py ...`）。指定 `--local-dir` 后，命令还会将索引复制到 `./checkpoints`，并输出本地组件目录。[查看固定快照](https://huggingface.co/internlm/Sage-SciPerception/tree/7c228fc03394027fed19bda1ff26388394b0031a)。
+`scip download` 先在 Hugging Face 仓库索引中查找组件 ID，再从同一快照下载组件配置和权重（如需固定版本可传 `--revision <commit-or-tag>`，或在源码目录下运行 `python load_projector.py ...`）。指定 `--local-dir` 后，命令还会将索引复制到 `./checkpoints`，并输出本地组件目录。[浏览 Hugging Face 权重仓](https://huggingface.co/internlm/Sage-SciPerception)。
 
 ## 加载并运行投影模块 {#forward}
 
