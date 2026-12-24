@@ -61,7 +61,7 @@ The session reads `text_config.eos_token_id` from `config.json`. The separate
 (end of text). To use both for generation, set
 `body["stop_token_ids"] = [248046, 248044]` before sending the request.
 
-For a CLI smoke check use `examples/vllm_projector.py --base-model Qwen3.8-27B
+For a CLI smoke check use `python examples/vllm_projector.py --base-model Qwen3.8-27B
 --component qwen-projector --features features.npy --question "Predict energy." --dry-run`.
 The CLI auto-detects the embedding key and reads `prompt.template_kwargs` from the
 component config. Set that field to `{"enable_thinking": false}` to match the Python example.

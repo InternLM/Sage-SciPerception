@@ -105,6 +105,7 @@ def test_minimal_custom_backbone_fixture(
     (base / "config.json").write_text(json.dumps(config))
     save_file({key: torch.zeros((64, 8))}, str(base / shard))
 
+    torch.manual_seed(0)
     ckpt = tmp_path / "proj"
     ckpt.mkdir()
     spec = {
@@ -112,13 +113,16 @@ def test_minimal_custom_backbone_fixture(
         "hidden_dim": 16, "index_dim": 4, "max_atoms": 8,
     }
     save_file(build(spec, 8).state_dict(), str(ckpt / "projector.safetensors"))
+    prompt_cfg: dict[str, Any] = {"system": "Read payload.", "names": [["crystal"]], "atom_numbering": False}
+    if qwen:
+        prompt_cfg["template_kwargs"] = {"enable_thinking": False}
     (ckpt / "config.json").write_text(json.dumps({
         "task": "cif/jarvis",
         "projector": spec,
         "output_dim": 8,
         "weights": "projector.safetensors",
         "base_model": {"repo_id": "custom/backbone"},
-        "prompt": {"system": "Read payload.", "names": [["crystal"]], "atom_numbering": False},
+        "prompt": prompt_cfg,
     }))
 
     session = ProjectorSession(
@@ -136,3 +140,10 @@ def test_minimal_custom_backbone_fixture(
     # Text rows are zeros, so only the preserved marker should contain projected features.
     assert embeds[:start].count_nonzero() == embeds[start + count:].count_nonzero() == 0
     assert embeds[start:start + count].count_nonzero() > 0
+    if qwen:
+        # Auto-detection (used by examples/vllm_projector.py) should resolve the same shard key and template_kwargs.
+        auto_session = ProjectorSession(base, ckpt, Path("modeling_projector.py").resolve())
+        auto_body = auto_session.body(torch.ones((3, 4)), question=question)
+        assert auto_body["stop_token_ids"] == [248044]
+        auto_embeds = torch.load(io.BytesIO(base64.b64decode(auto_body["prompt_embeds"])), weights_only=True)
+        assert torch.equal(auto_embeds, embeds)
