@@ -14,11 +14,7 @@ from xtuner.v1.utils import log_rank0
 
 from evalkit.glm_prompt_embeds import file_sha256
 from trainkit.xtuner_ext import projector
-from trainkit.xtuner_ext.model import (
-    UNUSED_TS_ENCODER_PARAMETERS,
-    SciGlm53,
-    SciProjectorSettings,
-)
+from trainkit.xtuner_ext.model import UNUSED_TS_ENCODER_PARAMETERS, SciGlm53, SciProjectorSettings
 from trainkit.xtuner_ext.projector_blocks import whole
 
 

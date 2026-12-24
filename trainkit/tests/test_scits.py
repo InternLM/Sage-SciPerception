@@ -14,33 +14,29 @@ import sys
 from types import ModuleType
 from typing import Any
 
-from fixtures import PROMPT, Tokenizer
 import numpy as np
 import pytest
 
 torch = pytest.importorskip("torch")
 from safetensors.torch import save_file  # noqa: E402
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+TESTS_DIR = Path(__file__).resolve().parent
+REPO_ROOT = TESTS_DIR.parents[1]
+for _path in (str(TESTS_DIR), str(REPO_ROOT)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
 
+from fixtures import PROMPT, Tokenizer  # noqa: E402
+
+from trainkit import dataset
 from tools.build_mini_glm53_qa_checkpoint import build_mini_config  # noqa: E402
 from tools.build_scits_raw import main as build_scits_raw  # noqa: E402
 from tools.compute_scits_benchmark_metrics import classification_eval  # noqa: E402
 import tools.eval_scits_glm53_checkpoint as eval_glm_mod  # noqa: E402
-from trainkit import dataset  # noqa: E402
-from trainkit.scits import (  # noqa: E402
-    convert_legacy_record,
-    read_raw_manifest,
-    write_export,
-)
-from trainkit.ts_encoder.encoder import (  # noqa: E402
-    TimeSeriesEncoder,
-    TimeSeriesEncoderConfig,
-)
-from trainkit.ts_encoder.inference import GlmRawTimeSeriesSession  # noqa: E402
-from trainkit.xtuner_ext import projector  # noqa: E402
+from trainkit.scits import convert_legacy_record, read_raw_manifest, write_export
+from trainkit.ts_encoder.encoder import TimeSeriesEncoder, TimeSeriesEncoderConfig
+from trainkit.ts_encoder.inference import GlmRawTimeSeriesSession
+from trainkit.xtuner_ext import projector
 
 QWEN_CONFIG = Path(__file__).parents[1] / "configs" / "scits_qwen3_8b" / "config.json"
 GLM_CONFIG = Path(__file__).parents[1] / "configs" / "scits_glm53" / "config.json"

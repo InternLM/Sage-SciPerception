@@ -4,7 +4,7 @@ This is the read side only: manifest, split JSONL rows and frozen encoder states
 See [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training).
 """
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 import json
 import os
 from pathlib import Path
@@ -18,7 +18,6 @@ SCHEMA = "sage-training-data-v1"
 
 def _load_array(path: Path) -> NDArray[Any]:
     """Load feature arrays with mmap by default; opt out via ``SCIP_DISABLE_MMAP=1``."""
-
     disable_mmap = os.environ.get("SCIP_DISABLE_MMAP", "").strip().lower() in ("1", "true", "yes")
     if disable_mmap:
         return np.load(path, allow_pickle=False)
@@ -118,7 +117,7 @@ class FeatureCache:
         if self.side_path is None:
             raise ValueError(f"{self.directory}: no side features configured")
         if self._side is None:
-            self._side = _load_array(self.side_path)
+            self._side = np.load(self.side_path, mmap_mode="r")
         count = self.length(index)
         if self.side_zero:
             return np.zeros((count, self._side.shape[1]), dtype=np.float32)
@@ -131,10 +130,36 @@ class FeatureCache:
         return [self.length(index) for index in row["array_index"]]
 
 
-def feature_cache(manifest: Path) -> FeatureCache:
+def row_modality_ids(row: Mapping[str, Any], default: int = 0) -> list[int]:
+    """Return per-object modality IDs for a `sage-training-data-v1` row (backward-compatible default)."""
+    count = len(row["array_index"])
+    raw = row.get("modality_ids")
+    if raw is None:
+        return [int(default)] * count
+    if isinstance(raw, int):
+        return [raw] * count
+    ids = [int(value) for value in raw]
+    if len(ids) != count:
+        raise ValueError(f"row modality_ids length {len(ids)} != array_index length {count}")
+    return ids
+
+
+def row_pair_group_id(row: Mapping[str, Any]) -> str | int | list[str | int | None] | None:
+    """Return optional same-object multi-instrument `pair_group_id` metadata from a row."""
+    raw = row.get("pair_group_id")
+    if raw is None or isinstance(raw, (str, int)):
+        return raw
+    if isinstance(raw, list):
+        if len(raw) != len(row["array_index"]):
+            raise ValueError(f"row pair_group_id length {len(raw)} != array_index length {len(row['array_index'])}")
+        return raw
+    raise ValueError(f"unsupported pair_group_id type: {type(raw).__name__}")
+
+
+def feature_cache(manifest: Path, *, no_side: bool = False) -> FeatureCache:
     spec = read_manifest(manifest)
     parent = Path(manifest).parent
-    side = spec.get("side_features")
+    side = None if no_side else spec.get("side_features")
     return FeatureCache(
         parent / str(spec["features"]),
         side_features=parent / str(side) if side else None,

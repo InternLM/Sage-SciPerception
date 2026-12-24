@@ -18,58 +18,82 @@ from trainkit.xtuner_ext.data import PAYLOAD_MODALITY
 
 
 class SciRawSequenceContext(SequenceContext):
-    """SequenceContext subclass that keeps pure-raw FP32 signal lists across SP split/copy."""
+    """SequenceContext subclass preserving raw signals and optional multi-modality routing across SP split/copy."""
 
-    def __init__(self, *args: Any, raw_signals: list[torch.Tensor] | None = None, **kwargs: Any) -> None:
+    def __init__(
+        self, *args: Any, raw_signals: list[torch.Tensor] | None = None,
+        modality_ids: list[int] | None = None, pair_group_ids: list[str | int | None] | None = None,
+        pack_widths: tuple[int, int, int] | None = None, **kwargs: Any,
+    ) -> None:
         super().__init__(*args, **kwargs)
-        self.raw_signals = raw_signals
+        self.raw_signals, self.modality_ids = raw_signals, modality_ids
+        self.pair_group_ids, self.pack_widths = pair_group_ids, pack_widths
 
     @classmethod
     def from_sequence_context(
-        cls, seq_ctx: SequenceContext, raw_signals: list[torch.Tensor]
+        cls, seq_ctx: SequenceContext, raw_signals: list[torch.Tensor] | None = None, *,
+        modality_ids: list[int] | None = None, pair_group_ids: list[str | int | None] | None = None,
+        pack_widths: tuple[int, int, int] | None = None,
     ) -> "SciRawSequenceContext":
         wrapped = seq_ctx.copy()
         wrapped.__class__ = cls
-        wrapped.raw_signals = raw_signals  # type: ignore[attr-defined]
-        return wrapped  # type: ignore[return-value]
+        wrapped.raw_signals, wrapped.modality_ids = raw_signals, modality_ids
+        wrapped.pair_group_ids, wrapped.pack_widths = pair_group_ids, pack_widths
+        return wrapped  # type: ignore[no-any-return]
 
     def split(self, sequence_parallel_mesh: Any = None) -> "SciRawSequenceContext":
         result = super().split(sequence_parallel_mesh=sequence_parallel_mesh)
         if result is not self:
             result.__class__ = type(self)
-            result.raw_signals = self.raw_signals  # type: ignore[attr-defined]
-        return result  # type: ignore[return-value]
+            result.raw_signals, result.modality_ids = self.raw_signals, self.modality_ids
+            result.pair_group_ids, result.pack_widths = self.pair_group_ids, self.pack_widths
+        return result  # type: ignore[no-any-return]
 
     def copy(self, **overrides: Any) -> "SciRawSequenceContext":
         raw_signals = overrides.pop("raw_signals", self.raw_signals)
+        modality_ids = overrides.pop("modality_ids", self.modality_ids)
+        pair_group_ids = overrides.pop("pair_group_ids", self.pair_group_ids)
+        pack_widths = overrides.pop("pack_widths", self.pack_widths)
         result = super().copy(**overrides)
         result.__class__ = type(self)
-        result.raw_signals = raw_signals  # type: ignore[attr-defined]
-        return result  # type: ignore[return-value]
+        result.raw_signals, result.modality_ids = raw_signals, modality_ids
+        result.pair_group_ids, result.pack_widths = pair_group_ids, pack_widths
+        return result  # type: ignore[no-any-return]
 
 
-def _pack_channels(kept: list[Glm53VLDataItem], states: list[torch.Tensor]) -> torch.Tensor:
-    has_discrete = "discrete" in kept[0]
-    has_side = "side" in kept[0]
-    if not has_discrete and not has_side:
-        if any("discrete" in item or "side" in item for item in kept):
-            raise ValueError("mixed discrete/side channels within a single pack")
-        return states[0] if len(states) == 1 else torch.cat(states, dim=0)
+def _pack_channels(
+    kept: list[Glm53VLDataItem], states: list[torch.Tensor], *, synergistic: bool = False
+) -> tuple[torch.Tensor, tuple[int, int, int]]:
+    from trainkit.modalities.synergistic.routing import pad_heterogeneous_states
 
-    parts = [torch.cat(states, dim=0).float()]
+    hetero = len({int(t.shape[-1]) for t in states}) > 1
+    if not any("discrete" in item or "side" in item for item in kept):
+        packed = pad_heterogeneous_states(states) if hetero else (states[0] if len(states) == 1 else torch.cat(states))
+        return packed, (int(packed.shape[-1]), 0, 0)
+
+    state_tensor = pad_heterogeneous_states(states) if hetero else torch.cat(states, dim=0).float()
+    parts, widths = [state_tensor], [int(state_tensor.shape[-1])]
     for key in ("discrete", "side"):
-        present = key in kept[0]
-        if any((key in item) != present for item in kept):
+        present = [key in item for item in kept]
+        if not any(present):
+            widths.append(0)
+            continue
+        if not all(present) and not synergistic:
             raise ValueError(f"mixed {key!r} channels within a single pack")
-        if present:
-            tensors = []
-            for item, state in zip(kept, states, strict=True):
-                tensor = item[key]
-                if tensor.shape[0] != state.shape[0]:
-                    raise ValueError(f"{key} rows {tensor.shape[0]} != state rows {state.shape[0]}")
-                tensors.append(tensor)
-            parts.append(torch.cat(tensors, dim=0).float())
-    return torch.cat(parts, dim=-1)
+        max_w = max(int(item[key].shape[-1]) for item in kept if key in item)
+        tensors = []
+        for item, state in zip(kept, states, strict=True):
+            if key not in item:
+                tensors.append(state.new_zeros((state.shape[0], max_w), dtype=torch.float32))
+            elif item[key].shape[0] != state.shape[0]:
+                raise ValueError(f"{key} rows {item[key].shape[0]} != state rows {state.shape[0]}")
+            else:
+                tensors.append(item[key].float())
+        ch_hetero = len({int(t.shape[-1]) for t in tensors}) > 1
+        packed_ch = pad_heterogeneous_states(tensors) if ch_hetero else torch.cat(tensors, dim=0)
+        parts.append(packed_ch)
+        widths.append(int(packed_ch.shape[-1]))
+    return torch.cat(parts, dim=-1), (widths[0], widths[1], widths[2])
 
 
 def sci_payload_collator(
@@ -136,14 +160,24 @@ def sci_payload_collator(
         if total != sum(sum(count) for count in counts):
             raise ValueError(f"pack holds {total} payload placeholders but {sum(map(sum, counts))} states")
 
+        from trainkit.modalities.synergistic.routing import collect_pack_routing
+
+        modality_ids, pair_group_ids = collect_pack_routing(kept)
         if raw_mode:
             seq_ctx.pixel_values = None
             seq_ctx.mm_token_type_ids = modality
             seq_ctx.num_img_tokens = counts
-            seq_ctx = SciRawSequenceContext.from_sequence_context(seq_ctx, raw_signals)
+            seq_ctx = SciRawSequenceContext.from_sequence_context(
+                seq_ctx, raw_signals, modality_ids=modality_ids, pair_group_ids=pair_group_ids
+            )
         else:
-            seq_ctx.pixel_values = _pack_channels(kept, states)
+            is_syn = modality_ids is not None or pair_group_ids is not None
+            seq_ctx.pixel_values, pack_widths = _pack_channels(kept, states, synergistic=is_syn)
             seq_ctx.mm_token_type_ids = modality
             seq_ctx.num_img_tokens = counts
+            if is_syn:
+                seq_ctx = SciRawSequenceContext.from_sequence_context(
+                    seq_ctx, None, modality_ids=modality_ids, pair_group_ids=pair_group_ids, pack_widths=pack_widths
+                )
         batch.append({"seq_ctx": seq_ctx, "shifted_labels": shifted_labels})
     return batch

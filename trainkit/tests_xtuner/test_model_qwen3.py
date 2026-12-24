@@ -18,12 +18,12 @@ from xtuner.v1.loss import CELossConfig  # noqa: E402
 from xtuner.v1.model.dense.qwen3 import Qwen3Dense, Qwen3DenseConfig  # noqa: E402
 from xtuner.v1.module.attention import MHAConfig  # noqa: E402
 
-from trainkit import dataset as scip_dataset  # noqa: E402
-from trainkit.xtuner_ext import projector  # noqa: E402
-from trainkit.xtuner_ext.data import PAYLOAD_MODALITY  # noqa: E402
-from trainkit.xtuner_ext.model import SciProjectorSettings, released_settings  # noqa: E402
-from trainkit.xtuner_ext.model_qwen3 import SciQwen3DenseConfig  # noqa: E402
-from trainkit.xtuner_ext.projector_blocks import whole  # noqa: E402
+from trainkit import dataset as scip_dataset
+from trainkit.xtuner_ext import projector
+from trainkit.xtuner_ext.data import PAYLOAD_MODALITY
+from trainkit.xtuner_ext.model import SciProjectorSettings, released_settings
+from trainkit.xtuner_ext.model_qwen3 import SciQwen3DenseConfig
+from trainkit.xtuner_ext.projector_blocks import whole
 
 SPEC = {"kind": "atom", "feature_dim": 3, "hidden_dim": 8, "index_dim": 2, "max_atoms": 4}
 HIDDEN_SIZE = 16

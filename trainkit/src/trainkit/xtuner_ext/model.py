@@ -59,6 +59,7 @@ class SciGlm53Config(Glm53BaseConfig):
     sci_projector: SciProjectorSettings
     ts_encoder_package: Path | None = None
     ts_encoder_train: bool = False
+    unfreeze_modalities: tuple[str, ...] = ()
     fp8_expert_checkpoint: Path | None = None
 
     def build(self) -> "SciGlm53":
@@ -158,7 +159,19 @@ class SciGlm53(Glm53ForConditionalGeneration):
         }
         declared = {f"sci_projector.{name}" for name, _ in self.sci_projector.named_parameters()}
         expected_count = projector.parameter_count(self.sci_projector, trainable_only=True)
-        if self.ts_encoder is not None:
+        if self.config.unfreeze_modalities:
+            from trainkit.modalities.synergistic.routing import apply_encoder_unfreeze_policy
+
+            attached = {"ts_encoder": self.ts_encoder} if self.ts_encoder is not None else {}
+            apply_encoder_unfreeze_policy(
+                attached, unfreeze_modalities=self.config.unfreeze_modalities,
+                exclude_param_names={"ts_encoder": UNUSED_TS_ENCODER_PARAMETERS}, require_fp32=False,
+            )
+            if self.ts_encoder is not None:
+                for n, p in self.ts_encoder.named_parameters():
+                    if p.requires_grad:
+                        expected[f"ts_encoder.{n}"], expected_count = p, expected_count + p.numel()
+        elif self.ts_encoder is not None:
             self.ts_encoder.requires_grad_(self.config.ts_encoder_train)
             if self.config.ts_encoder_train:
                 for name, parameter in self.ts_encoder.named_parameters():
@@ -245,29 +258,25 @@ class SciGlm53(Glm53ForConditionalGeneration):
         if sum(counts) != features.shape[0]:
             raise ValueError(f"{features.shape[0]} payload rows but per-object counts sum to {sum(counts)}")
         positions = torch.cat([torch.arange(count, dtype=torch.long) for count in counts]).to(device)
-        feature_dim = self.sci_projector.feature_dim
-        num_discrete = len(self.sci_projector.discrete)
-        side_dim = self.sci_projector.side_dim
-        expected_cols = feature_dim + num_discrete + side_dim
-        if features.shape[-1] != expected_cols:
-            raise ValueError(f"payload columns {features.shape[-1]} != expected {expected_cols}")
-
-        if num_discrete == 0 and side_dim == 0:
-            values = features.to(device=device, dtype=torch.float32)
-            discrete, side = None, None
-        else:
-            packed = features.to(device=device, dtype=torch.float32)
-            values = packed[:, :feature_dim]
-            offset = feature_dim
-            discrete = packed[:, offset : offset + num_discrete].long() if num_discrete else None
-            offset += num_discrete
-            side = packed[:, offset : offset + side_dim] if side_dim else None
+        proj = self.sci_projector
+        fdim, ndisc, sdim = proj.feature_dim, len(proj.discrete), proj.side_dim
+        pw = getattr(seq_ctx, "pack_widths", None) if getattr(proj, "needs_modality_ids", False) else None
+        sw, dw, sdw = pw if pw is not None else (fdim, ndisc, sdim)
+        if features.shape[-1] != sw + dw + sdw or sw > fdim or dw > ndisc or sdw > sdim:
+            raise ValueError(f"payload columns {features.shape[-1]} incompatible with {(sw, dw, sdw)}")
+        packed = features.to(device=device, dtype=torch.float32)
+        values = packed if (dw == 0 and sdw == 0) else packed[:, :sw]
+        discrete = packed[:, sw : sw + dw].long() if dw else None
+        side = packed[:, sw + dw : sw + dw + sdw] if sdw else None
 
         extra: dict[str, Any] = {}
         if self.sci_projector.needs_side:
             extra["side"] = side
         if self.sci_projector.needs_counts:
             extra["counts"] = torch.tensor(counts, dtype=torch.long, device=device)
+        if getattr(self.sci_projector, "needs_modality_ids", False):
+            extra["modality_ids"] = getattr(seq_ctx, "modality_ids", None)
+            extra["pair_group_id"] = getattr(seq_ctx, "pair_group_ids", None)
         return self.sci_projector(values, positions, discrete, **extra)
 
     def _write_payload(
@@ -338,7 +347,13 @@ class SciGlm53(Glm53ForConditionalGeneration):
             [output.encoder_features[index, :length] for index, length in enumerate(actual_counts)], dim=0
         )
         positions = torch.cat([torch.arange(count, dtype=torch.long, device=device) for count in actual_counts])
-        return self.sci_projector(values, positions, None)
+        extra: dict[str, Any] = {}
+        if self.sci_projector.needs_counts:
+            extra["counts"] = torch.tensor(actual_counts, dtype=torch.long, device=device)
+        if getattr(self.sci_projector, "needs_modality_ids", False):
+            extra["modality_ids"] = getattr(seq_ctx, "modality_ids", None)
+            extra["pair_group_id"] = getattr(seq_ctx, "pair_group_ids", None)
+        return self.sci_projector(values, positions, None, **extra)
 
     def _prepare_llm_inputs(self, seq_ctx: SequenceContext) -> torch.Tensor:
         input_ids = seq_ctx.input_ids

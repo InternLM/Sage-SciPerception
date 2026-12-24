@@ -29,9 +29,12 @@ _PRIMARY_METRICS: dict[str, tuple[str, tuple[str, ...]]] = {
     "astro-desi": ("MAD/MAE", ("score", "mad_mae")),
     "atom3d-psr": ("Mean Spearman", ("mean_spearman",)),
     "beacon-ncrna": ("Acc", ("score", "exact")),
+    "em-uhcsdb": ("Macro-F1", ("score", "macro_f1")),
     "gue-splice": ("MCC", ("mcc",)),
+    "hep-jetclass": ("Macro-F1", ("score", "macro_f1")),
     "hpancreas": ("Macro-F1", ("score", "macro_f1")),
     "llm4mat-jarvis": ("MAD/MAE", ("mad_mae",)),
+    "med3d-ct": ("Macro-F1", ("score", "macro_f1")),
     "micro-bbbc021": ("Macro-F1", ("score", "macro_f1")),
     "mol3d-qm9": ("MAD/MAE", ("score", "mad_mae")),
     "mpbind-ba1": ("Per-protein F1", ("protein_mean_f1",)),
@@ -40,8 +43,10 @@ _PRIMARY_METRICS: dict[str, tuple[str, tuple[str, ...]]] = {
     "qm9s-allspectra": ("Acc@1 (%)", ("overall", "acc@1")),
     "scits-neu06": ("Macro-F1", ("macro_f1",)),
     "scits-phu01": ("Macro-F1", ("macro_f1",)),
+    "sensor-pamap2": ("Macro-F1", ("score", "macro_f1")),
     "simxrd-ol": ("Accuracy", ("accuracy",)),
     "weather-era5": ("Macro-F1", ("score", "macro_f1")),
+    "wsi-pathology": ("Macro-F1", ("score", "macro_f1")),
 }
 
 

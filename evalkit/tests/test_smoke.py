@@ -16,7 +16,7 @@ def test_console_entry_help() -> None:
 def test_cli_list_and_doctor_json(capsys: pytest.CaptureFixture[str]) -> None:
     cli.main(["list", "--json"])
     listed = json.loads(capsys.readouterr().out)
-    assert len(listed) == 16
+    assert len(listed) == 21
     assert any(item["task"] == "scits-neu06" for item in listed)
     assert {"task": "hpancreas", "protocol": "scgpt-hpancreas-v1"} in listed
     assert {"task": "micro-bbbc021", "protocol": "bbbc021-moa-v1"} in listed
@@ -25,10 +25,15 @@ def test_cli_list_and_doctor_json(capsys: pytest.CaptureFixture[str]) -> None:
     assert {"task": "nmr-elucidation", "protocol": "alberts-nmr-v1"} in listed
     assert {"task": "weather-era5", "protocol": "weatherbench2-synoptic-v1"} in listed
     assert {"task": "msms-massspecgym", "protocol": "massspecgym-v1"} in listed
+    assert {"task": "sensor-pamap2", "protocol": "pamap2-har-subject-disjoint-v1"} in listed
+    assert {"task": "med3d-ct", "protocol": "medmnist3d-organ-v1"} in listed
+    assert {"task": "em-uhcsdb", "protocol": "uhcsdb-microconstituent-v1"} in listed
+    assert {"task": "hep-jetclass", "protocol": "jetclass2-10class-v1"} in listed
+    assert {"task": "wsi-pathology", "protocol": "pcam-camelyon16-v1"} in listed
 
     cli.main(["doctor", "--json"])
     report = json.loads(capsys.readouterr().out)
-    assert report["datasets"] == 16
+    assert report["datasets"] == 21
     assert report["packages"]["evalkit"] or report["packages"]["scipkit"]
     assert "optional_modules" in report
 

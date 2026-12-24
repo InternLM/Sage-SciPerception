@@ -122,13 +122,18 @@ class SciAtomProjector(nn.Module):
 
 
 def apply_train_policy(
-    model: SciAtomProjector,
+    model: nn.Module,
     spec: dict[str, Any],
     *,
     train_core: bool = False,
     train_side_only: bool = False,
 ) -> None:
     """Apply released `requires_grad` policy (readout freezes classifier/core and trains `readout.bridge`)."""
+    if spec.get("kind") == "synergistic":
+        from trainkit.modalities.synergistic import apply_synergistic_train_policy
+
+        apply_synergistic_train_policy(model, spec, train_core=train_core, train_side_only=train_side_only)
+        return
     model.requires_grad_(True)
     if spec.get("readout_classes"):
         model.requires_grad_(train_core)
@@ -149,9 +154,13 @@ def build(
     *,
     train_core: bool = False,
     train_side_only: bool = False,
-) -> SciAtomProjector:
+) -> nn.Module:
+    if spec.get("kind") == "synergistic":
+        from trainkit.modalities.synergistic import build_synergistic
+
+        return build_synergistic(spec, output_dim, train_core=train_core, train_side_only=train_side_only)
     if spec.get("kind") != "atom":
-        raise ValueError(f"only the atom projector is implemented, got {spec.get('kind')!r}")
+        raise ValueError(f"only the atom projector (or synergistic) is implemented, got {spec.get('kind')!r}")
     if extra := [name for name in UNSUPPORTED if spec.get(name)]:
         raise ValueError(f"unsupported projector fields: {extra}")
     discrete_sizes = tuple(int(size) for size in (spec.get("discrete_sizes") or ()))
@@ -228,7 +237,7 @@ def read_state(weights: Path) -> dict[str, torch.Tensor]:
     return state
 
 
-def load_state(projector: SciAtomProjector, state: dict[str, torch.Tensor]) -> None:
+def load_state(projector: nn.Module, state: dict[str, torch.Tensor]) -> None:
     """Copy a released checkpoint (parameters and buffers) into the live module, FSDP replicas included."""
     expected = projector.state_dict(keep_vars=True)
     if set(state) != set(expected):
@@ -242,11 +251,11 @@ def load_state(projector: SciAtomProjector, state: dict[str, torch.Tensor]) -> N
             local.copy_(value.to(local.device))
 
 
-def parameter_count(projector: SciAtomProjector, *, trainable_only: bool = False) -> int:
+def parameter_count(projector: nn.Module, *, trainable_only: bool = False) -> int:
     return sum(p.numel() for p in projector.parameters() if not trainable_only or p.requires_grad)
 
 
-def export(projector: SciAtomProjector, directory: Path, config: dict[str, Any], provenance: dict[str, Any]) -> Path:
+def export(projector: nn.Module, directory: Path, config: dict[str, Any], provenance: dict[str, Any]) -> Path:
     """Write `projector.safetensors` and the EvalKit-compatible `config.json`."""
     from safetensors.torch import save_file
 

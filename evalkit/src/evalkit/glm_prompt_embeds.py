@@ -228,6 +228,8 @@ class _ProjectorAdapter:
         counts: Any,
         atom_indices: Any,
         decoding: dict[str, Any],
+        modality_ids: Any = None,
+        pair_group_id: Any = None,
     ) -> dict[str, Any]:
         import torch
 
@@ -236,7 +238,7 @@ class _ProjectorAdapter:
             if atom_indices is None
             else atom_indices
         )
-        args: list[Any] = [features.float(), indices]
+        args: list[Any] = [features.float() if hasattr(features, "float") else features, indices]
         if discrete is not None:
             args.append(discrete)
         elif getattr(model, "discrete", None) and len(model.discrete) > 0:
@@ -248,6 +250,10 @@ class _ProjectorAdapter:
             extra["side"] = side
         if getattr(model, "needs_counts", False):
             extra["counts"] = torch.tensor(lengths, dtype=torch.long) if counts is None else counts
+        if getattr(model, "needs_modality_ids", False) or modality_ids is not None:
+            extra["modality_ids"] = modality_ids
+        if pair_group_id is not None:
+            extra["pair_group_id"] = pair_group_id
         with torch.inference_mode():
             payload = model(*args, **extra)
         expected = sum(lengths)
@@ -320,13 +326,15 @@ class GlmProjectorPrompt(_ProjectorAdapter):
         side: Any = None,
         counts: Any = None,
         atom_indices: Any = None,
+        modality_ids: Any = None,
+        pair_group_id: Any = None,
         **decoding: Any,
     ) -> dict[str, Any]:
         """Completions request body for one or more objects' encoder states [payload_tokens, feature_dim]."""
         model, text = self.load()
         return self._body(
             model, text, features, self.lengths, self.spans, discrete=discrete, side=side, counts=counts,
-            atom_indices=atom_indices, decoding=decoding,
+            atom_indices=atom_indices, decoding=decoding, modality_ids=modality_ids, pair_group_id=pair_group_id,
         )
 
     def load(self) -> tuple[Any, Any]:
@@ -389,12 +397,15 @@ class GlmProjectorSession(_ProjectorAdapter):
         side: Any = None,
         counts: Any = None,
         atom_indices: Any = None,
+        modality_ids: Any = None,
+        pair_group_id: Any = None,
         **decoding: Any,
     ) -> dict[str, Any]:
         """Build a completions request for this item's features and prompt."""
-        rows = int(features.shape[0])
+        rows = int(features.shape[0]) if hasattr(features, "shape") else sum(int(f.shape[0]) for f in features)
+        default_tokens: int | list[int] = rows if hasattr(features, "shape") else [int(f.shape[0]) for f in features]
         ids, spans, lengths, _ = self.prompt_spec(
-            question, rows if payload_tokens is None else payload_tokens,
+            question, default_tokens if payload_tokens is None else payload_tokens,
             payload_labels=payload_labels, system=system,
         )
         if sum(lengths) != rows:
@@ -407,7 +418,7 @@ class GlmProjectorSession(_ProjectorAdapter):
             text = self._embedding_lookup.text(ids)
         return self._body(
             self._model, text, features, lengths, spans, discrete=discrete, side=side, counts=counts,
-            atom_indices=atom_indices, decoding=decoding,
+            atom_indices=atom_indices, decoding=decoding, modality_ids=modality_ids, pair_group_id=pair_group_id,
         )
 
     def identity(self) -> dict[str, Any]:

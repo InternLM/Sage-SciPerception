@@ -43,13 +43,15 @@ class SciPayloadTokenizeFunction(CachableTokenizeFunction[Glm53VLDataItem]):
         side_features: Path | None = None,
         side_per_object: bool = False,
         side_zero: bool = False,
+        no_side: bool = False,
     ) -> None:
         super().__init__(tokenizer)
         self.prompt = prompt
         self.features_path = Path(features)
-        self.side_features = Path(side_features) if side_features is not None else None
+        self.side_features = None if no_side else (Path(side_features) if side_features is not None else None)
         self.side_per_object = side_per_object
         self.side_zero = side_zero
+        self.no_side = no_side
         self._tokenizer_hash = tokenizer_hash
         self._cache: FeatureCache | None = None
         self._hash: str | None = None
@@ -92,10 +94,14 @@ class SciPayloadTokenizeFunction(CachableTokenizeFunction[Glm53VLDataItem]):
             sample["discrete"] = torch.from_numpy(
                 np.concatenate([self.features.discrete(index) for index in indices])
             )
-        if self.features.has_side:
+        if self.features.has_side and not self.no_side:
             sample["side"] = torch.from_numpy(
                 np.concatenate([self.features.side(index) for index in indices])
             )
+        if "modality_ids" in item:
+            sample["modality_ids"] = item["modality_ids"]
+        if "pair_group_id" in item:
+            sample["pair_group_id"] = item["pair_group_id"]
         return Glm53VLDataItem(**sample)
 
     def hash(self) -> str:
@@ -121,6 +127,7 @@ class SciPayloadTokenizeFnConfig(BaseModel):
     side_features: Annotated[Path | None, Parameter(group="tokenize_fn")] = None
     side_per_object: bool = False
     side_zero: bool = False
+    no_side: bool = False
 
     def build(
         self,
@@ -137,4 +144,5 @@ class SciPayloadTokenizeFnConfig(BaseModel):
             side_features=self.side_features,
             side_per_object=self.side_per_object,
             side_zero=self.side_zero,
+            no_side=self.no_side,
         )

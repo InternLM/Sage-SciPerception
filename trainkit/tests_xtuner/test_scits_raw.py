@@ -45,11 +45,7 @@ from trainkit.ts_encoder.encoder import (
 )
 from trainkit.xtuner_ext.collator import sci_payload_collator
 from trainkit.xtuner_ext.data_raw import SciTSRawTokenizeFunction
-from trainkit.xtuner_ext.model_qwen3 import (
-    UNUSED_TS_ENCODER_PARAMETERS,
-    SciQwen3Dense,
-    SciQwen3DenseConfig,
-)
+from trainkit.xtuner_ext.model_qwen3 import UNUSED_TS_ENCODER_PARAMETERS, SciQwen3Dense, SciQwen3DenseConfig
 from trainkit.xtuner_ext.optim import SciTSMuonConfig
 from trainkit.xtuner_ext.projector_blocks import whole
 
