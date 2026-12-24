@@ -52,7 +52,7 @@ cards:
       icon: fa-solid fa-book-open
       url: docs/
     - title: Tasks & scores
-      desc: "{checkpoints} released checkpoints across {modalities} modalities ({benchmarks} benchmarks) with encoders, metrics, and weight links."
+      desc: "Benchmarks across {modalities} modalities ({benchmarks} benchmarks) with encoders, metrics, scores, and weight links."
       icon: fa-solid fa-table
       url: docs/tasks/
     - title: Tutorial

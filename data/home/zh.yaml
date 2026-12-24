@@ -52,7 +52,7 @@ cards:
       icon: fa-solid fa-book-open
       url: docs/
     - title: 任务与得分
-      desc: "{modalities} 类模态（{benchmarks} 项基准）、{checkpoints} 个已发布权重的编码器、指标、得分与权重入口。"
+      desc: "覆盖 {modalities} 类模态（{benchmarks} 项基准）的编码器、指标、得分与权重入口。"
       icon: fa-solid fa-table
       url: docs/tasks/
     - title: 教程

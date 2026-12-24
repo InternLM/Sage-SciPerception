@@ -133,8 +133,10 @@ html[data-bs-theme="dark"] .scip-modality-card:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 112px;
+  aspect-ratio: 16 / 9;
+  width: 100%;
   border-radius: 10px;
+  overflow: hidden;
   color: #2f2d28;
 }
 
@@ -186,6 +188,22 @@ html[data-bs-theme="dark"] .scip-modality-badge {
 .scip-modality-card__art svg {
   width: 116px;
   height: 68px;
+}
+
+.scip-modality-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.28s ease;
+}
+
+.scip-modality-card:hover .scip-modality-card__img {
+  transform: scale(1.04);
+}
+
+html[data-bs-theme="dark"] .scip-modality-card__img {
+  filter: brightness(0.92) contrast(1.04);
 }
 
 .scip-modality-card__body {

@@ -141,7 +141,7 @@ def check_catalog_consistency(
         en_text = en_mod.read_text(encoding="utf-8")
         expected_en = (
             f"{modalities} supported scientific modalities across {disciplines} disciplines "
-            f"({benchmarks} benchmarks, {checkpoints} checkpoints)"
+            f"({benchmarks} benchmarks)"
         )
         if expected_en not in en_text:
             errors.append(f"expected dynamic caption {expected_en!r} missing in {en_mod}")
@@ -153,7 +153,7 @@ def check_catalog_consistency(
         zh_text = zh_mod.read_text(encoding="utf-8")
         expected_zh = (
             f"已支持 {modalities} 类科学表征模态，覆盖 {disciplines} 个学科方向"
-            f"（{benchmarks} 项基准、{checkpoints} 组权重）"
+            f"（{benchmarks} 项基准）"
         )
         if expected_zh not in zh_text:
             errors.append(f"expected dynamic caption {expected_zh!r} missing in {zh_mod}")
