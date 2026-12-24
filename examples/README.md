@@ -5,7 +5,7 @@ This directory contains runnable client examples for serving and evaluating `Sag
 | Example | Scope | Key features |
 | --- | --- | --- |
 | [`vllm_cif.py`](vllm_cif.py) | Standalone crystal (`cif/jarvis`) client | Self-contained (`load_projector` + `modeling_projector`), no `evalkit`/`trainkit` install required |
-| [`vllm_projector.py`](vllm_projector.py) | Unified 10-task client | Uses `GlmProjectorSession`; supports `discrete`, `side`, `counts`, `atom_numbering`, `payload_labels`, multi-object payloads, and `--sample-dir` |
+| [`vllm_projector.py`](vllm_projector.py) | Unified 16-task client | Uses `GlmProjectorSession`; supports `discrete`, `side`, `counts`, `atom_numbering`, `payload_labels`, multi-object payloads, and `--sample-dir` |
 | [`neu06/`](neu06/README.md) | Full SciTS NEU06 benchmark loop | Raw EEG extraction (`reve_features.py`), resumable batched generation (`generate_neu06.py`), and CPU scoring (`scip-eval`) |
 | [`hpancreas/`](hpancreas/README.md) | Full hPancreas single-cell loop | Pure-PyTorch B0 scGPT readout extraction (`scgpt_features.py`), `generate_hpancreas.py`, and CPU scoring (`scip-eval --task hpancreas`) |
 | [`micro_bbbc021/`](micro_bbbc021/README.md) | BBBC021 fluorescence microscopy | Pure-PyTorch OpenPhenom projector client (`infer_micro_bbbc021.py`), CPU `--dry-run`, and EvalKit scoring (`micro-bbbc021`) |
@@ -76,7 +76,7 @@ model weights, run `pytest tests/test_contributor_fixtures.py -k qwen` (tiny CPU
 
 ## Run with public training samples (`--sample-dir`)
 
-Two-row training slices for all eleven verified releases are hosted at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training). After downloading a `sage-training-data-v1` slice, `vllm_projector.py` automatically reads `nodes.npy`, `offsets.npy`, optional `modality.npy` (`discrete`) / `side.npy` (`side`), `payload_labels`, and `question`. For pure-raw `timeseries/scits` (`sage-training-raw-v1`), use `tools/eval_scits_glm53_checkpoint.py`.
+Two-row training slices for all seventeen verified releases are hosted at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training). After downloading a `sage-training-data-v1` slice, `vllm_projector.py` automatically reads `nodes.npy`, `offsets.npy`, optional `modality.npy` (`discrete`) / `side.npy` (`side`), `payload_labels`, and `question`. For pure-raw `timeseries/scits` (`sage-training-raw-v1`), use `tools/eval_scits_glm53_checkpoint.py`.
 
 Use `--dry-run` first to verify projector loading, channel shapes, and prompt assembly on CPU without starting vLLM:
 
@@ -104,7 +104,7 @@ python examples/vllm_projector.py \
   --model sage-sciperception
 ```
 
-## Task-specific feature channels across all 11 checkpoints
+## Task-specific feature channels across all 17 checkpoints
 
 When passing your own prepared arrays with `--features` instead of `--sample-dir`, match the input channels declared by the checkpoint's `config.json`:
 

@@ -10,7 +10,7 @@ For all published `atom` projector modalities and tasks, use `scip-train preflig
 
 Training splits are curated from each task's public scientific dataset and kept strictly disjoint from EvalKit's held-out evaluation splits by subject, protein target, crystal geometry or composition, or year. Rather than feeding raw signals or biological sequences into training, each export stores frozen scientific encoder outputs or spectral representations paired with multi-turn instruction rows; language supervision loss is applied only to assistant response tokens while projected scientific payload positions are masked out.
 
-Runnable two-row exports for all eleven verified releases are published at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) (`sage-training-data-v1` cached states for the 10 task-specific checkpoints, and `sage-training-raw-v1` pure-raw waveforms for `timeseries/scits`):
+Runnable two-row exports for all seventeen verified releases (21 modalities) are published at [`internlm/Sage-SciPerception-Training`](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) (`sage-training-data-v1` cached states for the 16 task-specific checkpoints, and `sage-training-raw-v1` pure-raw waveforms for `timeseries/scits`):
 
 ```text
 <export>/
@@ -21,8 +21,8 @@ Runnable two-row exports for all eleven verified releases are published at [`int
     index.jsonl         # per-object metadata
     offsets.npy         # slice boundaries per object
     nodes.npy           # frozen encoder states or spectral patch arrays
-    modality.npy        # optional discrete channel (3-way index for spectra/qm9s)
-    side.npy            # optional scientific readout channel (rna/ncrna, protein-seq/mpbind, sc-rna/hpancreas)
+    modality.npy        # optional discrete channel (spectra/qm9s 3-way index; nmr/nmr-elucidation 1H/13C index)
+    side.npy            # optional scientific readout channel (rna/ncrna, mpbind, hpancreas, and v0.3.0 modalities)
 ```
 
 | Modality / task | Sample path & HF config | Upstream dataset | Representation (`nodes.npy` / extra) |
@@ -38,6 +38,12 @@ Runnable two-row exports for all eleven verified releases are published at [`int
 | XRD (`xrd/simxrd`) | `samples/xrd/simxrd` (`simxrd`) | SimXRD-4M (`OLtrain`/`OLval`) | `[220, 512]` SimXRD residual CNN states |
 | Single-cell RNA (`sc-rna/hpancreas`) | `samples/sc-rna/hpancreas` (`hpancreas`) | hPancreas + curated human pancreas cohorts | `[66, 512]` scGPT states + `side.npy` (`[2, 10]`) |
 | Scientific Time Series (`timeseries/scits`) | `samples/timeseries/scits` (`scits`) | SciTS bilingual raw corpus (CWRU + LEAVES sample) | Pure-raw `sage-training-raw-v1` (`raw_signals/` + online `TimeSeriesEncoder`) |
+| Fluorescence Microscopy (`microscopy/micro-bbbc021`) | `samples/microscopy/micro-bbbc021` (`micro-bbbc021`) | Broad Institute BBBC021 v1 | `[104, 384]` OpenPhenom tokens + `side.npy` (`[2, 12]`) |
+| Astronomy Optical Spectra (`astro-spectra/astro-desi`) | `samples/astro-spectra/astro-desi` (`astro-desi`) | DESI EDR SV3 (`MultimodalUniverse/desi`) | `[128, 768]` SpecFormer tokens + `side.npy` (`[2, 68]`) |
+| 3D Molecules (`mol3d/mol3d-qm9`) | `samples/mol3d/mol3d-qm9` (`mol3d-qm9`) | QM9 3D conformers (`qm9_v3`) | `[32, 512]` Uni-Mol atom states + `side.npy` (`[2, 32]`) |
+| NMR Spectra (`nmr/nmr-elucidation`) | `samples/nmr/nmr-elucidation` (`nmr-elucidation`) | Alberts 1H+13C NMR (`nmiracle-datasets`) | `[128, 256]` 1D ResNet-Transformer + `modality.npy` + `side.npy` (`[2, 64]`) |
+| Weather 3D Grids (`weather/weather-era5`) | `samples/weather/weather-era5` (`weather-era5`) | WeatherBench2 ERA5 5.625° | `[130, 1024]` ClimaX tokens + `side.npy` (`[2, 4]`) |
+| Tandem Mass Spec (`msms/msms-massspecgym`) | `samples/msms/msms-massspecgym` (`msms-massspecgym`) | MassSpecGym (MCES-disjoint) | `[100, 1024]` DreaMS SSL tokens + `side.npy` (`[2, 8]`) |
 
 Each two-row slice preserves real `array_index` and remapped offsets so you can run `scip-train preflight` end to end before preparing or requesting a full split (see [Full training data](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training#full-training-data) or [open an issue](https://github.com/InternLM/Sage-SciPerception/issues/new)).
 
@@ -88,7 +94,7 @@ hf download internlm/Sage-SciPerception-Training --repo-type dataset \
   --include "samples/eeg/neu06/*" --local-dir "$WORK/training-samples"
 ```
 
-Replace `$DATA` with any of the eleven published sample directories above (matching `--include` and `$PROJECTOR`), or point it at your own export to train on your own data.
+Replace `$DATA` with any of the seventeen published sample directories above (matching `--include` and `$PROJECTOR`), or point it at your own export to train on your own data.
 
 ## Preflight
 
