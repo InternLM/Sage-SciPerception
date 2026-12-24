@@ -19,6 +19,4 @@
 
 - [ ] Added or updated small CPU unit tests (see `tests/test_contributor_fixtures.py`)
 - [ ] Ran `scip scorecard validate` (if adding/updating `scorecards/entries/`)
-- [ ] Ran `ruff check src evalkit trainkit tests load_projector.py modeling_projector.py examples`
-- [ ] Ran `pytest tests evalkit/tests trainkit/tests`
-- [ ] Verified `tests/test_public_sanitization.py` passes (no local paths, credentials, or internal hosts)
+- [ ] Ran `bash scripts/check.sh changed` (or full suite `bash scripts/check.sh`, covering ruff, pytest, and `tests/test_public_sanitization.py`)

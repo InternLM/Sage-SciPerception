@@ -7,13 +7,15 @@ EvalKit maintains versioned evaluation protocols, scoring, and the prediction ge
 Requires Python 3.12 and `uv`. Run from the directory that contains `evalkit/`:
 
 ```bash
+uv run --project evalkit scip-eval list
+uv run --project evalkit scip-eval doctor
 uv run --project evalkit scip-eval score --task scits-neu06 \
   --references <SciTS>/meta_data.jsonl \
   --responses <run>/responses.jsonl \
   --out-dir <run>/score
 ```
 
-`--dataset` is accepted as an alias for `--task`, and `--workers` sets worker processes for datasets with parallel metrics such as `qm9s-allspectra`. `<SciTS>` is a local copy of [OpenTSLab/SciTS](https://huggingface.co/datasets/OpenTSLab/SciTS) at revision `6ce690e904898cc8fd9014ea2e5bebdfa749c1d2`. The command prints a summary and writes `summary.json` and per-item `scores.jsonl` to `--out-dir`. The library entry point is `evalkit.score.score_files(task, references, responses)`. By default every frozen ID is scored, and IDs without a prediction count as empty answers; `--only-responded` scores only the IDs that have a prediction record and marks the result as a subset.
+`scip-eval` provides `list` (list all registered datasets), `doctor` (check optional scoring dependencies), and `score` subcommands. `score` accepts `--dataset` as an alias for `--task`, `--workers` for datasets with parallel metrics such as `qm9s-allspectra` and `nmr-elucidation`, and `--format {json,markdown}` for stdout output formatting. `<SciTS>` is a local copy of [OpenTSLab/SciTS](https://huggingface.co/datasets/OpenTSLab/SciTS) at revision `6ce690e904898cc8fd9014ea2e5bebdfa749c1d2`. The command prints a summary and writes `summary.json` and per-item `scores.jsonl` to `--out-dir`. The library entry point is `evalkit.score.score_files(task, references, responses)`. By default every frozen ID is scored, and IDs without a prediction count as empty answers; `--only-responded` scores only the IDs that have a prediction record and marks the result as a subset.
 
 ## Registered datasets
 
@@ -58,7 +60,7 @@ uv run --project evalkit scip-eval score --task scits-neu06 \
 | `datasets/__init__.py` | The `DATASETS` registry |
 | `contract.py`, `score.py`, `cli.py` | Prediction file reading, scoring dispatch, result writing, and `scip-eval score` |
 | `generation.py` | Generation loop: concurrency, OpenAI-compatible `/completions` requests recording `http_status`, and run-bound appending and resumption |
-| `glm_prompt_embeds.py` | vLLM `prompt_embeds` adapters (`GlmProjectorPrompt` and reusable variable-length `GlmProjectorSession`; supports multiple objects, `atom_numbering`/`payload_labels`, and optional `discrete`/`side`/`counts` passthrough); needs torch, transformers, and safetensors at runtime |
+| `glm_prompt_embeds.py` | vLLM `prompt_embeds` adapters (`ProjectorSession` for GLM and non-GLM backbones, plus `GlmProjectorPrompt` / `GlmProjectorSession`; supports multiple objects, `atom_numbering`/`payload_labels`, and optional `discrete`/`side`/`counts` passthrough); needs torch, transformers, and safetensors at runtime |
 | `transfer.py` | Multi-modal joint-training transfer and interference diagnostics |
 
 **Adding a dataset or task**: implement an `EvalDataset` subclass in the suite module, register it in `datasets/__init__.py`, and add fixed fixtures under `tests/`. `tests/test_dataset_contract.py` demonstrates this with a non-SciTS regression dataset; dispatch and the CLI need no changes.

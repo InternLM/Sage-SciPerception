@@ -19,13 +19,13 @@ This example runs the released `glm-5.3-flash/sc-rna/hpancreas` projector togeth
 ## Score existing predictions (CPU)
 
 ```bash
-scip-eval score --task hpancreas \
+scip eval score --task hpancreas \
   --references /path/to/demo_test.h5ad \
   --responses /path/to/responses.jsonl \
   --out-dir /path/to/score
 ```
 
-`scip-eval score --task hpancreas` verifies that `demo_test.h5ad` matches the frozen 4,218-cell digest (`d637cc52…6d2b`) and requires `h5py` (`pip install "scipkit[bio]"` or `uv run --with h5py`).
+`scip eval score --task hpancreas` verifies that `demo_test.h5ad` matches the frozen 4,218-cell digest (`d637cc52…6d2b`) and requires `h5py` (`pip install "scipkit[bio]"` or `uv run --with h5py`).
 
 ## Extract scGPT features (pure PyTorch, CPU or GPU)
 
