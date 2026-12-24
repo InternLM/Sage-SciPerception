@@ -4,18 +4,18 @@ EvalKit maintains versioned evaluation protocols, scoring, and the prediction ge
 
 ## Install and score
 
-Requires Python 3.12 and `uv`. Run from the directory that contains `evalkit/`:
+Requires Python 3.12+. Install `scipkit` (`pip install scipkit`) and run the unified `scip eval` CLI (or `uv run --project evalkit scip-eval` from a local repository checkout):
 
 ```bash
-uv run --project evalkit scip-eval list
-uv run --project evalkit scip-eval doctor
-uv run --project evalkit scip-eval score --task scits-neu06 \
+scip eval list
+scip eval doctor
+scip eval score --task scits-neu06 \
   --references <SciTS>/meta_data.jsonl \
   --responses <run>/responses.jsonl \
   --out-dir <run>/score
 ```
 
-`scip-eval` provides `list` (list all registered datasets), `doctor` (check optional scoring dependencies), and `score` subcommands. `score` accepts `--dataset` as an alias for `--task`, `--workers` for datasets with parallel metrics such as `qm9s-allspectra` and `nmr-elucidation`, and `--format {json,markdown}` for stdout output formatting. `<SciTS>` is a local copy of [OpenTSLab/SciTS](https://huggingface.co/datasets/OpenTSLab/SciTS) at revision `6ce690e904898cc8fd9014ea2e5bebdfa749c1d2`. The command prints a summary and writes `summary.json` and per-item `scores.jsonl` to `--out-dir`. The library entry point is `evalkit.score.score_files(task, references, responses)`. By default every frozen ID is scored, and IDs without a prediction count as empty answers; `--only-responded` scores only the IDs that have a prediction record and marks the result as a subset.
+`scip eval` (alias `scip-eval`) provides `list` (list all registered datasets), `doctor` (check optional scoring dependencies), and `score` subcommands. `score` accepts `--dataset` as an alias for `--task`, `--workers` for datasets with parallel metrics such as `qm9s-allspectra` and `nmr-elucidation`, and `--format {json,markdown}` for stdout output formatting. `<SciTS>` is a local copy of [OpenTSLab/SciTS](https://huggingface.co/datasets/OpenTSLab/SciTS) at revision `6ce690e904898cc8fd9014ea2e5bebdfa749c1d2`. The command prints a summary and writes `summary.json` and per-item `scores.jsonl` to `--out-dir`. The library entry point is `evalkit.score.score_files(task, references, responses)`. By default every frozen ID is scored, and IDs without a prediction count as empty answers; `--only-responded` scores only the IDs that have a prediction record and marks the result as a subset.
 
 ## Registered datasets
 

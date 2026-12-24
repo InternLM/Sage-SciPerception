@@ -1,3 +1,30 @@
+# Community Benchmark Scorecards
+
+Reproducible full-split evaluation entries for all registered EvalKit protocols. Each row is backed by a validated JSON record under [`entries/`](entries/).
+
+## Submit a scorecard
+
+1. Score predictions on the full frozen test split:
+   ```bash
+   scip eval score --task <task> --references <refs> --responses <responses.jsonl> \
+     --out-dir ./score --format markdown
+   ```
+2. Create a sanitized scorecard entry (no local paths or credentials):
+   ```bash
+   scip scorecard add --summary ./score/summary.json \
+     --model "<model-name>" --backbone "<backbone>" --encoder "<encoder>" \
+     --out scorecards/entries/<slug>.json --markdown
+   ```
+3. Validate all entries and re-render the table before opening a PR:
+   ```bash
+   scip scorecard validate
+   scip scorecard render
+   ```
+
+> Percentage metrics are labeled `(%)` (e.g., `Acc@1 (%)`); all other classification/ranking metrics use the native EvalKit scale (`0`–`1`), and `MAD/MAE` is a dimensionless ratio (higher is better).
+
+## Leaderboard
+
 | Task | Protocol | Metric | Score | Model | Backbone | Encoder | Date | Link |
 | --- | --- | --- | ---: | --- | --- | --- | --- | --- |
 | `astro-desi` | `astroclip-desi-v1` | MAD/MAE | 19.9371 | Sage-SciPerception (astro-spectra/astro-desi) | zai-org/GLM-5.3-Flash-BF16 | SpecFormer + calibrated readout | 2026-12-22 | [Artifact](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/astro-spectra/astro-desi) |
@@ -19,7 +46,7 @@
 | `mpbind-ba1` | `mpbind-ppi-reconstructed-ba1-sequence-sites-v1` | Per-protein F1 | 0.6112 | Sage-SciPerception (protein-seq/mpbind) | zai-org/GLM-5.3-Flash-BF16 | ESM-2 650M + ESMC readout | 2026-12-01 | [Artifact](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/protein-seq/mpbind) |
 | `msms-massspecgym` | `massspecgym-v1` | Acc@1 | 0.3608 | Sage-SciPerception (msms/msms-massspecgym) | zai-org/GLM-5.3-Flash-BF16 | DreaMS SSL + calibrated readout | 2026-12-22 | [Artifact](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/msms/msms-massspecgym) |
 | `neuro-fmri` | `abide-pcp-cc400-v1` | Macro-F1 | 0.5594 | Sage-SciPerception (neuro/neuro-fmri) | zai-org/GLM-5.3-Flash-BF16 | BrainLM-111M + calibrated readout | 2026-12-24 | [Artifact](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/neuro/neuro-fmri) |
-| `nmr-elucidation` | `alberts-nmr-v1` | Acc@1 | 56.7500 | Sage-SciPerception (nmr/nmr-elucidation) | zai-org/GLM-5.3-Flash-BF16 | 1D ResNet-Transformer NMR encoder + calibrated readout | 2026-12-22 | [Artifact](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/nmr/nmr-elucidation) |
+| `nmr-elucidation` | `alberts-nmr-v1` | Acc@1 (%) | 56.7500 | Sage-SciPerception (nmr/nmr-elucidation) | zai-org/GLM-5.3-Flash-BF16 | 1D ResNet-Transformer NMR encoder + calibrated readout | 2026-12-22 | [Artifact](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/nmr/nmr-elucidation) |
 | `pde-well` | `the-well-trl2d-tcool-v1` | Macro-F1 | 0.7411 | Sage-SciPerception (pde/pde-well) | zai-org/GLM-5.3-Flash-BF16 | Poseidon-B + calibrated readout | 2026-12-24 | [Artifact](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/pde/pde-well) |
 | `qm9s-allspectra` | `diffspectra-compute-metrics-v1` | Acc@1 (%) | 49.7500 | Sage-SciPerception (spectra/qm9s) | zai-org/GLM-5.3-Flash-BF16 | IR/Raman/UV-Vis spectral patches | 2026-12-01 | [Artifact](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/spectra/qm9s) |
 | `scits-neu06` | `scits-neu06-v1` | Macro-F1 | 0.7201 | Sage-SciPerception (eeg/neu06) | zai-org/GLM-5.3-Flash-BF16 | REVE-Base | 2026-12-01 | [Artifact](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/eeg/neu06) |

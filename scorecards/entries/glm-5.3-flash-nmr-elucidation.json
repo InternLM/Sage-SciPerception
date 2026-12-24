@@ -2,7 +2,7 @@
   "schema": "scip-scorecard-v1",
   "task": "nmr-elucidation",
   "protocol": "alberts-nmr-v1",
-  "metric": "Acc@1",
+  "metric": "Acc@1 (%)",
   "score": 56.75,
   "scope": "full frozen test set",
   "model": "Sage-SciPerception (nmr/nmr-elucidation)",
