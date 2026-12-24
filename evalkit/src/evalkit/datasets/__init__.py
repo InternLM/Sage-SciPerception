@@ -4,9 +4,12 @@ from typing import Any
 
 from evalkit.datasets.astro_desi import AstroDesi
 from evalkit.datasets.atom3d import Atom3dPsr
+from evalkit.datasets.audio_beans import AudioBeans
 from evalkit.datasets.base import EvalDataset
 from evalkit.datasets.beacon import BeaconNcRna
+from evalkit.datasets.cat_oc20 import CatOc20
 from evalkit.datasets.em_uhcsdb import EmUhcsdb
+from evalkit.datasets.eo_eurosat import EoEurosat
 from evalkit.datasets.gue import GueSplice
 from evalkit.datasets.hep_jetclass import HepJetClass
 from evalkit.datasets.hpancreas import HPancreas
@@ -48,5 +51,8 @@ DATASETS: dict[str, EvalDataset[Any]] = {
         EmUhcsdb(),
         HepJetClass(),
         WsiPathology(),
+        AudioBeans(),
+        EoEurosat(),
+        CatOc20(),
     )
 }

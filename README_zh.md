@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://pypi.org/project/scipkit/"><img src="https://img.shields.io/pypi/v/scipkit?style=flat&amp;labelColor=4B5563&amp;color=00866F" alt="PyPI scipkit"></a>
-  <a href="https://internlm.github.io/Sage-SciPerception/zh/modalities/"><img src="https://img.shields.io/badge/%E6%A8%A1%E6%80%81-26%20%E7%B1%BB%20(42%20%E5%9F%BA%E5%87%86)-00866F?style=flat&amp;labelColor=4B5563" alt="支持模态"></a>
+  <a href="https://internlm.github.io/Sage-SciPerception/zh/modalities/"><img src="https://img.shields.io/badge/%E6%A8%A1%E6%80%81-29%20%E7%B1%BB%20(45%20%E5%9F%BA%E5%87%86)-00866F?style=flat&amp;labelColor=4B5563" alt="支持模态"></a>
   <a href="https://internlm.github.io/Sage-SciPerception/zh/"><img src="https://img.shields.io/badge/%E6%96%87%E6%A1%A3-%E5%AE%98%E7%BD%91-00866F?style=flat&amp;labelColor=4B5563" alt="文档站"></a>
   <a href="https://huggingface.co/internlm/Sage-SciPerception"><img src="https://img.shields.io/badge/%F0%9F%A4%97-%E6%A8%A1%E5%9E%8B%E6%9D%83%E9%87%8D-00866F?style=flat&amp;labelColor=4B5563" alt="Hugging Face 权重"></a>
   <a href="https://huggingface.co/datasets/internlm/Sage-SciPerception-Training"><img src="https://img.shields.io/badge/%F0%9F%A4%97-%E8%AE%AD%E7%BB%83%E6%A0%B7%E4%BE%8B-00866F?style=flat&amp;labelColor=4B5563" alt="训练样例"></a>
@@ -38,6 +38,7 @@
 
 ## 最新动态
 
+- **2026-12（`v0.4.0-batch2`）**：补齐 Wave 1 全部 8 个前沿模态——新增 **生物声学谱图**（`audio-beans`，Macro-F1 **33.54%** / Sample-F1 **66.39%**）、**卫星多光谱遥感**（`eo-eurosat`，Macro-F1 **94.69%** / 准确率 **96.41%**）与 **催化表面 3D 原子系统**（`cat-oc20`，MAD/MAE **2.60** / MAE **0.6283 eV**），总覆盖拓展至 **29 类表征模态 / 45 项基准 / 25 组公开权重**。
 - **2026-12（`v0.4.0-batch1`）**：端到端新增 **5 大前沿科学模态**——**可穿戴 IMU 传感**（`sensor-pamap2`，Macro-F1 **88.32%** / 准确率 **90.93%**）、**3D 体积 CT**（`med3d-ct`，Macro-F1 **90.05%** / 准确率 **89.34%**）、**材料 SEM 电镜**（`em-uhcsdb`，Macro-F1 **61.38%** / 准确率 **81.39%**）、**高能物理粒子喷注**（`hep-jetclass`，Macro-F1 **66.97%** / 准确率 **66.92%**）与 **全切片病理 WSI**（`wsi-pathology`，Macro-F1 **90.77%** / 准确率 **90.82%**），并合入统一协同投影器 **`SynergisticProjector`**（`kind: "synergistic"`）、多模态温度混合调度（`trainkit.mixture`）与迁移/干扰诊断框架（`evalkit.transfer`），总覆盖拓展至 **26 类表征模态 / 42 项基准 / 22 组公开权重**。
 - **2026-12（`v0.3.0`）**：端到端新增 **6 大前沿科学模态**——**3D 分子**（`mol3d-qm9`，MAD/MAE **8.58** / MAE **0.1245 eV**）、**1H+13C 核磁共振**（`nmr-elucidation`，Acc@1 **56.75%** / Tanimoto **0.7372**）、**串联质谱 MS/MS**（`msms-massspecgym`，Acc@1 **36.08%**）、**多通道荧光显微成像**（`micro-bbbc021`，Macro-F1 **65.33%** / 准确率 **68.62%**）、**天文光学光谱**（`astro-desi`，MAD/MAE **19.94** / MAE **0.0196**）与 **气象 3D 大气网格**（`weather-era5`，Macro-F1 **71.11%** / 准确率 **73.76%**），总覆盖拓展至 **21 类表征模态（19 学科）/ 37 项基准 / 17 组权重**，并推出社区评测榜单工具 `scip scorecard`。
 - **2026-12（`v0.2.3`）**：发布纯原始信号联合训练的科学时序权重 **`timeseries/scits`**（252 万中英文原始波形联合微调编码器 + Projector：20 项主评测集平均准确率 **EN 82.77% / ZH 79.70%**，CWRU 轴承故障 **98.75% / 100.00%**），新增 **天文信号、地震波、气象时序、生物声学、雷达信号、工业振动** 6 类模态，总覆盖拓展至 **15 类模态 / 31 项基准**，并支持 `SCIP_ENCODER_GRAD_CKPT=1` 编码器重计算省显存。全部权重（含 `sc-rna/hpancreas` 与 `timeseries/scits`）均已直接托管至 [`internlm/Sage-SciPerception`](https://huggingface.co/internlm/Sage-SciPerception)。
@@ -100,7 +101,7 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 
 | 主题 | 文档站页面 | 仓库入口 |
 |---|---|---|
-| 支持模态 | [模态总览](https://internlm.github.io/Sage-SciPerception/zh/modalities/) | 按学科浏览 26 类表征模态介绍、常见数据与实测效果（42 项基准） |
+| 支持模态 | [模态总览](https://internlm.github.io/Sage-SciPerception/zh/modalities/) | 按学科浏览 29 类表征模态介绍、常见数据与实测效果（45 项基准） |
 | 快速开始 | [快速开始](https://internlm.github.io/Sage-SciPerception/zh/docs/start/) | [`load_projector.py`](load_projector.py)、[`modeling_projector.py`](modeling_projector.py) |
 | 通过 vLLM 推理 | [推理指南](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/inference/) | [`examples/README.md`](examples/README.md)、[`examples/vllm_projector.py`](examples/vllm_projector.py)、[`examples/vllm_cif.py`](examples/vllm_cif.py) |
 | 训练投影模块 | [训练指南](https://internlm.github.io/Sage-SciPerception/zh/docs/guides/training/) | [`trainkit/README.md`](trainkit/README.md) · [训练样例](https://huggingface.co/datasets/internlm/Sage-SciPerception-Training) |
@@ -135,8 +136,11 @@ print(config["task"], sum(p.numel() for p in projector.parameters()), config["ou
 | UHCSDB SEM<br>材料扫描电镜微观组织分类（`DINOv2-base`） | 宏平均 F1（%） | **61.38** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/em/em-uhcsdb) | [`em-uhcsdb`](evalkit/README.md#registered-datasets) · Acc **81.39** |
 | CERN JetClass-II<br>10 类高能物理粒子喷注分类（`ParT`） | 宏平均 F1（%） | **66.97** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/hep/hep-jetclass) | [`hep-jetclass`](evalkit/README.md#registered-datasets) · Acc **66.92** |
 | PatchCamelyon (Camelyon16)<br>全切片病理组织癌转移识别（`Phikon`） | 宏平均 F1（%） | **90.77** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/wsi/wsi-pathology) | [`wsi-pathology`](evalkit/README.md#registered-datasets) · Acc **90.82** |
+| BEANS ENAbirds<br>26 类生物声学谱图多标签（`AST`） | 宏平均 F1（%） | **33.54** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/audio/audio-beans) | [`audio-beans`](evalkit/README.md#registered-datasets) · Sample-F1 **66.39** |
+| EuroSAT 13 波段<br>卫星多光谱对地观测（`Clay v1.5`） | 宏平均 F1（%） | **94.69** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/eo/eo-eurosat) | [`eo-eurosat`](evalkit/README.md#registered-datasets) · Acc **96.41** |
+| OC20 IS2RE OOD<br>催化表面 3D 吸附能回归（`EquiformerV2-31M`） | MAD/MAE | **2.60** | [文件](https://huggingface.co/internlm/Sage-SciPerception/tree/main/projectors/glm-5.3-flash/catalysis/cat-oc20) | [`cat-oc20`](evalkit/README.md#registered-datasets) · MAE **0.6283 eV** |
 
-不同任务的指标不能直接比较：**MAD/MAE 是越高越好的比值。** MPBind 使用 assembly-1 重建评测集及逐蛋白平均 F1；PSR 使用平均 Spearman。`SciTS 联合时序` 为单个纯原始信号端到端联合训练权重（覆盖 20 项中英主评测集 + CWRU 轴承诊断）；其余 21 行为独立任务模块。
+不同任务的指标不能直接比较：**MAD/MAE 是越高越好的比值。** MPBind 使用 assembly-1 重建评测集及逐蛋白平均 F1；PSR 使用平均 Spearman。`SciTS 联合时序` 为单个纯原始信号端到端联合训练权重（覆盖 20 项中英主评测集 + CWRU 轴承诊断）；其余 24 行为独立任务模块。
 
 ## 参与贡献与 Roadmap
 

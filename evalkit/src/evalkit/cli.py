@@ -28,8 +28,11 @@ _OPTIONAL_MODULES = (
 _PRIMARY_METRICS: dict[str, tuple[str, tuple[str, ...]]] = {
     "astro-desi": ("MAD/MAE", ("score", "mad_mae")),
     "atom3d-psr": ("Mean Spearman", ("mean_spearman",)),
+    "audio-beans": ("Macro-F1", ("score", "macro_f1")),
     "beacon-ncrna": ("Acc", ("score", "exact")),
+    "cat-oc20": ("MAD/MAE", ("score", "mad_mae")),
     "em-uhcsdb": ("Macro-F1", ("score", "macro_f1")),
+    "eo-eurosat": ("Macro-F1", ("score", "macro_f1")),
     "gue-splice": ("MCC", ("mcc",)),
     "hep-jetclass": ("Macro-F1", ("score", "macro_f1")),
     "hpancreas": ("Macro-F1", ("score", "macro_f1")),
