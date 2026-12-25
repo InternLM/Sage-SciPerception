@@ -9,7 +9,7 @@ Environment matches `projector_sft.py`: `SCIP_MODEL_PATH`, `SCIP_MANIFEST`, `SCI
 `random`), `SCIP_PROJECTOR_SEED` (required for random), `SCIP_TRAIN_CORE`, `SCIP_TRAIN_SIDE_ONLY`,
 `SCIP_PACK_CHUNK_SIZE`, `SCIP_SP_SIZE`, `SCIP_EP_SIZE`, `SCIP_CHECKPOINT_INTERVAL`,
 `SCIP_HF_INTERVAL`, `SCIP_SNAPSHOT_INTERVAL`, `SCIP_SPLIT`, `SCIP_LR`, `SCIP_EXPERIMENT`,
-`SCIP_LR_TYPE`, `SCIP_LR_MIN`, `SCIP_WARMUP_RATIO`, `SCIP_CHECKPOINT_MAXKEEP`,
+`SCIP_LR_TYPE`, `SCIP_LR_MIN`, `SCIP_WARMUP_RATIO`, `SCIP_SEED`, `SCIP_CHECKPOINT_MAXKEEP`,
 `SCIP_TOTAL_EPOCH`, `SCIP_TOTAL_STEP` (optional validation limit), `SCIP_TOKENIZER_CACHE`,
 `SCIP_INPUT_MODE` (`features` or pure `raw`), `SCIP_TRAIN_ENCODER`,
 `SCIP_STOP_AFTER_CHECKPOINT` (test-only controlled resume interruption), and
@@ -145,7 +145,7 @@ learning_rate = float(os.environ.get("SCIP_LR", "8e-6"))
 encoder_learning_rate = float(os.environ.get("SCIP_ENCODER_LR", str(learning_rate)))
 lr_type = os.environ.get("SCIP_LR_TYPE", "constant")
 lr_min = float(os.environ.get("SCIP_LR_MIN", "1e-6"))
-warmup_ratio = float(os.environ.get("SCIP_WARMUP_RATIO", str(packing.WARMUP_RATIO)))
+warmup_ratio = packing.WARMUP_RATIO
 hf_config = model_cfg.hf_config
 settings.provenance = {
     "learning_rate": learning_rate,

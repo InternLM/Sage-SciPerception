@@ -1,14 +1,21 @@
 """CPU preflight for scientific-projector recipes: real tokenization, real packing, real collate."""
 
+from __future__ import annotations
+
+from dataclasses import dataclass
 import json
+import os
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from trainkit import dataset as scip_dataset
 from trainkit import prompt as prompt_lib
-from trainkit.scits import RAW_SCHEMA
-from trainkit.xtuner_ext import packing
-from trainkit.xtuner_ext.data import PAYLOAD_MODALITY
+from trainkit.scits import RAW_SCHEMA, raw_split_files, read_raw_manifest
+from trainkit.xtuner_ext import PAYLOAD_MODALITY, packing
+
+if TYPE_CHECKING:
+    from xtuner.v1.datasets.config import DataloaderConfig
+    from xtuner.v1.datasets.packing import ExpandSoftPackDataset
 
 CHECK_SEED = 20261103
 
@@ -19,70 +26,123 @@ def token_report(
     tokenizer: Any,
     prompt: dict[str, Any],
     pack_max_lengths: tuple[int, ...],
+    *,
+    raw: bool = False,
 ) -> dict[str, Any]:
     """Length statistics of one split, measured by the plugin's own encoder."""
-    features = scip_dataset.feature_cache(manifest)
+    features = None if raw else scip_dataset.feature_cache(manifest)
+    files = raw_split_files(manifest, split) if raw else scip_dataset.split_files(manifest, split)
     lengths: list[int] = []
     supervised: list[int] = []
     payload: list[int] = []
-    for path in scip_dataset.split_files(manifest, split):
+    for path in files:
         for row in scip_dataset.read_rows(path):
-            rows = features.lengths(row)
+            rows = [int(row["num_encoder_states"])] if features is None else features.lengths(row)
             encoded = prompt_lib.encode(tokenizer, row, prompt, rows)
             lengths.append(len(encoded["input_ids"]))
             supervised.append(encoded["target_tokens"])
             payload.append(sum(rows))
     report = prompt_lib.length_report(lengths, supervised, payload, pack_max_lengths)
-    report["feature_rows"] = features.rows
-    report["payload_rows_per_object"] = sorted({count for count in payload})
+    if features is None:
+        report["raw_objects"] = len(lengths)
+    else:
+        report["feature_rows"] = features.rows
+    report["payload_rows_per_object"] = sorted(set(payload))
     return report
 
 
-def pack_report(
-    manifest: Path,
-    split: str,
-    tokenizer: Any,
-    prompt: dict[str, Any],
-    cache_dir: Path,
-    pack_max_lengths: tuple[int, ...],
-    global_batch_sizes: tuple[int, ...],
-    total_epoch: int = 1,
-    sp_size: int = packing.SP_SIZE,
-    pack_chunk_size: int = packing.PACK_CHUNK_SIZE,
-) -> dict[str, Any]:
-    """Pack counts and the steps each candidate sizing implies, all under the recipe's packing."""
-    candidates: dict[str, Any] = {}
-    for cap in pack_max_lengths:
-        config = packing.dataloader_config(
-            manifest, split, prompt, cap, cache_dir, pack_chunk_size=pack_chunk_size
+@dataclass(frozen=True)
+class _Packs:
+    manifest: Path
+    split: str
+    tokenizer: Any
+    prompt: dict[str, Any]
+    cache_dir: Path
+    pack_chunk_size: int
+    raw: bool
+
+    def build(self, cap: int) -> tuple[DataloaderConfig, ExpandSoftPackDataset]:
+        configure = packing.raw_dataloader_config if self.raw else packing.dataloader_config
+        config = configure(
+            self.manifest, self.split, self.prompt, cap, self.cache_dir, pack_chunk_size=self.pack_chunk_size
         )
-        packed = packing.packed_dataset(config, tokenizer)
-        candidates[str(cap)] = {
-            "packs": len(packed),
-            "packed_samples": int(sum(len(indices) for indices in packed.pack_infos["indices"])),
-            "sizing": {
-                str(size): packing.sizing(config, packed, size, total_epoch, sp_size)
-                for size in global_batch_sizes
-            },
-        }
+        return config, packing.packed_dataset(config, self.tokenizer)
+
+    def measure(
+        self, caps: tuple[int, ...], batch_sizes: tuple[int, ...], epochs: int, sp_size: int,
+        *, selected: tuple[int, int] | None = None,
+    ) -> dict[str, Any]:
+        """Measure each distinct length once. Only the configured length needs real collation."""
+        candidates: dict[str, Any] = {}
+        report: dict[str, Any] = {"packing": candidates}
+        lengths = dict.fromkeys(caps)
+        if selected is not None:
+            lengths[selected[0]] = None
+        for cap in lengths:
+            config, packed = self.build(cap)
+            if cap in caps:
+                candidates[str(cap)] = {
+                    "packs": len(packed),
+                    "packed_samples": int(sum(len(indices) for indices in packed.pack_infos["indices"])),
+                    "sizing": {
+                        str(size): packing.sizing(config, packed, size, epochs, sp_size) for size in batch_sizes
+                    },
+                }
+            if selected is not None and cap == selected[0]:
+                report["sizing"] = packing.sizing(config, packed, selected[1], epochs, sp_size)
+                report["collate"] = _collate_report(config, packed, raw=self.raw)
+            del packed, config
+        return report
+
+
+def pack_report(
+    manifest: Path, split: str, tokenizer: Any, prompt: dict[str, Any], cache_dir: Path,
+    pack_max_lengths: tuple[int, ...], global_batch_sizes: tuple[int, ...], total_epoch: int = 1,
+    sp_size: int = packing.SP_SIZE, pack_chunk_size: int = packing.PACK_CHUNK_SIZE, *, raw: bool = False,
+) -> dict[str, Any]:
+    source = _Packs(manifest, split, tokenizer, prompt, cache_dir, pack_chunk_size, raw)
+    candidates: dict[str, Any] = source.measure(pack_max_lengths, global_batch_sizes, total_epoch, sp_size)["packing"]
     return candidates
 
 
 def collate_check(
-    manifest: Path,
-    split: str,
-    tokenizer: Any,
-    prompt: dict[str, Any],
-    cache_dir: Path,
-    pack_max_length: int,
-    packs: int = 2,
-    pack_chunk_size: int = packing.PACK_CHUNK_SIZE,
+    manifest: Path, split: str, tokenizer: Any, prompt: dict[str, Any], cache_dir: Path,
+    pack_max_length: int, packs: int = 2, pack_chunk_size: int = packing.PACK_CHUNK_SIZE, *, raw: bool = False,
 ) -> dict[str, Any]:
-    """Collate the first packs with the run's own collator and check payload alignment."""
-    config = packing.dataloader_config(
-        manifest, split, prompt, pack_max_length, cache_dir, pack_chunk_size=pack_chunk_size
-    )
-    packed = packing.packed_dataset(config, tokenizer)
+    source = _Packs(manifest, split, tokenizer, prompt, cache_dir, pack_chunk_size, raw)
+    return _collate_report(*source.build(pack_max_length), raw=raw, packs=packs)
+
+
+def _raw_fields(seq_ctx: Any, placeholders: int) -> dict[str, Any]:
+    import torch
+
+    if seq_ctx.pixel_values is not None:
+        raise ValueError("raw preflight received cached pixel_values")
+    raw_signals = getattr(seq_ctx, "raw_signals", None)
+    counts = seq_ctx.num_img_tokens or []
+    if not raw_signals or len(raw_signals) != len(counts):
+        raise ValueError("raw signal/object count mismatch")
+    if any(signal.dtype != torch.float32 for signal in raw_signals):
+        raise TypeError("raw collate must preserve FP32")
+    states = sum(sum(count) for count in counts)
+    if placeholders != states:
+        raise ValueError(f"raw placeholders {placeholders} != expected encoder states {states}")
+    return {
+        "raw_signals": len(raw_signals),
+        "raw_time_points": sum(int(signal.shape[0]) for signal in raw_signals),
+        "raw_channels": [int(signal.shape[1]) for signal in raw_signals],
+        "raw_dtypes": sorted({str(signal.dtype) for signal in raw_signals}),
+        "expected_encoder_states": states,
+    }
+
+
+def _collate_report(
+    config: DataloaderConfig, packed: ExpandSoftPackDataset, *, raw: bool, packs: int = 2
+) -> dict[str, Any]:
+    if raw:
+        packs = int(os.environ.get("SCIP_PREFLIGHT_COLLATE_PACKS", "2"))
+        if packs <= 0:
+            raise ValueError("SCIP_PREFLIGHT_COLLATE_PACKS must be positive")
     collate = packing.collator(config)
     batch = collate([packed[index] for index in range(min(packs, len(packed)))])
     checked = []
@@ -90,27 +150,38 @@ def collate_check(
         seq_ctx, labels = item["seq_ctx"], item["shifted_labels"]
         assert seq_ctx.input_ids is not None and seq_ctx.mm_token_type_ids is not None
         mask = seq_ctx.mm_token_type_ids == PAYLOAD_MODALITY
+        placeholders = int(mask.sum())
+        fields = _raw_fields(seq_ctx, placeholders) if raw else {
+            "payload_states": int(seq_ctx.pixel_values.shape[0]),
+            "payload_feature_width": int(seq_ctx.pixel_values.shape[-1]),
+        }
         boundaries = (seq_ctx.cu_seq_lens_k[1:] - seq_ctx.cu_seq_lens_k[:-1]).tolist()
         checked.append(
             {
                 "pack_tokens": int(seq_ctx.input_ids.shape[-1]),
                 "documents": len([length for length in boundaries if length > 0]),
                 "samples": len(seq_ctx.num_img_tokens or []),
-                "payload_placeholders": int(mask.sum()),
-                "payload_states": int(seq_ctx.pixel_values.shape[0]),
-                "payload_feature_width": int(seq_ctx.pixel_values.shape[-1]),
+                "payload_placeholders": placeholders,
+                **fields,
                 "supervised_tokens": int((labels != prompt_lib.IGNORE_INDEX).sum()),
                 "supervised_payload_positions": int(((labels != prompt_lib.IGNORE_INDEX) & mask).sum()),
                 "padding": int(seq_ctx.num_padding),
                 "attention_boundary_tokens": int(sum(boundaries)),
             }
         )
-    return {
-        "pack_max_length": pack_max_length,
+    report = {
+        "pack_max_length": config.pack_max_length,
         "pack_to_max_length": config.pack_to_max_length,
-        "padding_token_idx": config.pad_token_id if config.pad_token_id is not None else 0,
         "packs": checked,
     }
+    if raw:
+        report.update(
+            packs_checked=len(checked), total_packs=len(packed), all_packs_collated=len(checked) == len(packed),
+            pure_raw=True,
+        )
+    else:
+        report["padding_token_idx"] = config.pad_token_id if config.pad_token_id is not None else 0
+    return report
 
 
 def projector_forward_check(
@@ -136,18 +207,23 @@ def projector_forward_check(
     replicated = sci_projector.build(spec, output_dim)
     replicated.load_state_dict(plain.state_dict())
 
-    features = torch.randn(rows * objects, int(spec["feature_dim"]))
+    features = torch.randn(rows * objects, plain.feature_dim)
     positions = torch.arange(rows).repeat(objects)
-    discrete = (
-        torch.stack([torch.randint(0, int(size), (rows * objects,)) for size in spec["discrete_sizes"]], dim=-1)
-        if spec.get("discrete_sizes")
-        else None
-    )
     extra: dict[str, Any] = {}
-    if spec.get("side_dim"):
-        extra["side"] = torch.randn(rows * objects, int(spec["side_dim"]))
-    if getattr(plain, "needs_counts", False):
+    if plain.needs_counts:
         extra["counts"] = torch.full((objects,), rows, dtype=torch.long)
+    if plain.side_dim:
+        extra["side"] = torch.randn(rows * objects, plain.side_dim)
+    if getattr(plain, "needs_modality_ids", False):
+        # Only synthetic probes cycle through registered IDs. Training uses the manifest's routes.
+        specs = plain.modality_specs
+        extra["modality_ids"] = [specs[i % len(specs)].modality_id for i in range(objects)]
+        if plain.discrete:
+            extra["discrete"] = torch.zeros(rows * objects, len(plain.discrete), dtype=torch.long)
+    elif spec.get("discrete_sizes"):
+        extra["discrete"] = torch.stack(
+            [torch.randint(0, int(size), (rows * objects,)) for size in spec["discrete_sizes"]], dim=-1
+        )
 
     def whole_grad(parameter: Any) -> torch.Tensor | None:
         grad = parameter.grad
@@ -157,7 +233,7 @@ def projector_forward_check(
 
     def run(model: Any) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
         model.zero_grad(set_to_none=True)
-        output = model(features.clone(), positions.clone(), discrete, **extra)
+        output = model(features.clone(), positions.clone(), **extra)
         output.square().sum().backward()
         grads = {
             name: grad
@@ -262,72 +338,39 @@ def run(
     total_epoch: int = 1,
     sp_size: int = packing.SP_SIZE,
     pack_chunk_size: int = packing.PACK_CHUNK_SIZE,
+    *,
+    raw: bool | None = None,
 ) -> dict[str, Any]:
-    """Measure the candidates, then resolve the configured sizing and collate under that sizing."""
-    if json.loads(Path(manifest).read_text(encoding="utf-8")).get("schema") == RAW_SCHEMA:
-        from trainkit.xtuner_ext.preflight_raw import run as raw_run
-
-        return raw_run(
-            manifest,
-            split,
-            model_path,
-            projector_config,
-            work_dir,
-            pack_max_lengths,
-            global_batch_sizes,
-            pack_max_length,
-            global_batch_size,
-            total_epoch,
-            sp_size,
-            pack_chunk_size,
-        )
-
+    """Measure the candidates and the configured sizing without rebuilding the selected dataset."""
     from transformers import AutoTokenizer
 
+    if raw is None:
+        raw = json.loads(Path(manifest).read_text(encoding="utf-8")).get("schema") == RAW_SCHEMA
+    if sp_size <= 0:
+        raise ValueError(f"sp_size must be positive, got {sp_size}")
+    manifest_spec = read_raw_manifest(manifest) if raw else scip_dataset.read_manifest(manifest)
     work_dir = Path(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
     tokenizer = AutoTokenizer.from_pretrained(str(model_path), local_files_only=True)
     prompt = json.loads(Path(projector_config).read_text(encoding="utf-8"))["prompt"]
-    cache_dir = work_dir / "tokenizer_cache"
-    manifest_spec = scip_dataset.read_manifest(manifest)
-    features = scip_dataset.feature_cache(manifest)
-    config = packing.dataloader_config(
-        manifest, split, prompt, pack_max_length, cache_dir, pack_chunk_size=pack_chunk_size
-    )
-    packed = packing.packed_dataset(config, tokenizer)
+    source = _Packs(manifest, split, tokenizer, prompt, work_dir / "tokenizer_cache", pack_chunk_size, raw)
     report = {
         "manifest": str(manifest),
         "manifest_revision": manifest_spec["revision"],
-        "features_json": str(scip_dataset.features_file(manifest)),
+        "features_json": None if raw else str(scip_dataset.features_file(manifest)),
         "split": split,
         "model_path": str(model_path),
         "projector_config": str(projector_config),
         "prompt": prompt,
-        "tokens": token_report(manifest, split, tokenizer, prompt, pack_max_lengths),
-        "packing": pack_report(
-            manifest,
-            split,
-            tokenizer,
-            prompt,
-            cache_dir,
-            pack_max_lengths,
-            global_batch_sizes,
-            total_epoch,
-            sp_size,
-            pack_chunk_size,
+        "tokens": token_report(manifest, split, tokenizer, prompt, pack_max_lengths, raw=raw),
+        **source.measure(
+            pack_max_lengths, global_batch_sizes, total_epoch, sp_size, selected=(pack_max_length, global_batch_size)
         ),
-        "sizing": packing.sizing(config, packed, global_batch_size, total_epoch, sp_size),
-        "collate": collate_check(
-            manifest,
-            split,
-            tokenizer,
-            prompt,
-            cache_dir,
-            pack_max_length,
-            pack_chunk_size=pack_chunk_size,
-        ),
-        "encoder": features.spec.get("encoder"),
     }
+    if raw:
+        report.update(input_mode="raw", raw_dtype="float32", encoder=manifest_spec["encoder"])
+    else:
+        report["encoder"] = scip_dataset.feature_cache(manifest).spec.get("encoder")
     (work_dir / "preflight.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )

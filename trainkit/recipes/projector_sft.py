@@ -6,7 +6,7 @@ Environment: `SCIP_MODEL_PATH`, `SCIP_MANIFEST`, `SCIP_PROJECTOR`, `SCIP_PACK_MA
 when random), `SCIP_TRAIN_CORE`, `SCIP_TRAIN_SIDE_ONLY`, `SCIP_PACK_CHUNK_SIZE` (default 100000),
 `SCIP_SP_SIZE`, `SCIP_EP_SIZE`, `SCIP_CHECKPOINT_INTERVAL`, `SCIP_CHECKPOINT_MAXKEEP`,
 `SCIP_HF_INTERVAL`, `SCIP_SNAPSHOT_INTERVAL`, `SCIP_SPLIT`, `SCIP_LR` (default 8e-6),
-`SCIP_ENCODER_LR`, `SCIP_LR_TYPE`, `SCIP_LR_MIN`, `SCIP_WARMUP_RATIO`, `SCIP_EXPERIMENT`,
+`SCIP_ENCODER_LR`, `SCIP_LR_TYPE`, `SCIP_LR_MIN`, `SCIP_WARMUP_RATIO`, `SCIP_SEED`, `SCIP_EXPERIMENT`,
 `SCIP_TOTAL_EPOCH` (default 1), `SCIP_TOTAL_STEP` (optional validation limit),
 `SCIP_TOKENIZER_CACHE`, `SCIP_INPUT_MODE` (`features` or pure `raw`), `SCIP_TRAIN_ENCODER`,
 `SCIP_FP8_EXPERTS` (enables single-node EP8), `SCIP_STOP_AFTER_CHECKPOINT` (test-only
@@ -167,7 +167,7 @@ learning_rate = float(os.environ.get("SCIP_LR", "8e-6"))
 encoder_learning_rate = float(os.environ.get("SCIP_ENCODER_LR", str(learning_rate)))
 lr_type = os.environ.get("SCIP_LR_TYPE", "constant")
 lr_min = float(os.environ.get("SCIP_LR_MIN", "1e-6"))
-warmup_ratio = float(os.environ.get("SCIP_WARMUP_RATIO", str(packing.WARMUP_RATIO)))
+warmup_ratio = packing.WARMUP_RATIO
 settings.provenance = {
     "learning_rate": learning_rate,
     "encoder_learning_rate": encoder_learning_rate,

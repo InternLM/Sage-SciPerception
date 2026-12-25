@@ -326,7 +326,9 @@ class SynergisticProjector(nn.Module):  # type: ignore[misc]
             if len(self.modality_specs) != 1:
                 raise ValueError("modality_ids is required when projector has multiple modalities")
             return [self.modality_specs[0].modality_id] * len(counts)
-        if isinstance(modality_ids, (int, str)) and not isinstance(modality_ids, bool):
+        if isinstance(modality_ids, bool):
+            raise TypeError("modality_ids cannot be a boolean")
+        if isinstance(modality_ids, (int, str)):
             raw: list[Any] = [modality_ids] * len(counts)
         else:
             raw = modality_ids.tolist() if isinstance(modality_ids, torch.Tensor) else list(modality_ids)
@@ -370,7 +372,9 @@ class SynergisticProjector(nn.Module):  # type: ignore[misc]
     ) -> list[str | int | None]:
         if pair_group_id is None:
             return [None] * len(counts)
-        if isinstance(pair_group_id, (int, str)) and not isinstance(pair_group_id, bool):
+        if isinstance(pair_group_id, bool):
+            raise TypeError("pair_group_id cannot be a boolean")
+        if isinstance(pair_group_id, (int, str)):
             return [pair_group_id] * len(counts)
         raw = pair_group_id.tolist() if isinstance(pair_group_id, torch.Tensor) else list(pair_group_id)
         if len(raw) == len(counts):

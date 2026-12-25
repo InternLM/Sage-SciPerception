@@ -82,6 +82,9 @@ class GlmRawTimeSeriesSession:
             if projector_code is not None
             else Path(__file__).resolve().parents[4] / "modeling_projector.py"
         )
+        if projector_code is None and not self.projector_code.is_file():
+            # Source and wheel installs may lack the standalone release wrapper.
+            self.projector_code = Path(projector_lib.__file__)
         self.device = torch.device(device)
         configured_max = self.config.get("scientific_inputs", {}).get("max_time_points")
         self.max_time_points = int(max_time_points or configured_max or DEFAULT_MAX_TIME_POINTS)

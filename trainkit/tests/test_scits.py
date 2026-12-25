@@ -322,7 +322,15 @@ def test_glm_raw_inference_and_eval_without_xtuner(tmp_path: Path, monkeypatch: 
     raw_arr = np.arange(65 * 2, dtype=np.float32).reshape(65, 2) / 100.0
     np.save(sig_path, raw_arr)
 
-    session = GlmRawTimeSeriesSession(export_dir, base_model=base_dir, device="cpu")
+    # A wheel has no repository wrapper four directories above the inference module.
+    with monkeypatch.context() as patch:
+        installed = tmp_path / "lib/python/site-packages/trainkit/ts_encoder/inference.py"
+        patch.setattr("trainkit.ts_encoder.inference.__file__", str(installed))
+        session = GlmRawTimeSeriesSession(export_dir, base_model=base_dir, device="cpu")
+        assert session.projector_code == Path(projector.__file__)
+        custom = tmp_path / "explicit_projector.py"
+        explicit = GlmRawTimeSeriesSession(export_dir, base_model=base_dir, device="cpu", projector_code=custom)
+        assert explicit.projector_code == custom
     monkeypatch.setattr(session._get_vllm_session(), "_load_tokenizer", lambda: Tokenizer())
     body = session.vllm_request_body(sig_path, question="Classify this segment.", max_tokens=32, temperature=0.0)
     assert body["stop_token_ids"] == [2]

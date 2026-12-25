@@ -79,8 +79,10 @@ git -C "$XTUNER" checkout 79b9615c53e1b23e11d4dc37fd7eb66bbcefb3df
 Install XTuner's own training dependencies into the environment you run from, following [its installation guide](https://github.com/InternLM/xtuner/blob/79b9615c53e1b23e11d4dc37fd7eb66bbcefb3df/docs/en/get_started/installation.md) at the same commit. The recipe trains a frozen MoE base with tilewise FP8, so that guide's *Install GroupedGEMM* and *Install AdaptiveGEMM* steps both apply, as does its flash-attn recommendation. Then install `scipkit`:
 
 ```bash
-pip install scipkit   # or from a local checkout: python -m pip install ./evalkit ./trainkit
+python -m pip install .   # from the repository root, for the recipes in this checkout
 ```
+
+Use `python -m pip install scipkit` for the latest published release. When testing changes to packaging or preflight, install from the checkout so the CLI and recipes use the same code.
 
 CPU-only tests need neither XTuner nor GPUs:
 
@@ -115,7 +117,9 @@ Replace `$DATA` with any of the 31 published sample directories above (matching 
 
 ## Preflight
 
-The preflight takes the recipe's own `DataloaderConfig` and asks XTuner for the dataset, the sampler and the collator, so its numbers describe the configuration the run will use. It needs no GPUs:
+Preflight runs on CPU with the recipe's XTuner dataset, sampler and collator. It detects cached features or raw signals from the manifest and builds each distinct pack length once. It reuses the selected length for sizing and collation.
+
+When running from this checkout, set the same `SCIP_SEED` and `SCIP_WARMUP_RATIO` before preflight and on every training node. The seed controls packing, sampling and the trainer. The warmup ratio sets the fraction of training steps used for learning-rate warmup. The example uses the defaults. `SCIP_PROJECTOR_SEED` separately controls random projector initialization.
 
 ```bash
 RUN=${RUN:-$WORK/runs/trial}
@@ -123,6 +127,8 @@ SCIP_PACK_MAX_LENGTH=${SCIP_PACK_MAX_LENGTH:-2048}
 SCIP_GLOBAL_BATCH_SIZE=${SCIP_GLOBAL_BATCH_SIZE:-2}
 SCIP_PACK_CHUNK_SIZE=${SCIP_PACK_CHUNK_SIZE:-1}
 SCIP_TOTAL_EPOCH=${SCIP_TOTAL_EPOCH:-1}
+export SCIP_SEED=${SCIP_SEED:-42}
+export SCIP_WARMUP_RATIO=${SCIP_WARMUP_RATIO:-0.1}
 PYTHONPATH="$XTUNER" scip-train preflight \
   --manifest "$DATA/dataset.json" --model "$GLM" \
   --projector-config "$PROJECTOR/config.json" --work-dir "$RUN/preflight" \
@@ -130,9 +136,9 @@ PYTHONPATH="$XTUNER" scip-train preflight \
   --total-epoch "$SCIP_TOTAL_EPOCH" --sp-size 8 --pack-chunk-size "$SCIP_PACK_CHUNK_SIZE"
 ```
 
-`sizing` reports the pack count, the steps per epoch, the total steps, the warmup steps and the dropped tail packs; the full report is written to `$RUN/preflight/preflight.json`.
+Check `sizing.seed` and `sizing.warmup_steps` in `$RUN/preflight/preflight.json` before training. The report also lists pack counts, steps per epoch, total steps and dropped tail packs. Rerun preflight if you change either setting.
 
-**Sizing constraints.** `global_batch_size` must be divisible by the data-parallel size, which is `world_size / sp_size` — sixteen GPUs at SP8 give DP2, so the global batch must be even and 2 is its minimum, leaving one pack per data-parallel rank. `pack_max_length` must be divisible by `sp_size`. `round_up=False` drops the tail pack instead of padding with a repeated pack, so each epoch consumes `packs // global_batch_size` packs: a split that packs into fewer packs than the global batch reaches zero steps.
+**Sizing constraints.** `global_batch_size` must be divisible by the data-parallel size, which is `world_size / sp_size`. Sixteen GPUs at SP8 give DP2, so the smallest global batch is 2. `pack_max_length` must be divisible by `sp_size`. With `round_up=False`, each epoch runs `packs // global_batch_size` steps and drops any incomplete final batch. A split with fewer packs than the global batch size yields zero steps.
 
 Packing works on chunks of rows independently. The sample sets `--pack-chunk-size 1` so its two rows form two packs and fill one global batch. The full recipe uses a chunk size of 100000.
 
@@ -230,7 +236,7 @@ In addition to frozen `sage-training-data-v1` feature caches, TrainKit supports 
      --time-series-root /path/to/signals \
      --encoder-package /path/to/ts_encoder
    ```
-2. **Run CPU preflight** (`scip-train preflight` automatically dispatches `sage-training-raw-v1` manifests to `preflight_raw`):
+2. **Run CPU preflight** with the same [packing and warmup settings](#preflight) as training. For `sage-training-raw-v1`, preflight checks FP32 signals and encoder state counts without opening a feature cache. It checks up to two packs by default. Set `SCIP_PREFLIGHT_COLLATE_PACKS` to a positive integer to adjust that limit.
    ```bash
    PYTHONPATH="$XTUNER" scip-train preflight \
      --manifest /path/to/raw-export/dataset.json \
@@ -254,3 +260,5 @@ In addition to frozen `sage-training-data-v1` feature caches, TrainKit supports 
    - **Qwen3-8B** (`trainkit/recipes/qwen3_projector_sft.py`, single-node 4–8 GPUs):
      set `SCIP_MODEL_PATH=/path/to/Qwen3-8B`, `SCIP_PROJECTOR=trainkit/configs/scits_qwen3_8b`, `SCIP_SP_SIZE=1`, `SCIP_EP_SIZE=1`, and launch `sft.py --config trainkit/recipes/qwen3_projector_sft.py`.
 4. **Export & evaluate**: each `hf-N` export writes both `projector.safetensors` and `encoder/model.safetensors` in FP32 with full provenance. Evaluate exported raw checkpoints via `tools/eval_scits_glm53_checkpoint.py` (`--backend hf` or `--backend vllm` using `GlmRawTimeSeriesSession`) or `tools/eval_scits_qwen3_checkpoint.py`, and compute SciTS metrics with `tools/compute_scits_benchmark_metrics.py`. For low-GPU pipeline QA of GLM-5.3-Flash, `tools/build_mini_glm53_qa_checkpoint.py` builds a reduced-depth/reduced-expert checkpoint that retains every architectural component and kernel width.
+
+   For vLLM requests, `GlmRawTimeSeriesSession` uses the repository's `modeling_projector.py` when present and falls back to TrainKit's installed projector module. Pass `--projector-code` to the GLM evaluation script or `projector_code=` to the session to select a specific implementation.

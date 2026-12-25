@@ -24,8 +24,8 @@ from xtuner.v1.datasets.utils import (
 
 from trainkit import prompt as prompt_lib
 from trainkit.dataset import FeatureCache
+from trainkit.xtuner_ext import PAYLOAD_MODALITY as PAYLOAD_MODALITY
 
-PAYLOAD_MODALITY = 1
 # Keep frozen FP32 features lossless through collation; _payload passes FP32 to the projector.
 TRANSPORT_DTYPE = torch.float32
 

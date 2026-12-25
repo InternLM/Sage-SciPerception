@@ -14,5 +14,13 @@ scip-train = "trainkit.cli:main"
 requires = ["uv_build>=0.12.4,<0.13"]
 build-backend = "uv_build"
 
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "README.md" },
+    { file = "src/**/*.py" },
+    { file = "src/trainkit/py.typed" },
+]
+
 [tool.uv.sources]
 evalkit = { path = "../evalkit" }
